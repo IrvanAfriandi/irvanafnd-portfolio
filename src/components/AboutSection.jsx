@@ -4,11 +4,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SLIDE_DATA } from './Karya';
 import { rawExperiences } from './ProfessionalBackgroundSection';
 import '../styles/section-header.css';
+import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
+import { bangun } from './gulir/bangun';
+import { bingkai, ketik, deretAngka, sapu } from './gulir/cara';
 import './AboutSection.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PROFILE_PHOTO = '/img/profil.webp';
+const PROFILE_PHOTO = '/img/profil-about.webp';
 
 const SKILL_CATEGORIES = [
   {
@@ -109,64 +112,6 @@ export default function AboutSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(profileRef.current, {
-        x: -30,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 75%',
-          toggleActions: 'play none none reverse',
-        },
-      });
-
-      gsap.from(rightRef.current?.children || [], {
-        y: 30,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.08,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: rightRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none reverse',
-        },
-      });
-
-      gsap.from('.about-skill-chip', {
-        y: 16,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.03,
-        ease: 'back.out(1.5)',
-        scrollTrigger: {
-          trigger: '.about-skills-wrap',
-          start: 'top 88%',
-          toggleActions: 'play none none reverse',
-        },
-      });
-
-      statsRef.current.forEach((el, i) => {
-        if (!el) return;
-        const target = STATS[i]?.value || 0;
-        const suffix = STATS[i]?.suffix || '';
-        const obj = { val: 0 };
-        gsap.to(obj, {
-          val: target,
-          duration: 2,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 88%',
-            toggleActions: 'play none none reverse',
-          },
-          onUpdate: () => {
-            el.textContent = Math.round(obj.val) + suffix;
-          },
-        });
-      });
-
       sectionRef.current?.querySelectorAll('.animate-text').forEach((textEl) => {
         textEl.setAttribute('data-text', textEl.textContent.trim());
         ScrollTrigger.create({
@@ -182,7 +127,53 @@ export default function AboutSection() {
       });
     }, sectionRef);
 
-    return () => ctx.revert();
+    // isi bagian ini dibuat oleh tiga kursor saat masuk layar; judulnya datang lewat gerbang (hero/transisi.js)
+    const section = sectionRef.current,
+      satu = (q) => section.querySelector(q),
+      profil = bingkai(satu('.about-profile-card')),
+      kartuSkill = bingkai(satu('.about-skills-wrap'));
+    const lepas = bangun(section, [
+      {
+        siapa: IRVAN,
+        dari: 'kiri',
+        langkah: [
+          profil,
+          sapu(section.querySelectorAll('.about-profile-socials a'), { setelah: profil }),
+        ],
+      },
+      {
+        siapa: REACT,
+        dari: 'kanan',
+        langkah: [ketik(satu('.about-bio'), { tim: 3 })],
+      },
+      {
+        siapa: POWER_BI,
+        dari: 'kanan',
+        langkah: [
+          deretAngka(
+            statsRef.current.map((el) => el.parentElement),
+            statsRef.current.map((el, i) => ({ el, nilai: STATS[i].value, akhiran: STATS[i].suffix })),
+          ),
+        ],
+      },
+      {
+        siapa: LARAVEL,
+        dari: 'kanan',
+        langkah: [
+          kartuSkill,
+          // di HP daftar skill lebih tinggi dari layar, jadi digarap per kelompok
+          ...(innerWidth < 768
+            ? [...section.querySelectorAll('.about-skill-chips')].map((baris) => baris.children)
+            : [section.querySelectorAll('.about-skill-chips > *')]
+          ).map((isi) => sapu(isi, { setelah: kartuSkill, tim: 3 })),
+        ],
+      },
+    ]);
+
+    return () => {
+      lepas();
+      ctx.revert();
+    };
   }, []);
 
   return (
@@ -215,18 +206,38 @@ export default function AboutSection() {
             <div className="about-profile-card">
               <div className="about-profile-glow" />
               <ProfileAvatar />
-              <h3 className="about-profile-name" itemProp="name">Irvan Afriandi</h3>
-              <p className="about-profile-role" itemProp="jobTitle">Software Engineer</p>
+              <h3 className="about-profile-name" itemProp="name">
+                Irvan Afriandi
+              </h3>
+              <p className="about-profile-role" itemProp="jobTitle">
+                Software Engineer
+              </p>
               <div className="about-profile-divider" />
               <ul className="about-profile-info">
-                <li><i className="fas fa-map-marker-alt" /> <span itemProp="homeLocation">Surakarta, Central Java, Indonesia</span></li>
-                <li><i className="fas fa-graduation-cap" /> <span itemProp="alumniOf">Bachelor's in Informatics Engineering</span></li>
+                <li>
+                  <i className="fas fa-map-marker-alt" />{' '}
+                  <span itemProp="homeLocation">Surakarta, Central Java, Indonesia</span>
+                </li>
+                <li>
+                  <i className="fas fa-graduation-cap" />{' '}
+                  <span itemProp="alumniOf">Bachelor's in Informatics Engineering</span>
+                </li>
               </ul>
               <div className="about-profile-socials">
-                <a href="https://github.com/Irvanafriandi" target="_blank" rel="noopener noreferrer me" aria-label="GitHub Irvan Afriandi" itemProp="sameAs">
+                <a
+                  href="https://github.com/Irvanafriandi"
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  aria-label="GitHub Irvan Afriandi"
+                  itemProp="sameAs"
+                >
                   <i className="fab fa-github" />
                 </a>
-                <a href="mailto:irvan.afriandi21@gmail.com" aria-label="Email Irvan Afriandi" itemProp="email">
+                <a
+                  href="mailto:irvan.afriandi21@gmail.com"
+                  aria-label="Email Irvan Afriandi"
+                  itemProp="email"
+                >
                   <i className="fas fa-envelope" />
                 </a>
                 <a
@@ -244,7 +255,11 @@ export default function AboutSection() {
 
           <div ref={rightRef} className="about-right-col">
             <p className="animate-text about-bio">
-            I'm a Software Engineer with a strong foundation in web development. Beyond building responsive and functional websites, I have hands-on experience in workflow automation and dashboard development using the Microsoft Power Platform, gained through an internship in the manufacturing industry. I'm passionate about turning ideas into digital solutions that are not only visually engaging but also genuinely useful.
+              I'm a Software Engineer with a strong foundation in web development. Beyond building responsive
+              and functional websites, I have hands-on experience in workflow automation and dashboard
+              development using the Microsoft Power Platform, gained through an internship in the
+              manufacturing industry. I'm passionate about turning ideas into digital solutions that are not
+              only visually engaging but also genuinely useful.
             </p>
 
             <div className="about-stats">
@@ -252,7 +267,8 @@ export default function AboutSection() {
                 <div key={stat.label} className="about-stat-card">
                   <i className={`${stat.icon} about-stat-icon`} />
                   <p ref={(el) => (statsRef.current[i] = el)} className="about-stat-value">
-                    0{stat.suffix}
+                    {stat.value}
+                    {stat.suffix}
                   </p>
                   <p className="about-stat-label">{stat.label}</p>
                 </div>

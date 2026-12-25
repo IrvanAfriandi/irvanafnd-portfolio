@@ -83,7 +83,6 @@
 .exp-card.visible {
   opacity: 1;
   transform: translateY(0) scale(1);
-  animation: cardEntrance 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .exp-card.visible:hover {
@@ -627,11 +626,44 @@
 
 .exp-achievement-icon {
   flex-shrink: 0;
-  width: 0.4rem;
-  height: 0.4rem;
-  background: var(--card-accent, #dc2626);
-  border-radius: 50%;
-  margin-top: 0.5rem;
+  width: 0.95rem;
+  margin: 0.2rem 0 0 -0.1rem;
+}
+
+.exp-achievement-icon svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--card-accent, #dc2626);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* coretan grafik batang dari kursor Power BI */
+.exp-coret {
+  width: 92px;
+  height: 46px;
+  margin: -1rem 0 0 auto;
+  overflow: visible;
+  fill: none;
+  stroke: #1d252c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.exp-coret .btg {
+  stroke: #dc2626;
+  stroke-width: 9;
+  stroke-linecap: butt;
+}
+
+@media (max-width: 600px) {
+  .exp-coret {
+    display: none;
+  }
 }
 
 .exp-achievement-item i {

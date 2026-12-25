@@ -12,7 +12,7 @@ function resolveScrollY(target, offsetY) {
   return Math.max(0, rect.top + scrollY - offsetY);
 }
 
-function runScroll(y, onDone) {
+function runScroll(y, { onDone, duration = 0.75, ease = 'power3.inOut' } = {}) {
   const html = document.documentElement;
   const body = document.body;
   const previousHtmlBehavior = html.style.scrollBehavior;
@@ -24,28 +24,39 @@ function runScroll(y, onDone) {
   const currentY = window.pageYOffset || html.scrollTop || body.scrollTop || 0;
   const scrollState = { y: currentY };
 
-  const finish = () => {
+  const finish = (selesai) => {
     html.style.scrollBehavior = previousHtmlBehavior;
     body.style.scrollBehavior = previousBodyBehavior;
     scrollTween = null;
-    onDone?.();
+    if (selesai) onDone?.();
   };
 
   scrollTween = gsap.to(scrollState, {
     y,
-    duration: 0.75,
-    ease: 'power3.inOut',
+    duration,
+    ease,
     overwrite: 'auto',
     onUpdate: () => {
       // Pakai window.scrollTo untuk kompatibilitas semua browser + mobile
       window.scrollTo(0, scrollState.y);
     },
-    onComplete: finish,
-    onInterrupt: finish,
+    onComplete: () => finish(true),
+    onInterrupt: () => finish(false),
   });
 }
 
-export function scrollToSection(hash, offsetY = 120) {
+// dipakai kursor pembangun: saat melompat lewat menu, jangan mulai membangun dulu
+let melompat = false;
+export const tandaiMelompat = (ya) => (melompat = ya);
+export const sedangMelompat = () => melompat || scrollTween !== null;
+
+export function scrollToY(y) {
+  scrollTween?.kill();
+  scrollTween = null;
+  runScroll(y);
+}
+
+export function scrollToSection(hash, offsetY = 120, opsi) {
   scrollTween?.kill();
   scrollTween = null;
 
@@ -58,8 +69,9 @@ export function scrollToSection(hash, offsetY = 120) {
   const target = document.getElementById(id);
   if (!target) return;
 
-  const y = resolveScrollY(target, offsetY);
-  runScroll(y);
+  // data-geser: jarak khusus untuk bagian yang mengisi satu layar penuh
+  const y = resolveScrollY(target, target.dataset.geser ? Number(target.dataset.geser) : offsetY);
+  runScroll(y, opsi);
 }
 
 export function killScrollTween() {

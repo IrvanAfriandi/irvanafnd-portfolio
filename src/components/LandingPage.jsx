@@ -1,116 +1,140 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { scrollToSection } from '../utils/scrollToSection';
+import { useLayoutEffect, useRef } from 'react';
+import './LandingPage.css';
+import { mulaiHero } from './hero/mulaiHero';
+import { buatTransisi } from './hero/transisi';
+import { LAYAR_HP, NAMA_HTML } from './hero/alat';
+import { SalinanTombol, TombolHero } from './hero/TombolHero';
+import { Bilah } from './hero/Bilah';
+import './gulir/gulir.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const Profesi = () => <p className="ro">Software Engineer</p>;
+
+// Salinan isi hero untuk lapisan sketsa, warna datar, dan intro. Hanya hiasan, jadi disembunyikan dari pembaca layar.
+const SalinanIsi = () => (
+  <div className="mid">
+    <Profesi />
+    <div className="nm" dangerouslySetInnerHTML={{ __html: NAMA_HTML }} />
+    <SalinanTombol />
+  </div>
+);
+
+const Foto = ({ jenis = '', alt = '', ...props }) => (
+  <picture>
+    <source media={LAYAR_HP} srcSet={`/img/hero-hp${jenis}.webp`} type="image/webp" />
+    <img src={`/img/hero-laptop${jenis}.webp`} alt={alt} decoding="async" {...props} />
+  </picture>
+);
 
 const LandingPage = () => {
   const sectionRef = useRef(null);
-  const bgRef = useRef(null);
-  const contentRef = useRef(null);
+  const studioRef = useRef(null);
+  const panggungRef = useRef(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.to(bgRef.current, {
-        y: 80,
-        scale: 1.06,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
+  // useLayoutEffect supaya hero jadi tidak sempat terlihat sebelum intro mulai
+  useLayoutEffect(() => {
+    const hentikan = mulaiHero(panggungRef.current);
 
-      gsap.to(contentRef.current, {
-        y: -40,
-        opacity: 0.15,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
-    }, sectionRef);
+    const lepas = buatTransisi(sectionRef.current, studioRef.current);
 
-    return () => ctx.revert();
+    return () => {
+      lepas();
+      hentikan();
+    };
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative h-screen w-full overflow-hidden" id="beranda">
-      <div ref={bgRef} className="absolute inset-0 will-change-transform">
-        <picture>
-          <source
-            media="(min-width: 768px)"
-            srcSet="/img/LandingPage.webp"
-            type="image/webp"
-          />
-          <img
-            src="/img/Mobile.webp"
-            alt="Hero background portfolio Irvan Afriandi"
-            fetchpriority="high"
-            decoding="async"
-            className="hero-bg-img"
-          />
-        </picture>
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/35 to-black/50" />
-
-      <div
-        ref={contentRef}
-        className="absolute inset-0 flex items-center justify-center will-change-transform px-4 sm:px-6"
-      >
-        <div className="text-white z-10 w-full max-w-3xl text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-4 sm:mb-5 animate-fade-in tracking-tight !text-center">
-            Irvan Afriandi
-          </h1>
-          <p className="text-base sm:text-lg md:text-2xl mb-6 sm:mb-8 animate-fade-in-up text-neutral-200 font-light leading-relaxed px-2">
-            Plan, Build, Deploy, Improve
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 animate-fade-in-up">
-            <a
-              href="#biodata"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('#biodata');
-              }}
-              className="w-full sm:w-auto px-8 py-3 bg-[#dc2626] text-white rounded-full hover:bg-red-500 transition duration-300 transform hover:scale-105 shadow-lg shadow-red-500/30 font-medium text-center"
-            >
-              About Me
-            </a>
-            <a
-              href="#project"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('#project');
-              }}
-              className="w-full sm:w-auto px-8 py-3 bg-white/15 backdrop-blur-sm border-2 border-white/80 text-white rounded-full hover:bg-white hover:text-black transition duration-300 transform hover:scale-105 font-medium text-center"
-            >
-              My Projects
-            </a>
+    <section ref={sectionRef} id="beranda">
+      <div ref={studioRef} className="hero-studio">
+        <Bilah />
+        {/* Isi panggung diubah langsung oleh ./hero/mulaiHero.js, jadi komponen ini sengaja tanpa state */}
+        <div ref={panggungRef} className="hs">
+          <div className="lay sk" aria-hidden="true">
+            <Foto jenis="-sketsa" />
+            <SalinanIsi />
           </div>
+          <div className="lay dt" aria-hidden="true">
+            <Foto jenis="-datar" />
+            <SalinanIsi />
+          </div>
+          <div className="lay asli">
+            <Foto alt="Foto Irvan Afriandi" fetchpriority="high" />
+            <div className="pandu" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+            <div className="mid">
+              <Profesi />
+              <h1
+                className="nm"
+                aria-label="Irvan Afriandi"
+                dangerouslySetInnerHTML={{ __html: NAMA_HTML }}
+              />
+              <TombolHero />
+            </div>
+            {/* nama berubah putih di dalam lengkungan, lalu orangnya berdiri di depan nama */}
+            <div className="lengkung" aria-hidden="true">
+              <div className="nm" dangerouslySetInnerHTML={{ __html: NAMA_HTML }} />
+            </div>
+            <Foto jenis="-orang" />
+          </div>
+          <div className="build" aria-hidden="true">
+            <SalinanIsi />
+          </div>
+          <button type="button" className="skip">
+            Lewati
+          </button>
+          <button type="button" className="ulang" aria-label="Putar intro lagi" title="Putar intro lagi">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M3 3.500v4.500h4.500M3.600 8a6.800 6.800 0 1 1-.4 3.600" />
+            </svg>
+          </button>
+          <button type="button" className="hid" aria-label="Hentikan animasi kursor">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path className="jd" d="M6 4v12M14 4v12" />
+              <path className="pl" d="M6 3.5v13l11-6.5z" />
+            </svg>
+          </button>
         </div>
-      </div>
-
-      <div className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 animate-bounce z-10">
-        <a
-          href="#biodata"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToSection('#biodata');
-          }}
-          className="text-white/50 hover:text-red-400 transition-colors text-2xl sm:text-3xl"
-        >
-          <i className="fas fa-chevron-down" />
-        </a>
+        {/* Lapisan transisi saat digulir, digerakkan oleh ./hero/transisi.js */}
+        <div className="bk" aria-hidden="true">
+          {/* judul About, gerbang, merah berlubang huruf A, tulisan skill, dan bintang: digerakkan di transisi.js */}
+          <div className="bk-judul">
+            <h2 className="section-title visible">
+              About <span>Me</span>
+            </h2>
+          </div>
+          <svg className="bk-gerbang" />
+          <svg className="bk-pintu" />
+          <div className="bk-baris" />
+          <svg className="bk-bintang" />
+          <div className="bk-merah">
+            <div className="bk-isi">
+              <SalinanIsi />
+            </div>
+          </div>
+          <div className="bk-orang">
+            <Foto jenis="-orang" />
+          </div>
+          <canvas className="bk-debu" />
+          {/* di HP tombolnya ada di depan foto, jadi perlu lapisan sendiri */}
+          <div className="bk-isi depan">
+            <SalinanIsi />
+          </div>
+          <div className="kb-kotak">
+            <u />
+            <u />
+            <u />
+            <u />
+            <em />
+          </div>
+          <div className="cur hd" />
+          <div className="cur hd kiri" />
+        </div>
       </div>
     </section>
   );
 };
-
 
 export default LandingPage;

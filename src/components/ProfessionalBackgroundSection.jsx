@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SectionBackdrop from './SectionBackdrop';
+import { IRVAN, LARAVEL, REACT } from './hero/alat';
+import { bangun } from './gulir/bangun';
+import { judul, sapu, tebar } from './gulir/cara';
 import './ProfessionalBackgroundSection.css';
 
 // Import Swiper React components
@@ -16,7 +18,6 @@ import 'swiper/css/navigation';
 // import required modules
 import { EffectCoverflow, Pagination, Navigation } from 'swiper/modules';
 
-gsap.registerPlugin(ScrollTrigger);
 
 // ============ HELPER GOOGLE DRIVE ============
 const getGoogleDriveFileId = (url) => {
@@ -183,50 +184,27 @@ export default function RelatedExperience() {
         const timer1 = setTimeout(refreshGSAP, 500);
         const timer2 = setTimeout(refreshGSAP, 1500);
 
-        const ctx = gsap.context(() => {
-            const targets = headerEl.querySelectorAll('.cert-header-reveal');
-            if (targets.length) {
-                gsap.fromTo(
-                    targets,
-                    { opacity: 0, y: 24, scale: 0.96 },
-                    {
-                        opacity: 1,
-                        y: 0,
-                        scale: 1,
-                        duration: 0.8,
-                        stagger: 0.12,
-                        ease: 'power3.out',
-                        scrollTrigger: {
-                            trigger: headerEl,
-                            start: 'top 90%',
-                            toggleActions: 'play none none reverse',
-                        },
-                    }
-                );
-            }
-
-            gsap.fromTo(
-                sliderEl,
-                { opacity: 0, y: 40 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 1,
-                    ease: 'power3.out',
-                    scrollTrigger: {
-                        trigger: sliderEl,
-                        start: 'top 85%',
-                        toggleActions: 'play none none reverse',
-                    },
-                }
-            );
-        });
+        const lepas = bangun(headerEl.closest('section'), [
+            { siapa: IRVAN, dari: 'kiri', langkah: [judul(headerEl)] },
+            {
+                siapa: LARAVEL,
+                dari: 'bawah',
+                langkah: [
+                    tebar(sliderEl.querySelectorAll('.cert-card'), { batas: sliderEl }),
+                ],
+            },
+            {
+                siapa: REACT,
+                dari: 'kanan',
+                langkah: [sapu(sliderEl.querySelectorAll('.swiper-pagination'))],
+            },
+        ]);
 
         return () => {
             window.removeEventListener('resize', refreshGSAP);
             clearTimeout(timer1);
             clearTimeout(timer2);
-            ctx.revert();
+            lepas();
         };
     }, []);
 

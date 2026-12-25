@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import '../styles/section-header.css';
+import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
+import { bangun } from './gulir/bangun';
+import { bingkai, cat, centang, gambar, judul, ketik, sapu, seret } from './gulir/cara';
 import './WorkExperienceSection.css';
 
 const WORK_EXPERIENCE = [
@@ -120,36 +124,45 @@ const ExperienceCard = ({ experience, index }) => {
     const card = cardRef.current;
     if (!card) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Remove visible class first to reset animation
-            card.classList.remove('visible');
-            // Small delay to ensure DOM updates
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                card.classList.add('visible');
-              });
-            });
-          } else {
-            // Remove visible class when out of view
-            card.classList.remove('visible');
-          }
-        });
+    const section = card.closest('section'),
+      satu = (q) => card.querySelector(q),
+      kartu = bingkai(card, { batas: satu('.exp-card-image') }),
+      isi = { setelah: kartu };
+    return bangun(section, [
+      {
+        siapa: POWER_BI,
+        dari: 'kanan',
+        langkah: [
+          kartu,
+          cat(satu('.exp-card-image'), { ...isi, khusus: true }),
+          gambar(satu('.exp-coret'), { ...isi, khusus: true }),
+        ],
       },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-    );
-
-    observer.observe(card);
-    return () => observer.disconnect();
+      {
+        siapa: LARAVEL,
+        dari: 'kiri',
+        langkah: (innerWidth < 768
+          ? [...card.querySelectorAll('.exp-achievement-item')]
+          : [card.querySelectorAll('.exp-achievement-item')]
+        ).map((li) => centang(li, { ...isi, tim: 3 })),
+      },
+      {
+        siapa: REACT,
+        dari: 'kanan',
+        langkah: [
+          ketik(satu('.exp-company-title'), { ...isi, lama: 320 }),
+          sapu(card.querySelectorAll('.exp-position, .exp-company-location'), isi),
+        ],
+      },
+      { siapa: IRVAN, dari: 'kanan', langkah: [sapu(card.querySelectorAll('.exp-tag'), isi)] },
+    ]);
   }, [index]);
 
 
   return (
     <article
       ref={cardRef}
-      className="exp-card"
+      className="exp-card visible"
       style={{ '--card-accent': experience.color }}
     >
       {/* Image Side */}
@@ -194,7 +207,11 @@ const ExperienceCard = ({ experience, index }) => {
           <ul className="exp-achievements-list">
             {experience.achievements.map((achievement, i) => (
               <li key={i} className="exp-achievement-item">
-                <span className="exp-achievement-icon" />
+                <span className="exp-achievement-icon">
+                  <svg viewBox="0 0 20 18" aria-hidden="true">
+                    <path pathLength="1" d="M2 10l6 6L18 2" />
+                  </svg>
+                </span>
                 <span>{achievement}</span>
               </li>
             ))}
@@ -208,6 +225,17 @@ const ExperienceCard = ({ experience, index }) => {
               {tag}
             </span>
           ))}
+          {/* coretan grafik batang, hanya hiasan */}
+          {experience.tags.includes('Power BI') && (
+            <svg className="exp-coret" viewBox="0 0 104 52" aria-hidden="true">
+              <path d="M4 4v44h96" />
+              <path className="btg" d="M16 47V34" />
+              <path className="btg" d="M33 47V27" />
+              <path className="btg" d="M50 47V31" />
+              <path className="btg" d="M67 47V18" />
+              <path className="btg" d="M84 47V9" />
+            </svg>
+          )}
         </div>
       </div>
     </article>
@@ -224,32 +252,22 @@ export default function WorkExperienceSection() {
     const section = sectionRef.current;
     if (!section) return;
 
-    // Header animation observer
-    const headerObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setTimeout(() => {
-              const label = section.querySelector('.section-label');
-              const title = section.querySelector('.section-title');
-              const subtitle = section.querySelector('.section-subtitle');
-
-              if (label) label.classList.add('visible');
-              if (title) title.classList.add('visible');
-              if (subtitle) subtitle.classList.add('visible');
-            }, 100);
-          }
-        });
+    return bangun(section, [
+      {
+        siapa: IRVAN,
+        dari: 'kiri',
+        langkah: [
+          judul(headerRef.current),
+          seret(section.querySelector('.exp-see-more-btn'), { geser: () => [-160, 60], putar: 8 }),
+        ],
       },
-      { threshold: 0.3 }
-    );
-
-    if (headerRef.current) {
-      headerObserver.observe(headerRef.current);
-    }
-
-    return () => headerObserver.disconnect();
+    ]);
   }, []);
+
+  // tinggi halaman berubah saat KPU dibuka/ditutup, jadi posisi gulir Projects dihitung ulang
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [visibleCount]);
 
   const handleToggle = () => {
     if (visibleCount >= WORK_EXPERIENCE.length) {
@@ -267,13 +285,13 @@ export default function WorkExperienceSection() {
       <div className="work-experience-inner">
         {/* Unified Section Header */}
         <header ref={headerRef} className="section-header">
-          <div className="section-label">
+          <div className="section-label visible">
             <span className="section-line" />
             <span>My Professional Journey</span>
             <span className="section-line" />
           </div>
 
-          <h2 className="section-title">
+          <h2 className="section-title visible">
             Work <span>Experience</span>
           </h2>
 

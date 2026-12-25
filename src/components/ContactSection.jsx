@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SectionBackdrop from './SectionBackdrop';
 import '../styles/section-header.css';
+import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
+import { bangun } from './gulir/bangun';
+import { judul, ketik, seret } from './gulir/cara';
 import './ContactSection.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const CONTACT_LINKS = [
   {
@@ -43,26 +42,30 @@ export default function ContactSection() {
   const cardsRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Cards animation - only animate from opacity: 0 if not already visible
-      gsap.fromTo('.contact-card',
-        { y: 30, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: cardsRef.current,
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+    const section = sectionRef.current,
+      header = section.querySelector('.section-header'),
+      kartu = [...cardsRef.current.children];
+    // empat kartu dibawa empat kursor, masing-masing dari arahnya sendiri
+    const bawa = (i, x, y, putar) =>
+      seret(kartu[i], {
+        geser: (r) => [x < 0 ? -(r.x + r.w * 0.6) : section.clientWidth - r.x - r.w * 0.3, y],
+        putar,
+        lama: 820 + i * 60,
+      });
+    return bangun(section, [
+      {
+        siapa: IRVAN,
+        dari: 'kiri',
+        langkah: [
+          judul(header),
+          ketik(header.querySelector('.section-subtitle'), { lama: 700 }),
+        ],
+      },
+      { siapa: IRVAN, dari: 'kiri', langkah: [bawa(0, -1, 60, -9)] },
+      { siapa: REACT, dari: 'kanan', langkah: [bawa(1, 1, -70, 8)] },
+      { siapa: LARAVEL, dari: 'kiri', langkah: [bawa(2, -1, 130, 7)] },
+      { siapa: POWER_BI, dari: 'kanan', langkah: [bawa(3, 1, 110, -8)] },
+    ]);
   }, []);
 
   return (

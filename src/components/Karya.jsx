@@ -1,6 +1,11 @@
-import { useEffect, useRef, useCallback, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useCallback, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+import { scrollToY } from '../utils/scrollToSection';
+import { IRVAN, LARAVEL, PHP, REACT, panah } from './hero/alat';
+import { bangun } from './gulir/bangun';
+import { judul, sapu, seret } from './gulir/cara';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -471,20 +476,40 @@ export const SLIDE_DATA = [
 ];
 
 const TOTAL = SLIDE_DATA.length;
-let activeIdx = 1;
-let isAnimating = false;
 let autoSlideInterval = null;
 let savedScrollY = 0;
 
+// Di laptop kelima proyek digeser oleh scroll; di HP dan mode animasi dimatikan pakai panah atau geseran jari.
+const SEMAT = '(min-width: 1025px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)';
+const AWAL = 0.05; // bagian awal dan akhir gulir yang dipakai untuk diam di proyek pertama dan terakhir
+const jepit = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// kemajuan gulir (0..1) jadi posisi proyek (0..4), dengan jeda di tiap proyek supaya sempat dibaca
+const keProyek = (g) => {
+  const n = jepit((g - AWAL) / (1 - 2 * AWAL)) * (TOTAL - 1),
+    i = Math.min(TOTAL - 2, Math.floor(n)),
+    f = jepit((n - i - 0.24) / 0.52);
+  return i + f * f * (3 - 2 * f);
+};
+const WARNA_KURSOR = { Laravel: LARAVEL, React: REACT, PHP };
+
 const isGithub = (link) => typeof link === 'string' && link.includes('github.com');
+
+const sembunyikanNavbar = (ya) => {
+  const navbar = document.querySelector('.navbar-shell');
+  if (!navbar) return;
+  navbar.classList.toggle('nav-hidden', ya);
+  navbar.classList.toggle('nav-visible', !ya);
+  navbar.style.visibility = ya ? 'hidden' : '';
+  navbar.style.opacity = ya ? '0' : '';
+  navbar.style.pointerEvents = ya ? 'none' : '';
+};
 
 export default function Karya() {
   const sectionRef = useRef(null);
   const sliderRef = useRef(null);
-  const prevArrowRef = useRef(null);
-  const nextArrowRef = useRef(null);
+  const pinRef = useRef(null);
+  const geserRef = useRef(() => {});
   const modalRef = useRef(null);
-  const previewRef = useRef(null);
   const autoSlideResumeTimer = useRef(null);
 
   const [modalProject, setModalProject] = useState(null);
@@ -499,6 +524,12 @@ export default function Karya() {
     setGalleryIdx(0);
     clearInterval(autoSlideInterval);
     if (autoSlideResumeTimer.current) clearTimeout(autoSlideResumeTimer.current);
+    // Di laptop cukup kunci gulirnya: body tidak boleh digeser karena hero dan Projects sedang disematkan
+    if (matchMedia(SEMAT).matches) {
+      document.documentElement.style.overflow = 'hidden';
+      sembunyikanNavbar(true);
+      return;
+    }
     // Freeze background: pin body with position:fixed
     document.body.style.position = 'fixed';
     document.body.style.top = `-${savedScrollY}px`;
@@ -508,20 +539,15 @@ export default function Karya() {
     document.body.style.overflow = 'hidden';
     document.body.style.height = '100%';
     document.body.classList.add('karya-modal-open');
-    // Hide navbar when modal is open - use inline styles to ensure it's hidden
-    const navbar = document.querySelector('.navbar-shell');
-    if (navbar) {
-      navbar.classList.remove('nav-visible');
-      navbar.classList.add('nav-hidden');
-      navbar.style.visibility = 'hidden';
-      navbar.style.opacity = '0';
-      navbar.style.pointerEvents = 'none';
-    }
+    sembunyikanNavbar(true);
   }, []);
 
   const closeModal = useCallback(() => {
     setModalProject(null);
     setPhotoLightbox(null);
+    sembunyikanNavbar(false);
+    document.documentElement.style.overflow = '';
+    if (!document.body.classList.contains('karya-modal-open')) return;
     // Restore exact scroll position
     document.body.style.position = '';
     document.body.style.top = '';
@@ -531,15 +557,6 @@ export default function Karya() {
     document.body.style.overflow = '';
     document.body.style.height = '';
     document.body.classList.remove('karya-modal-open');
-    // Show navbar when modal is closed - remove inline styles
-    const navbar = document.querySelector('.navbar-shell');
-    if (navbar) {
-      navbar.classList.remove('nav-hidden');
-      navbar.classList.add('nav-visible');
-      navbar.style.visibility = '';
-      navbar.style.opacity = '';
-      navbar.style.pointerEvents = '';
-    }
     // Restore scroll position after styles are restored
     requestAnimationFrame(() => {
       window.scrollTo(0, savedScrollY);
@@ -573,17 +590,12 @@ export default function Karya() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [photoLightbox, modalProject]);
 
-  const getIndex = useCallback((offset) => {
-    let newIdx = activeIdx + offset;
-    while (newIdx < 1) newIdx += TOTAL;
-    while (newIdx > TOTAL) newIdx -= TOTAL;
-    return newIdx;
-  }, []);
-
   const createSlide = (content, className) => {
     if (!content) return document.createElement('div');
     const div = document.createElement('div');
     div.className = `karya-slide-container ${className}`;
+    div.style.cssText =
+      'left: 50%; top: 53%; width: min(46%, 720px); height: clamp(460px, 52svh, 490px)';
     div.dataset.projectName = content.name;
     const tagsHtml = content.tags ? content.tags.map(t => `<span class="karya-card-tag">${t}</span>`).join('') : '';
     const categoryHtml = content.category ? `<span class="karya-card-category">${content.category}</span>` : '';
@@ -612,197 +624,14 @@ export default function Karya() {
     return div;
   };
 
-  const CARD_TOP = '53%';
-  const CARD_WIDTH = 'min(46%, 720px)';
-  const CARD_HEIGHT = 'clamp(460px, 52svh, 490px)';
-
-  const transitionDesktop = (direction) => {
-    if (isAnimating || !sliderRef.current) return;
-    isAnimating = true;
-
-    const outPos = direction === 'next' ? 'prev' : 'next';
-    const inPos = direction === 'next' ? 'next' : 'prev';
-
-    let outSlide = sliderRef.current.querySelector(`.karya-slide-container.${outPos}`);
-    const activeSlide = sliderRef.current.querySelector('.karya-slide-container.active');
-    let inSlide = sliderRef.current.querySelector(`.karya-slide-container.${inPos}`);
-
-    const inIdx = getIndex(direction === 'next' ? 1 : -1);
-    if (!inSlide) {
-      inSlide = createSlide(SLIDE_DATA[inIdx - 1], inPos);
-      sliderRef.current.appendChild(inSlide);
-      const startLeft = (inPos === 'prev') ? '10%' : '90%';
-      gsap.set(inSlide, { top: CARD_TOP, left: startLeft, width: CARD_WIDTH, height: CARD_HEIGHT, scale: 0.52, rotateY: 0, z: 0, opacity: 1, filter: "brightness(0.8)", zIndex: 10, clipPath: 'none' });
-    }
-    if (!outSlide) {
-      const outIdx = getIndex(direction === 'next' ? -1 : 1);
-      outSlide = createSlide(SLIDE_DATA[outIdx - 1], outPos);
-      sliderRef.current.appendChild(outSlide);
-      const startLeft = (outPos === 'prev') ? '10%' : '90%';
-      gsap.set(outSlide, { top: CARD_TOP, left: startLeft, width: CARD_WIDTH, height: CARD_HEIGHT, scale: 0.52, rotateY: 0, z: 0, opacity: 1, filter: "brightness(0.8)", zIndex: 10, clipPath: 'none' });
-    }
-
-    const animDuration = 0.85;
-    const animEase = "power2.inOut";
-    const incomingLeft = inPos === 'prev' ? '10%' : '90%';
-    const outgoingLeft = outPos === 'prev' ? '10%' : '90%';
-
-    // Move the side preview into the center while shrinking the old center card.
-    gsap.set(inSlide, {
-      top: CARD_TOP,
-      left: incomingLeft,
-      width: CARD_WIDTH,
-      height: CARD_HEIGHT,
-      scale: 0.52,
-      opacity: 0.85,
-      zIndex: 20
-    });
-    gsap.to(inSlide, {
-      left: '50%',
-      top: CARD_TOP,
-      width: CARD_WIDTH,
-      height: CARD_HEIGHT,
-      scale: 1,
-      opacity: 1,
-      filter: "brightness(1)",
-      zIndex: 20,
-      clipPath: 'none',
-      duration: animDuration, ease: animEase
-    });
-
-    // Inner image parallax zoom effect
-    const inImg = inSlide.querySelector('.karya-slide-img img');
-    if (inImg) {
-      gsap.fromTo(inImg, { scale: 1.18 }, { scale: 1, duration: animDuration, ease: animEase });
-    }
-
-    // Return the old center card to the side preview position.
-    gsap.to(activeSlide, {
-      top: CARD_TOP,
-      left: outgoingLeft,
-      scale: 0.52,
-      opacity: 0.85,
-      filter: "brightness(0.8)",
-      zIndex: 10,
-      clipPath: 'none',
-      duration: animDuration, ease: animEase
-    });
-
-    // Fade the old side preview while it is recycled.
-    gsap.to(outSlide, {
-      opacity: 0,
-      duration: animDuration, ease: animEase
-    });
-
-    // 4. Prepare and animate new side slide entering (Offscreen -> Side)
-    const farIdx = getIndex(direction === 'next' ? 2 : -2);
-    const newSlide = createSlide(SLIDE_DATA[farIdx - 1], inPos);
-    sliderRef.current.appendChild(newSlide);
-    const newStartLeft = (inPos === 'prev') ? '10%' : '90%';
-    gsap.set(newSlide, {
-      top: CARD_TOP,
-      left: newStartLeft,
-      width: CARD_WIDTH,
-      height: CARD_HEIGHT,
-      scale: 0.52,
-      opacity: 0,
-      filter: "brightness(0.8)",
-      zIndex: 5,
-      clipPath: 'none'
-    });
-    gsap.to(newSlide, {
-      opacity: 0.85,
-      zIndex: 10,
-      duration: animDuration, ease: animEase
-    });
-
-    setTimeout(() => {
-      outSlide?.remove();
-      activeSlide.className = `karya-slide-container ${outPos}`;
-      inSlide.className = 'karya-slide-container active';
-      newSlide.className = `karya-slide-container ${inPos}`;
-      gsap.set('.karya-slide-container.prev', { top: CARD_TOP, left: '10%', width: CARD_WIDTH, height: CARD_HEIGHT, scale: 0.52, rotateY: 0, rotation: 0, skewX: 0, skewY: 0, z: 0, opacity: 0.85, filter: "brightness(0.8)", zIndex: 10, clipPath: 'none' });
-      gsap.set('.karya-slide-container.active', { top: CARD_TOP, left: '50%', width: CARD_WIDTH, height: CARD_HEIGHT, scale: 1, rotateY: 0, rotation: 0, skewX: 0, skewY: 0, z: 0, opacity: 1, filter: "brightness(1)", zIndex: 20, clipPath: 'none' });
-      gsap.set('.karya-slide-container.next', { top: CARD_TOP, left: '90%', width: CARD_WIDTH, height: CARD_HEIGHT, scale: 0.52, rotateY: 0, rotation: 0, skewX: 0, skewY: 0, z: 0, opacity: 0.85, filter: "brightness(0.8)", zIndex: 10, clipPath: 'none' });
-      activeIdx = inIdx;
-      setActiveSlideIdx(inIdx - 1);
-      isAnimating = false;
-      animateTitleToCaption(SLIDE_DATA[activeIdx - 1].name);
-      updatePreview(SLIDE_DATA[activeIdx - 1]);
-    }, animDuration * 1000 + 40);
-  };
-
-  const transitionMobile = (direction) => {
-    if (isAnimating || !sliderRef.current) return;
-    isAnimating = true;
-    const newIdx = getIndex(direction === 'next' ? 1 : -1);
-    const newContent = SLIDE_DATA[newIdx - 1];
-    const activeSlide = sliderRef.current?.querySelector('.karya-slide-container.active');
-    if (!activeSlide) {
-      isAnimating = false;
-      return;
-    }
-    const innerCard = activeSlide.querySelector('.karya-slide-img');
-    const imgElement = activeSlide.querySelector('.karya-slide-img img');
-    if (!innerCard || !imgElement) {
-      isAnimating = false;
-      return;
-    }
-    const tl = gsap.timeline({
-      onComplete: () => {
-        activeIdx = newIdx;
-        setActiveSlideIdx(newIdx - 1);
-        isAnimating = false;
-        updatePreview(newContent);
-        animateTitleToCaption(newContent.name);
-      }
-    });
-    tl.to(innerCard, { opacity: 0.25, scale: 0.96, duration: 0.2, ease: "power2.in" })
-      .call(() => {
-        imgElement.src = newContent.img;
-        imgElement.alt = newContent.name;
-        const catElem = activeSlide.querySelector('.karya-card-category');
-        if (catElem) catElem.innerText = newContent.category || '';
-        const descElem = activeSlide.querySelector('.karya-card-description');
-        if (descElem) descElem.innerText = newContent.description || '';
-        const tagsElem = activeSlide.querySelector('.karya-card-tags');
-        if (tagsElem && newContent.tags) {
-          tagsElem.innerHTML = newContent.tags.map(t => `<span class="karya-card-tag">${t}</span>`).join('');
-        }
-        const detailBtn = activeSlide.querySelector('.karya-card-detail-btn');
-        if (detailBtn) {
-          detailBtn.dataset.project = newContent.name;
-          detailBtn.setAttribute('aria-label', `Lihat detail ${newContent.name}`);
-        }
-        const linkElem = activeSlide.querySelector('.karya-card-link-badge');
-        if (linkElem) {
-          linkElem.href = newContent.link || '#';
-          linkElem.setAttribute('aria-label', isGithub(newContent.link) ? `Buka repository GitHub ${newContent.name}` : `Kunjungi ${newContent.name}`);
-          const linkLabel = linkElem.querySelector('span');
-          if (linkLabel) linkLabel.innerText = isGithub(newContent.link) ? 'GitHub' : 'Visit';
-        }
-        activeSlide.dataset.projectName = newContent.name;
-      })
-      .to(innerCard, { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" });
-  };
-
-  const transition = (direction) => {
-    if (isAnimating) return;
-    const isMobile = window.innerWidth <= 1024;
-    if (isMobile) transitionMobile(direction);
-    else transitionDesktop(direction);
-  };
-
   const startAutoSlide = () => {
-    if (autoSlideInterval) clearInterval(autoSlideInterval);
-    autoSlideInterval = setInterval(() => {
-      if (!isAnimating) transition('next');
-    }, 5000);
-  };
-
-  const resetAutoSlide = () => {
     clearInterval(autoSlideInterval);
-    startAutoSlide();
+    // geser otomatis baru mulai setelah kartu pertama selesai dipasang kursor
+    if (!sliderRef.current || sliderRef.current.querySelector('.active.kb-tunggu, .active.kb-gerak')) return;
+    if (matchMedia(SEMAT).matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    autoSlideInterval = setInterval(() => {
+      if (!document.hidden && !sliderRef.current?.querySelector('.active.kb-tunggu')) geserRef.current(1);
+    }, 5000);
   };
 
   const scheduleAutoSlideResume = () => {
@@ -810,183 +639,209 @@ export default function Karya() {
     autoSlideResumeTimer.current = setTimeout(startAutoSlide, 1000);
   };
 
-  const redirectActiveSlide = () => {
-    if (isAnimating) return;
-    const currentData = SLIDE_DATA[activeIdx - 1];
-    if (currentData?.link && currentData.link !== '#') {
-      window.open(currentData.link, '_blank');
-    }
-    resetAutoSlide();
-  };
+  // useLayoutEffect: ruang gulirnya harus sudah ada sebelum bagian di bawahnya mengukur posisi
+  useLayoutEffect(() => {
+    const section = sectionRef.current,
+      slider = sliderRef.current;
+    const slides = SLIDE_DATA.map((d) => createSlide(d, ''));
+    slider.append(...slides);
 
-  const initSlides = () => {
-    if (!sliderRef.current) return;
-    const old = sliderRef.current.querySelectorAll('.karya-slide-container');
-    old.forEach(s => s.remove());
+    // dua kursor yang memegang proyek saat berpindah
+    const pegang = document.createElement('div');
+    pegang.className = 'kb-lapis karya-pegang';
+    pegang.setAttribute('aria-hidden', 'true');
+    pegang.innerHTML = '<div class="cur hd"></div><div class="cur hd"></div>';
+    slider.append(pegang);
+    const kursor = [...pegang.children];
 
-    const isMobile = window.innerWidth <= 1024;
-    if (!isMobile) {
-      const prevIdx = getIndex(-1);
-      const nextIdx = getIndex(1);
-      const prevSlide = createSlide(SLIDE_DATA[prevIdx - 1], 'prev');
-      const activeSlide = createSlide(SLIDE_DATA[activeIdx - 1], 'active');
-      const nextSlide = createSlide(SLIDE_DATA[nextIdx - 1], 'next');
-      sliderRef.current.append(prevSlide, activeSlide, nextSlide);
-      gsap.set('.karya-slide-container.prev', { top: CARD_TOP, left: '10%', width: CARD_WIDTH, height: CARD_HEIGHT, scale: 0.52, rotateY: 0, z: 0, opacity: 0.85, zIndex: 10, clipPath: 'none' });
-      gsap.set('.karya-slide-container.active', { top: CARD_TOP, left: '50%', width: CARD_WIDTH, height: CARD_HEIGHT, scale: 1, rotateY: 0, z: 0, opacity: 1, zIndex: 20, clipPath: 'none' });
-      gsap.set('.karya-slide-container.next', { top: CARD_TOP, left: '90%', width: CARD_WIDTH, height: CARD_HEIGHT, scale: 0.52, rotateY: 0, z: 0, opacity: 0.85, zIndex: 10, clipPath: 'none' });
-    } else {
-      const activeSlide = createSlide(SLIDE_DATA[activeIdx - 1], 'active');
-      sliderRef.current.appendChild(activeSlide);
-      gsap.set('.karya-slide-container.active', { top: '53%', left: '50%', scale: 1, clipPath: 'none' });
-    }
-    setActiveSlideIdx(activeIdx - 1);
-  };
-
-  useEffect(() => {
-    // Intersection Observer for scroll-triggered entrance animations
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px 0px -10% 0px',
-      threshold: 0.15
+    // p = posisi sekarang (boleh pecahan), rx/ry = kemiringan kartu mengikuti mouse
+    const s = { p: 0, rx: 0, ry: 0 };
+    let aktifLalu = -1,
+      labelLalu = '',
+      gulir = null;
+    const jarak = (i) => {
+      const d = (((i - s.p) % TOTAL) + TOTAL) % TOTAL;
+      return d > TOTAL / 2 ? d - TOTAL : d;
     };
-
-    let hasAnimated = false;
-
-    const triggerEntrance = () => {
-      if (hasAnimated) return;
-      hasAnimated = true;
-
-      // Animate header elements with stagger
-      const header = sectionRef.current?.querySelector('.karya-section-header');
-      if (header) {
-        gsap.fromTo(header.querySelectorAll('.section-label, .section-title, .section-subtitle'),
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1, y: 0,
-            duration: 0.9,
-            ease: 'power3.out',
-            stagger: 0.12,
-            delay: 0.1
-          }
-        );
-      }
-
-      // Animate slider with elegant fade
-      const slider = sectionRef.current?.querySelector('.karya-slider');
-      if (slider) {
-        gsap.fromTo(slider,
-          { opacity: 0, y: 50, scale: 0.97 },
-          {
-            opacity: 1, y: 0, scale: 1,
-            duration: 1.1,
-            ease: 'power3.out',
-            delay: 0.35
-          }
-        );
-      }
-
-      // Animate controls
-      const controls = sectionRef.current?.querySelector('.karya-bottom-controls');
-      if (controls) {
-        gsap.fromTo(controls,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', delay: 0.7 }
-        );
-      }
-    };
-
-    const entranceObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          triggerEntrance();
+    const gambarSlide = () => {
+      const lebar = slider.clientWidth,
+        hp = lebar <= 1024,
+        langkah = lebar * (hp ? 0.96 : 0.4);
+      let maju = null;
+      slides.forEach((el, i) => {
+        const d = jarak(i),
+          a = Math.abs(d),
+          skala = hp ? 1 - Math.min(1, a) * 0.1 : 1 - Math.min(1, a) * 0.48;
+        el.style.transform = `translate(-50%, -50%) translateX(${d * langkah}px) scale(${skala})${
+          a < 0.02 ? ` perspective(1000px) rotateX(${s.rx}deg) rotateY(${s.ry}deg)` : ''
+        }`;
+        el.style.opacity = jepit((1.75 - a) / 0.6) * (1 - 0.15 * Math.min(1, a));
+        el.style.visibility = a > 1.75 ? 'hidden' : '';
+        el.style.filter = `brightness(${1 - 0.2 * Math.min(1, a)})`;
+        el.style.zIndex = Math.round(20 - a * 8);
+        const kelas = a < 0.5 ? 'active' : hp ? '' : d < 0 ? 'prev' : 'next';
+        if (el.dataset.posisi !== kelas) {
+          el.dataset.posisi = kelas;
+          el.classList.remove('active', 'prev', 'next');
+          if (kelas) el.classList.add(kelas);
+          el.inert = kelas !== 'active';
         }
+        if (d > 0 && d < 1) maju = { el, i, d };
       });
-    }, observerOptions);
-
-    // Check if section is already visible on mount
-    if (sectionRef.current) {
-      const rect = sectionRef.current.getBoundingClientRect();
-      const isVisible = rect.top < window.innerHeight && rect.bottom > 0;
-      if (isVisible) {
-        triggerEntrance();
-      } else {
-        entranceObserver.observe(sectionRef.current);
+      const aktifKini = ((Math.round(s.p) % TOTAL) + TOTAL) % TOTAL;
+      if (aktifKini !== aktifLalu) {
+        aktifLalu = aktifKini;
+        setActiveSlideIdx(aktifKini);
       }
-    }
-
-    // 3D Tilt Effect for Active Card
-    const handleMouseMove = (e) => {
-      const activeCard = sliderRef.current?.querySelector('.karya-slide-container.active');
-      if (!activeCard) return;
-
-      const rect = activeCard.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-
-      const rotateX = (y - centerY) / 40;
-      const rotateY = (centerX - x) / 40;
-
-      gsap.to(activeCard, {
-        rotateX: rotateX,
-        rotateY: rotateY,
-        transformPerspective: 1000,
-        duration: 0.4,
-        ease: 'power2.out'
-      });
-    };
-
-    const handleMouseLeave = () => {
-      const activeCard = sliderRef.current?.querySelector('.karya-slide-container.active');
-      if (activeCard) {
-        gsap.to(activeCard, {
-          rotateX: 0,
-          rotateY: 0,
-          duration: 0.6,
-          ease: 'power3.out'
+      if (maju && maju.d > 0.02 && maju.d < 0.98) {
+        // dinamai dari dua teknologi pertama proyek itu
+        const nama = SLIDE_DATA[maju.i].tags.slice(0, 2);
+        if (nama.join() !== labelLalu) {
+          labelLalu = nama.join();
+          kursor.forEach((k, i) => {
+            k.innerHTML = panah(...(WARNA_KURSOR[nama[i]] || [nama[i], '#fff', '#b91c1c']));
+          });
+        }
+        const el = maju.el,
+          skala = 1 - maju.d * 0.48,
+          x = el.offsetLeft + maju.d * langkah;
+        kursor.forEach((k, i) => {
+          k.style.transform = `translate(${x + el.offsetWidth * (i ? 0.32 : -0.36) * skala}px, ${el.offsetTop + el.offsetHeight * (i ? -0.12 : 0.16) * skala}px)`;
+          k.style.opacity = jepit(Math.min(maju.d, 1 - maju.d) / 0.12);
         });
-      }
+      } else kursor.forEach((k) => (k.style.opacity = 0));
     };
 
-    const sliderNode = sliderRef.current;
-    sliderNode?.addEventListener('mousemove', handleMouseMove);
-    sliderNode?.addEventListener('mouseleave', handleMouseLeave);
-
-    initSlides();
-    startAutoSlide();
-
-    const handleClickSlide = (e) => {
-      // Detail button - opens modal
-      const detailBtn = e.target.closest('.karya-card-detail-btn');
-      if (detailBtn) {
-        e.stopPropagation();
-        const name = detailBtn.dataset.project;
-        const project = SLIDE_DATA.find(p => p.name === name);
-        if (project) openModal(project);
+    // pindah ke proyek ke-i: lewat posisi gulir di laptop, langsung digeser di HP
+    const keSlide = (i) => {
+      if (gulir) {
+        const n = ((i % TOTAL) + TOTAL) % TOTAL,
+          g = AWAL + (1 - 2 * AWAL) * (n / (TOTAL - 1));
+        scrollToY(gulir.start + (gulir.end - gulir.start) * g);
         return;
       }
-      // Visit link - let anchor handle naturally
-      if (e.target.closest('.karya-card-link-badge')) return;
+      gsap.to(s, { p: i, duration: 0.7, ease: 'power2.inOut', overwrite: true, onUpdate: gambarSlide });
+      startAutoSlide();
+    };
+    geserRef.current = (arah, tujuan) => {
+      if (slider.querySelector('.active.kb-tunggu, .active.kb-gerak')) return;
+      const kini = Math.round(s.p);
+      if (tujuan === undefined) return keSlide(kini + arah);
+      const posisi = ((kini % TOTAL) + TOTAL) % TOTAL;
+      keSlide(kini + tujuan - posisi);
+    };
 
-      const slide = e.target.closest('.karya-slide-container');
-      if (!slide || isAnimating) return;
-      if (slide.classList.contains('next')) transition('next');
-      else if (slide.classList.contains('prev')) transition('prev');
+    const mm = gsap.matchMedia();
+    mm.add(SEMAT, () => {
+      section.classList.add('karya-semat');
+      section.dataset.geser = '0';
+      clearInterval(autoSlideInterval);
+      s.p = 0;
+      gambarSlide();
+      const maju = { g: 0 };
+      const tw = gsap.to(maju, {
+        g: 1,
+        ease: 'none',
+        onUpdate: () => {
+          s.p = keProyek(maju.g);
+          gambarSlide();
+        },
+        scrollTrigger: {
+          trigger: pinRef.current,
+          pin: pinRef.current,
+          start: 'top top',
+          end: () => '+=' + innerHeight * 2.3,
+          scrub: 0.3,
+          anticipatePin: 1,
+          refreshPriority: 0,
+        },
+      });
+      gulir = tw.scrollTrigger;
+      return () => {
+        gulir = null;
+        section.classList.remove('karya-semat');
+        delete section.dataset.geser;
+        s.p = Math.round(s.p);
+        gambarSlide();
+        startAutoSlide();
+      };
+    });
+    ScrollTrigger.sort();
+    gambarSlide();
+
+    const lebar = innerWidth > 1024, // kartu samping hanya terlihat di laptop
+      kartuUtama = seret(slides[0], {
+        geser: (r) => [section.clientWidth - r.x - r.w * 0.2, 90],
+        putar: 7,
+        lama: 900,
+      }),
+      pasangUtama = kartuUtama.akhir;
+    // di HP kartu yang terlihat bisa yang mana saja, jadi targetnya selalu kartu yang sedang aktif
+    if (!lebar)
+      Object.defineProperty(kartuUtama, 'target', { get: () => [slides[Math.max(0, aktifLalu)]] });
+    kartuUtama.akhir = function () {
+      pasangUtama.call(this);
+      scheduleAutoSlideResume();
+    };
+    const lepas = bangun(section, [
+      { siapa: IRVAN, dari: 'kiri', langkah: [judul(section.querySelector('.karya-section-header'))] },
+      {
+        siapa: LARAVEL,
+        dari: 'kanan',
+        langkah: [
+          kartuUtama,
+        ],
+      },
+      {
+        siapa: REACT,
+        dari: 'kiri',
+        langkah: [
+          lebar && seret(slides[TOTAL - 1], { geser: (r) => [-(r.x + r.w), 60], putar: -8 }),
+          sapu(section.querySelectorAll('.karya-bottom-controls')),
+        ],
+      },
+      {
+        siapa: IRVAN,
+        dari: 'kanan',
+        langkah: [lebar && seret(slides[1], { geser: () => [420, -60], putar: 8, lama: 820 })],
+      },
+    ]);
+
+    scheduleAutoSlideResume();
+
+    // kartu di tengah sedikit miring mengikuti mouse
+    const miring = (rx, ry, duration) =>
+      gsap.to(s, { rx, ry, duration, ease: 'power2.out', overwrite: 'auto', onUpdate: gambarSlide });
+    const handleMouseMove = (e) => {
+      const r = slider.querySelector('.karya-slide-container.active')?.getBoundingClientRect();
+      if (!r) return;
+      miring((e.clientY - r.top - r.height / 2) / 40, (r.left + r.width / 2 - e.clientX) / 40, 0.4);
+    };
+    const handleMouseLeave = () => miring(0, 0, 0.6);
+
+    const handleClickSlide = (e) => {
+      const detailBtn = e.target.closest('.karya-card-detail-btn');
+      if (detailBtn) {
+        const project = SLIDE_DATA.find((p) => p.name === detailBtn.dataset.project);
+        if (project) openModal(project);
+      }
+    };
+    // kartu samping dibuat inert, jadi kliknya dihitung dari posisi mouse
+    const handleClickSamping = (e) => {
+      if (e.target.closest('.karya-slide-container, button, a')) return;
+      const kena = slides.find((el) => {
+        const r = el.getBoundingClientRect();
+        return (
+          /prev|next/.test(el.dataset.posisi) &&
+          el.style.visibility !== 'hidden' &&
+          e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom
+        );
+      });
+      if (kena) geserRef.current(kena.dataset.posisi === 'next' ? 1 : -1);
     };
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') closeModal();
-    };
-
-    const handlePrevArrow = () => transition('prev');
-    const handleNextArrow = () => transition('next');
-    let wasMobile = window.innerWidth <= 1024;
-    const handleResize = () => {
-      const nowMobile = window.innerWidth <= 1024;
-      if (wasMobile !== nowMobile) window.location.reload();
-      wasMobile = nowMobile;
     };
 
     // Mobile swipe gestures
@@ -999,37 +854,32 @@ export default function Karya() {
     const handleTouchEnd = (e) => {
       const diffX = e.changedTouches[0].clientX - touchStartX;
       const diffY = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
-        if (diffX < 0) transition('next');
-        else transition('prev');
-      }
+      if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) geserRef.current(diffX < 0 ? 1 : -1);
     };
 
-    const prevArrowNode = prevArrowRef.current;
-    const nextArrowNode = nextArrowRef.current;
-
-    sliderNode?.addEventListener('click', handleClickSlide);
-    sliderNode?.addEventListener('touchstart', handleTouchStart, { passive: true });
-    sliderNode?.addEventListener('touchend', handleTouchEnd, { passive: true });
-    prevArrowNode?.addEventListener('click', handlePrevArrow);
-    nextArrowNode?.addEventListener('click', handleNextArrow);
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('keydown', handleKeyDown);
+    const putus = new AbortController(),
+      opsi = { signal: putus.signal, passive: true };
+    slider.addEventListener('mousemove', handleMouseMove, opsi);
+    slider.addEventListener('mouseleave', handleMouseLeave, opsi);
+    slider.addEventListener('click', handleClickSlide, opsi);
+    slider.addEventListener('click', handleClickSamping, opsi);
+    slider.addEventListener('touchstart', handleTouchStart, opsi);
+    slider.addEventListener('touchend', handleTouchEnd, opsi);
+    window.addEventListener('resize', gambarSlide, opsi);
+    window.addEventListener('keydown', handleKeyDown, opsi);
 
     return () => {
-      entranceObserver.disconnect();
+      putus.abort();
+      lepas();
+      mm.revert();
+      gsap.killTweensOf(s);
       clearInterval(autoSlideInterval);
-      sliderNode?.removeEventListener('click', handleClickSlide);
-      sliderNode?.removeEventListener('touchstart', handleTouchStart);
-      sliderNode?.removeEventListener('touchend', handleTouchEnd);
-      sliderNode?.removeEventListener('mousemove', handleMouseMove);
-      sliderNode?.removeEventListener('mouseleave', handleMouseLeave);
-      prevArrowNode?.removeEventListener('click', handlePrevArrow);
-      nextArrowNode?.removeEventListener('click', handleNextArrow);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('keydown', handleKeyDown);
+      clearTimeout(autoSlideResumeTimer.current);
+      pegang.remove();
+      slides.forEach((el) => el.remove());
     };
-  }, [getIndex, openModal, closeModal]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openModal, closeModal]);
 
   return (
     <section id="project" ref={sectionRef} className="karya-section relative py-16 sm:py-24">
@@ -1066,11 +916,6 @@ export default function Karya() {
           overscroll-behavior: contain;
         }
 
-        /* ==================== ENTRANCE ANIMATION STYLES ==================== */
-        .karya-slider {
-          opacity: 0;
-          transform: translateY(50px) scale(0.97);
-        }
 
         /* Animated Background Orbs */
         .karya-bg-orb {
@@ -1510,7 +1355,6 @@ export default function Karya() {
             0 12px 32px -4px rgba(83, 64, 40, 0.18),
             0 2px 8px rgba(0, 0, 0, 0.04),
             inset 0 1px 1px rgba(255, 255, 255, 0.7);
-          opacity: 0;
         }
 
         .karya-nav-arrow {
@@ -1604,6 +1448,40 @@ export default function Karya() {
         .karya-footer span.icon {
         }
 
+        /* mode laptop: satu layar penuh, kelima proyek digeser oleh scroll */
+        .karya-semat {
+          padding-top: 0 !important;
+          padding-bottom: 0 !important;
+        }
+        .karya-semat .karya-pin {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          height: 100vh;
+          height: 100svh;
+          padding-top: 92px;
+          box-sizing: border-box;
+        }
+        .karya-semat .karya-section-header {
+          margin-bottom: 0;
+        }
+        .karya-semat .karya-slider {
+          flex: 1;
+          min-height: 0;
+          height: auto;
+          background: none;
+          overflow-x: clip;
+          overflow-y: visible;
+        }
+        .karya-semat .karya-slide-container {
+          top: calc(50% - 34px) !important;
+          height: min(490px, 100% - 124px) !important;
+        }
+        .karya-pegang {
+          overflow: visible;
+          z-index: 34;
+        }
+
         /* MEDIA QUERY UNTUK MOBILE & TABLET (LEBAR ≤ 1024px) */
         @media (max-width: 1024px) {
           .karya-slider {
@@ -1620,10 +1498,6 @@ export default function Karya() {
             width: min(88%, 380px) !important;
             height: clamp(260px, 45svh, 340px) !important;
             top: 48% !important;
-          }
-          .karya-slide-container.prev,
-          .karya-slide-container.next {
-            display: none !important;
           }
           .karya-card-description {
             -webkit-line-clamp: 2;
@@ -2087,6 +1961,7 @@ export default function Karya() {
         }
       `}</style>
 
+      <div ref={pinRef} className="karya-pin">
       {/* Section Header */}
       <div className="section-header karya-section-header px-4">
         <div className="section-label visible">
@@ -2107,7 +1982,7 @@ export default function Karya() {
         {/* Bottom Pill Navigation Bar */}
         <div className="karya-bottom-controls">
           <button
-            ref={prevArrowRef}
+            onClick={() => geserRef.current(-1)}
             className="karya-nav-arrow karya-prev-arrow"
             aria-label="Slide sebelumnya"
             type="button"
@@ -2123,18 +1998,14 @@ export default function Karya() {
                 key={item.name}
                 type="button"
                 className={`karya-control-dot ${i === activeSlideIdx ? 'active' : ''}`}
-                onClick={() => {
-                  if (isAnimating || i === activeSlideIdx) return;
-                  const diff = i - activeSlideIdx;
-                  transition(diff > 0 ? 'next' : 'prev');
-                }}
+                onClick={() => geserRef.current(0, i)}
                 aria-label={`Pindah ke slide ${item.name}`}
               />
             ))}
           </div>
 
           <button
-            ref={nextArrowRef}
+            onClick={() => geserRef.current(1)}
             className="karya-nav-arrow karya-next-arrow"
             aria-label="Slide berikutnya"
             type="button"
@@ -2144,6 +2015,8 @@ export default function Karya() {
             </svg>
           </button>
         </div>
+      </div>
+
       </div>
 
       {/* Project Detail Modal */}

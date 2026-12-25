@@ -9,6 +9,17 @@
   padding: 5rem 0 4rem;
 }
 
+/* tepi atasnya melebur ke warna hero, karena About terbuka dari dalam huruf A tanpa garis batas */
+.about-section::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 260px;
+  background: linear-gradient(#fffaf3, #fffaf300);
+  pointer-events: none;
+}
+
 .about-grid-pattern {
   position: absolute;
   inset: 0;

@@ -1,0 +1,1207 @@
+/* Hero: tampilan akhir, intro, dan kursor hidup. Semua dibungkus .hero-studio supaya tidak bocor ke bagian lain. */
+#beranda {
+  background: #fffaf3; /* sama dengan About, terlihat saat tepi merah melengkung */
+}
+.hero-studio {
+  --red: #dc2626;
+  --ink: #1d252c;
+  --atas: 72px;
+  --hs-atas: var(--atas);
+  --hs-tinggi: calc(100% - var(--hs-atas));
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font-family: Manrope, system-ui, sans-serif;
+}
+/* panggung mulai di bawah bilah */
+.hero-studio .hs {
+  position: absolute;
+  inset: var(--hs-atas) 0 auto;
+  height: var(--hs-tinggi);
+}
+.hero-studio .hs::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--hs-atas)) 0 auto;
+  height: 100vh;
+  min-height: 100%;
+  background:
+    linear-gradient(90deg, #ececec 1px, #0000 1px) var(--gx, 0) 0 / var(--kotak, 60px) 100%,
+    linear-gradient(#ececec 1px, #0000 1px) 0 var(--gy, 0) / 100% var(--kotak, 60px);
+}
+.hero-studio :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.hero-studio p {
+  margin: 0;
+}
+/* lapisan foto: sketsa, warna datar, lalu foto asli */
+.hero-studio .lay {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.hero-studio .lay picture {
+  position: absolute;
+  inset: 0;
+}
+/* ukuran dan letak foto dihitung di hero/ornamen.js */
+.hero-studio :is(.lay, .bk-orang) img:is(picture img, .fx) {
+  position: absolute;
+  left: var(--ft-x, 0);
+  top: 0;
+  width: var(--ft-w, 100%);
+  max-width: none;
+  height: auto;
+}
+/* di foto asli hanya bagian dalam lengkungan yang tampil, jadi seluruh fotonya bisa bergeser tanpa menggeser garis kotak-kotak */
+.hero-studio .asli > picture:first-child {
+  clip-path: var(--lengkung-klip);
+}
+.hero-studio .hs:not(.intro) .lay:is(.sk, .dt) {
+  visibility: hidden;
+}
+/* lapisan jas dan efek foto (hero/foto.js) */
+.hero-studio .asli > .fx {
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-studio .fx.abu {
+  filter: grayscale(1) contrast(1.12);
+}
+.hero-studio .cr.muka {
+  translate: var(--gs, 0 0);
+}
+/* isi hero */
+.hero-studio .mid {
+  position: absolute;
+  inset: 0;
+}
+.hero-studio .ro {
+  position: absolute;
+  left: var(--nm-x, 6vw);
+  top: calc(var(--nm-cap, 150px) - 58px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.hero-studio .nm {
+  position: absolute;
+  left: var(--nm-x, 6vw);
+  top: var(--nm-y, 120px);
+  display: flex;
+  gap: var(--nm-celah, 12vw);
+  margin: 0;
+  font-weight: 800;
+  font-size: var(--nm-f, 12vw);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.hero-studio .nm span {
+  display: block;
+  white-space: nowrap;
+  width: max-content;
+}
+.hero-studio .nm span:first-child {
+  width: var(--nm-w1, max-content);
+}
+.hero-studio .ct {
+  --ct-t: max(20px, calc((var(--ct-ruang, 300px) - var(--ct-h, 64px)) * 0.38)); /* jarak dari nama */
+  position: absolute;
+  left: var(--ct-x, 64vw);
+  top: calc(var(--ct-a, 400px) + var(--ct-t));
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  line-height: 1.4;
+}
+/* di foto asli: nama di belakang orang, dan berubah putih di dalam lengkungan merah */
+.hero-studio .lengkung {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: var(--lengkung-klip);
+  pointer-events: none;
+}
+.hero-studio .lengkung .nm {
+  translate: var(--balik, 0 0);
+}
+.hero-studio .lengkung .nm,
+.hero-studio .lengkung .nm * {
+  color: #fff !important;
+  outline: none !important;
+}
+.hero-studio .lay.asli .lengkung + picture {
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-studio .asli :is(.ro, .ct) {
+  z-index: 4;
+}
+/* garis bantu tipis, lanjutan dari kanvas di layar pembuka */
+.hero-studio .pandu i {
+  position: absolute;
+  border: 0 dashed #dc262652;
+}
+.hero-studio .pandu i:nth-child(1),
+.hero-studio .pandu i:nth-child(2) {
+  left: 0;
+  right: 0;
+  top: var(--nm-cap);
+  border-top-width: 1px;
+}
+.hero-studio .pandu i:nth-child(2) {
+  top: var(--nm-dasar);
+}
+.hero-studio .pandu i:nth-child(3),
+.hero-studio .pandu i:nth-child(4) {
+  top: calc(-1 * var(--hs-atas));
+  bottom: 0;
+  left: var(--nm-x);
+  border-left-width: 1px;
+}
+.hero-studio .pandu i:nth-child(4) {
+  left: var(--nm-kanan);
+}
+.hero-studio .sk .nm {
+  color: #fff;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+/* intro: lapisan dibuka satu per satu oleh hero/intro.js */
+.hero-studio .build,
+.hero-studio .skip {
+  display: none;
+}
+.hero-studio .intro .build,
+.hero-studio .intro .skip {
+  display: block;
+}
+.hero-studio .intro .lay {
+  clip-path: inset(0 0 100% 0) !important;
+}
+.hero-studio .intro .lay .mid,
+.hero-studio .intro .lengkung {
+  visibility: hidden;
+}
+/* begitu nama sampai di tempatnya, ikut terbuka bersama foto supaya posisinya di belakang orang */
+.hero-studio .intro.nama-jadi :is(.lay, .lengkung) .nm {
+  visibility: visible;
+}
+.hero-studio .intro .lay {
+  z-index: 1;
+}
+.hero-studio .intro.nama-jadi .judul {
+  z-index: 0;
+}
+.hero-studio .build {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.hero-studio .build .nm {
+  visibility: hidden;
+}
+.hero-studio .build .ro {
+  opacity: 0;
+  translate: -14px 0;
+  transition:
+    opacity 0.3s,
+    translate 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.hero-studio .build .ro.ada {
+  opacity: 1;
+  translate: 0;
+}
+.hero-studio .build .ct {
+  opacity: 0;
+}
+.hero-studio .seret:not(.judul):not(.nm),
+.hero-studio .nm.seret span {
+  outline: 1.5px solid var(--red);
+  outline-offset: 6px;
+}
+.hero-studio .skip {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 9;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+/* layar pembuka: kanvas dengan penggaris dan kotak seleksi */
+.hero-studio .latar {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+}
+.hero-studio .latar > * {
+  position: absolute;
+}
+.hero-studio .kk2 {
+  inset: 0;
+}
+.hero-studio .gd {
+  border: 0 dashed #dc262659;
+  opacity: 0;
+  transition: opacity 0.3s 0.15s;
+}
+.hero-studio .ada .gd {
+  opacity: 1;
+}
+.hero-studio .pl2 {
+  border: 1.5px solid var(--red);
+  clip-path: inset(-8px 100% 100% -8px);
+  transition:
+    clip-path 0.34s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.12s;
+}
+.hero-studio .ada .pl2 {
+  clip-path: inset(-8px -8px -34px -8px);
+}
+.hero-studio .pl2 u {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -5px;
+  background: #fff;
+  border: 1.5px solid var(--red);
+}
+.hero-studio .pl2 em {
+  position: absolute;
+  right: -1px;
+  top: calc(100% + 9px);
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: var(--red);
+  color: #fff;
+  font:
+    700 13px/1 Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.hero-studio .rl {
+  background-color: #fff;
+  color: #53606a;
+  font-size: 11px;
+  line-height: 1;
+  transition:
+    translate 0.3s ease-in,
+    opacity 0.3s;
+}
+.hero-studio .rl.x {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  border-bottom: 1px solid #d9dde0;
+  background-image: linear-gradient(90deg, #b8bfc5 1px, #0000 1px);
+  background-size: 20px 6px;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+}
+.hero-studio .rl.y {
+  left: 0;
+  top: 22px;
+  bottom: 0;
+  width: 22px;
+  border-right: 1px solid #d9dde0;
+  background-image: linear-gradient(#b8bfc5 1px, #0000 1px);
+  background-size: 6px 20px;
+  background-repeat: repeat-y;
+  background-position: 100% -22px;
+}
+.hero-studio .rl span {
+  position: absolute;
+}
+.hero-studio .rl.x span {
+  top: 4px;
+  margin-left: 4px;
+}
+.hero-studio .rl.y span {
+  left: 4px;
+  margin-top: -18px;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+.hero-studio .rl q {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--red);
+  quotes: none;
+}
+.hero-studio .rl.x q {
+  width: 2px;
+  height: 22px;
+}
+.hero-studio .rl.y q {
+  width: 22px;
+  height: 2px;
+  margin-top: -22px;
+}
+.hero-studio .lepas .rl.x {
+  translate: 0 -24px;
+}
+.hero-studio .lepas .rl.y {
+  translate: -24px 0;
+}
+.hero-studio .lepas .gd,
+.hero-studio .lepas .pl2 {
+  opacity: 0;
+  transition-delay: 0s;
+}
+/* nama di layar pembuka */
+.hero-studio .judul {
+  position: absolute;
+  z-index: 6;
+  transform-origin: 0 0;
+  color: var(--red);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hero-studio .judul.ada {
+  opacity: 1;
+}
+.hero-studio .judul b {
+  display: inherit;
+  gap: inherit;
+  font-weight: 800;
+  transition:
+    color 0.18s,
+    scale 0.12s;
+}
+.hero-studio .judul i {
+  position: absolute;
+  left: 0;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  transition: opacity 0.16s;
+}
+.hero-studio .judul.di b {
+  color: #b91c1c;
+}
+.hero-studio .judul.tekan b {
+  scale: 0.975;
+}
+.hero-studio .judul.buka b {
+  color: var(--ink);
+}
+.hero-studio .judul.buka i {
+  opacity: 0;
+}
+.hero-studio .ketuk {
+  position: absolute;
+  z-index: 7;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hero-studio .ketuk span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 16px);
+  margin-left: -70px;
+  width: 140px;
+  padding: 9px 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  animation:
+    hero-petunjuk 0.4s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both,
+    hero-ajak 1.6s 1.2s ease-in-out infinite;
+}
+.hero-studio .ketuk span::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin: -6px 0 0 -6px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  rotate: 45deg;
+}
+@keyframes hero-petunjuk {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes hero-ajak {
+  50% {
+    translate: 0 -7px;
+  }
+}
+.hero-studio .intro:not(.tunggu-klik) .kamu {
+  opacity: 0;
+}
+.hero-studio .sel {
+  position: absolute;
+  z-index: 3;
+  border: 1.5px solid var(--red);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.hero-studio .sel::before,
+.hero-studio .sel::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 1.5px solid var(--red);
+}
+.hero-studio .sel::before {
+  left: -5px;
+  top: -5px;
+}
+.hero-studio .sel::after {
+  right: -5px;
+  bottom: -5px;
+}
+/* kursor */
+.hero-studio .tikus {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+  will-change: transform;
+}
+.hero-studio .tikus.ada {
+  opacity: 1;
+}
+.hero-studio .tikus svg {
+  position: absolute;
+  filter: drop-shadow(0 1px 1.5px #0005);
+}
+.hero-studio .tikus .pn {
+  width: 22px;
+  left: -2px;
+  top: -1px;
+}
+.hero-studio .tikus .tg {
+  width: 26px;
+  left: -9px;
+  top: -2px;
+  visibility: hidden;
+}
+.hero-studio .tikus.di .tg {
+  visibility: visible;
+}
+.hero-studio .tikus.di .pn {
+  visibility: hidden;
+}
+.hero-studio .tikus.tekan svg {
+  scale: 0.86;
+  transform-origin: 9px 2px;
+}
+:is(.hero-studio, .kb-lapis) .cur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 9;
+  pointer-events: none;
+  will-change: transform;
+}
+:is(.hero-studio, .kb-lapis) .cur svg {
+  display: block;
+  width: 20px;
+  height: 22px;
+  margin: -1px 0 0 -2px;
+}
+:is(.hero-studio, .kb-lapis) .cur b {
+  display: block;
+  width: max-content;
+  margin: -4px 0 0 13px;
+  padding: 4px 11px;
+  border-radius: 4px 14px 14px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px #0003;
+  transform-origin: left top;
+  transition:
+    opacity 0.2s,
+    translate 0.3s ease,
+    top 0.3s ease,
+    scale 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+:is(.hero-studio, .kb-lapis) .cur.baru b {
+  opacity: 0;
+  scale: 0.2;
+}
+:is(.hero-studio, .kb-lapis) .cur.ciut {
+  opacity: 0;
+  transition: opacity 0.16s 0.16s;
+}
+:is(.hero-studio, .kb-lapis) .cur.ciut b {
+  opacity: 0;
+  scale: 0;
+  transition:
+    opacity 0.2s,
+    scale 0.26s cubic-bezier(0.5, -0.6, 0.7, 0.4);
+}
+:is(.hero-studio, .kb-lapis) .cur.pergi {
+  opacity: 0;
+  transition: opacity 0.2s 0.22s;
+}
+:is(.hero-studio, .kb-lapis) .cur.klik svg {
+  scale: 0.8;
+}
+:is(.hero-studio, .kb-lapis) .cur.hd b {
+  position: absolute;
+  left: 0;
+  top: 22px;
+}
+:is(.hero-studio, .kb-lapis) .cur.kiri b {
+  translate: calc(-100% - 10px);
+  border-radius: 14px 4px 14px 14px;
+}
+:is(.hero-studio, .kb-lapis) .cur.naik b {
+  top: -28px;
+}
+/* kursor hidup: nama, tombol, dan bug */
+.hero-studio .asli .nm {
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.hero-studio .asli .ct a {
+  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+  transform-origin: 8px 50%;
+}
+.hero-studio .asli .ct .miring {
+  transform: rotate(11deg);
+}
+.hero-studio .hr {
+  display: inline-block;
+  text-decoration: none;
+  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+  transform-origin: 50% 90%;
+}
+.hero-studio .hr.jatuh {
+  transform: translateY(0.16em) rotate(32deg);
+}
+.hero-studio .hr.putar {
+  transform-origin: 50% 59%;
+}
+.hero-studio .hr.balik {
+  transform: rotate(180deg);
+}
+.hero-studio .asli .ro {
+  transform-origin: 0 50%;
+}
+.hero-studio .bug {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  z-index: 7;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hero-studio .bug svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
+}
+.hero-studio .bug .kk {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.hero-studio .bug.gerak .kk path {
+  animation: hero-kaki 0.14s linear infinite alternate;
+}
+.hero-studio .bug.gerak .kk path + path {
+  animation-direction: alternate-reverse;
+}
+.hero-studio .bug.pop svg {
+  scale: 0;
+  rotate: 90deg;
+  transition:
+    scale 0.28s cubic-bezier(0.5, -1.2, 0.7, 1),
+    rotate 0.28s;
+}
+.hero-studio .bug.pergi,
+.hero-studio .lunas.pergi {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.hero-studio .lunas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  width: 0;
+  pointer-events: none;
+  color: #b91c1c;
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+  animation: hero-kena 1.3s ease-out both;
+}
+.hero-studio .lunas b {
+  height: max-content;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 8px #0003;
+}
+@keyframes hero-kaki {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes hero-kena {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -46px;
+  }
+}
+/* tombol jeda */
+.hero-studio .hid,
+.hero-studio .ulang {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+.hero-studio .ulang {
+  right: 70px;
+}
+.hero-studio .ulang path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-studio :is(.hid, .ulang)[hidden] {
+  display: none;
+}
+.hero-studio :is(.hid, .ulang) svg {
+  width: 18px;
+  height: 18px;
+}
+.hero-studio .hid .jd {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.hero-studio .hid .pl {
+  display: none;
+  fill: var(--ink);
+}
+.hero-studio .hid.mati .pl {
+  display: block;
+}
+.hero-studio .hid.mati .jd {
+  display: none;
+}
+/* ornamen dan coretan */
+.hero-studio .orn {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  max-width: none;
+  pointer-events: none;
+  overflow: visible;
+}
+.hero-studio .orn .o {
+  fill: var(--red);
+}
+.hero-studio .orn .alir {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.hero-studio .cr .gr {
+  transition: fill-opacity 0.25s;
+}
+.hero-studio .intro .orn .o > * {
+  scale: 0;
+}
+.hero-studio .intro .orn .o.on > * {
+  scale: 1;
+  transition: scale 0.36s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.hero-studio .intro .ttk circle {
+  opacity: 0;
+}
+.hero-studio .intro .ttk.on circle {
+  opacity: 1;
+  transition: opacity 0.16s calc(var(--i) * 18ms);
+}
+/* kotak seleksi, label "Kamu", dan petunjuk putar ulang (hero/kanvas.js dan hero/ulang.js) */
+.hero-studio .pilih {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  border: 1.5px solid var(--red);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+.hero-studio .pilih.ada {
+  opacity: 1;
+}
+.hero-studio .pilih u {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -5px;
+  background: #fff;
+  border: 1.5px solid var(--red);
+}
+.hero-studio .pilih em {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 9px);
+  translate: -50%;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #b91c1c;
+  color: #fff;
+  font:
+    700 13px/1 Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero-studio .pilih.dalam em {
+  top: auto;
+  bottom: 12px;
+}
+.hero-studio .kamu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.hero-studio .kamu.ada {
+  opacity: 1;
+}
+.hero-studio .kamu b {
+  display: block;
+  margin: 20px 0 0 14px;
+  padding: 4px 11px;
+  border: 1.5px solid #b91c1c;
+  border-radius: 4px 14px 14px;
+  background: #fff;
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.hero-studio .hs.bisa-seret {
+  cursor: grab;
+}
+.hero-studio .hs.sedang-seret,
+.hero-studio .hs.sedang-seret * {
+  cursor: grabbing;
+  user-select: none;
+}
+.hero-studio .naik-lagi {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  z-index: 12;
+  translate: -50% -16px;
+  overflow: hidden;
+  padding: 10px 20px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.hero-studio .naik-lagi.ada {
+  opacity: 1;
+  translate: -50%;
+}
+.hero-studio .naik-lagi i {
+  position: absolute;
+  inset: 0;
+  background: #b91c1c;
+  transform: scaleX(var(--isi, 0));
+  transform-origin: 0 50%;
+  transition: transform 0.15s;
+}
+.hero-studio .naik-lagi span {
+  position: relative;
+}
+/* navbar tidak tampil sampai About terbuka, lalu dibawa turun kursor (hero/navbarTurun.js). Saat menunya dibuka tetap tampil. */
+.nav-di-hero .navbar-shell:not(:has(.nav-menu-open)) {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+.nav-dirakit .navbar-shell,
+.nav-di-hero .navbar-shell:has(.nav-menu-open) {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+.kb-lapis.nav-lapis {
+  position: fixed;
+  z-index: 10060;
+}
+/* tirai singkat dari hero langsung ke Projects (hero/pindah.js) */
+.tirai-proyek {
+  position: fixed;
+  inset: 0;
+  z-index: 10070;
+  overflow: hidden;
+}
+.tirai-proyek i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #dc2626;
+}
+.tirai-proyek .belakang {
+  background: #fbd5d5;
+}
+/* puncaknya melengkung seperti lengkungan di hero, dan bawahnya ikut melengkung saat tirainya naik pergi */
+.tirai-proyek i::before,
+.tirai-proyek i::after {
+  content: '';
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 24vh;
+  border-radius: 50%;
+  background: inherit;
+}
+.tirai-proyek i::before {
+  top: -12vh;
+}
+.tirai-proyek i::after {
+  bottom: -12vh;
+}
+.tirai-proyek b {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  font:
+    800 clamp(3rem, 11vw, 10rem) / 1 Manrope,
+    sans-serif;
+  letter-spacing: -0.045em;
+  text-align: center;
+}
+/* susunan HP, juga untuk tablet berdiri (LAYAR_HP di hero/alat.js) */
+@media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .hero-studio {
+    --atas: 62px;
+    min-height: 640px;
+  }
+  .hero-studio .ro {
+    left: 18px;
+    top: 14px;
+    font-size: 14px;
+  }
+  .hero-studio .nm {
+    display: block;
+    left: 14px;
+    top: var(--nm-y, 36px);
+    font-size: var(--nm-f, 23vw);
+    line-height: var(--nm-lh, 0.88);
+  }
+  .hero-studio .nm span:first-child {
+    width: max-content;
+  }
+  .hero-studio .ct {
+    left: 20px;
+    top: auto;
+    bottom: 22px;
+  }
+  .hero-studio .pandu {
+    display: none;
+  }
+  .hero-studio .skip,
+  .hero-studio .hid,
+  .hero-studio .ulang {
+    top: 7px;
+    right: 10px;
+    bottom: auto;
+  }
+  .hero-studio .skip {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .hero-studio :is(.hid, .ulang) {
+    width: 36px;
+    height: 36px;
+  }
+  .hero-studio .ulang {
+    right: 54px;
+  }
+}
+/* transisi saat digulir: lengkungan merah ditarik kursor sampai memenuhi layar (hero/transisi.js) */
+.hero-studio .bk {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  visibility: hidden;
+  pointer-events: none;
+}
+.hero-studio .bk-merah {
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  will-change: clip-path;
+}
+.hero-studio .bk-isi,
+.hero-studio .bk-orang {
+  position: absolute;
+  inset: var(--hs-atas) 0 auto;
+  height: var(--hs-tinggi);
+}
+.hero-studio .bk-orang {
+  will-change: transform;
+}
+.hero-studio .bk-debu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+/* salinan tombol di depan foto: hanya HP */
+.hero-studio .bk-isi.depan {
+  display: none;
+}
+.hero-studio .bk-isi.depan .mid > :not(.ct) {
+  visibility: hidden;
+}
+@media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .hero-studio .bk-isi.depan {
+    display: block;
+  }
+}
+.hero-studio .bk-isi .ro,
+.hero-studio .bk-isi .nm {
+  color: #fff;
+}
+.hero-studio .bk .kb-kotak em {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  translate: -50%;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #fff;
+  color: #b91c1c;
+  font:
+    700 13px/1 Manrope,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* merah sudah penuh: latarnya diganti merah berlubang huruf A, dan About menunggu di belakangnya */
+.hero-studio.berjalan {
+  z-index: 6;
+}
+.hero-studio :is(.bk-pintu, .bk-gerbang, .bk-baris, .bk-bintang) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.hero-studio.pintu {
+  background: none;
+}
+.hero-studio.pintu .hs {
+  opacity: 0;
+}
+.hero-studio.pintu :is(.bk-pintu, .bk-gerbang, .bk-baris, .bk-bintang) {
+  visibility: visible;
+}
+.hero-studio.pintu .bk-merah {
+  background: none;
+}
+.hero-studio.pintu .bk-merah .nm {
+  visibility: hidden;
+}
+/* di HP kartu dan map yang diseret adalah salinan di depan foto */
+@media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .hero-studio.pintu .bk-merah .ct {
+    visibility: hidden;
+  }
+  .hero-studio .tali {
+    background:
+      linear-gradient(100deg, #0000 41%, #fff 42% 58%, #0000 59%),
+      linear-gradient(-100deg, #0000 41%, #fbd5d5 42% 58%, #0000 59%);
+  }
+}
+.hero-studio.lewat,
+.hero-studio.lewat * {
+  visibility: hidden !important;
+}
+/* salinan judul About: raksasa di balik gerbang, lalu mendarat tepat di judul aslinya */
+.hero-studio .bk-judul {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+}
+.hero-studio:not(.gerbang) .bk-judul {
+  opacity: 0 !important;
+}
+.hero-studio .bk-judul h2 {
+  margin: 0;
+  white-space: nowrap;
+  transition: none;
+}
+.hero-studio .bk-judul h2::after {
+  display: none;
+}
+#biodata .section-header {
+  transition: opacity 0.35s;
+}
+.judul-menunggu #biodata .section-header {
+  opacity: 0;
+  transition: none;
+}
+.hero-studio .bk-pintu .huruf {
+  fill: #fff;
+}
+.hero-studio .bk-gerbang .lis {
+  fill: none;
+}
+.hero-studio .bk-pintu .tembok {
+  fill: var(--red);
+}
+.hero-studio .bk-baris div {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  width: max-content;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--red);
+  -webkit-text-stroke: 3px #fff;
+  paint-order: stroke fill;
+  will-change: transform;
+}
+.hero-studio .bk-baris div:nth-child(2) {
+  color: #b91c1c;
+  -webkit-text-stroke: 0;
+}
+.hero-studio .bk-baris svg {
+  width: 0.3em;
+  height: 0.3em;
+  fill: #fff;
+}
+.hero-studio .bk-bintang {
+  fill: #fff;
+}
+.hero-studio .bk-bintang circle {
+  fill: var(--ink);
+}
+/* kartu identitas di atas merah: tali dan bingkainya putih supaya tetap terlihat */
+.hero-studio .bk .tali {
+  background:
+    linear-gradient(100deg, #0000 41%, #fff 42% 58%, #0000 59%),
+    linear-gradient(-100deg, #0000 41%, #fbd5d5 42% 58%, #0000 59%);
+}
+.hero-studio .bk .kartu-id .muka {
+  border-color: #fff;
+  background: linear-gradient(#a81616 0 24px, #fff 24px);
+}
+.hero-studio.tertutup :is(.hid, .ulang) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-studio * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (max-width: 350px) {
+  .hero-studio .ro {
+    gap: 6px;
+    font-size: 12px;
+  }
+}

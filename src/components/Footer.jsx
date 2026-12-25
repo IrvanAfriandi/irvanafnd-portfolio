@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
+import { bangun } from './gulir/bangun';
+import { bingkai, sapu } from './gulir/cara';
 import './Footer.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -35,34 +38,26 @@ export default function Footer() {
           toggleActions: 'play none none reverse',
         },
       });
-
-      gsap.from(gridRef.current?.children || [], {
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: 'top 90%',
-          toggleActions: 'play none none reverse',
-        },
-      });
-
-      gsap.from('.footer-bottom', {
-        opacity: 0,
-        y: 12,
-        duration: 0.5,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: '.footer-bottom',
-          start: 'top 95%',
-          toggleActions: 'play none none reverse',
-        },
-      });
     }, footerRef);
 
-    return () => ctx.revert();
+    const kursor = [IRVAN, REACT, LARAVEL];
+    const lepas = bangun(footerRef.current, [
+      ...[...gridRef.current.children].map((kolom, i) => ({
+        siapa: kursor[i % 3],
+        dari: i ? 'kanan' : 'kiri',
+        langkah: [bingkai(kolom, { datang: 260 })],
+      })),
+      {
+        siapa: POWER_BI,
+        dari: 'kanan',
+        langkah: [sapu(footerRef.current.querySelectorAll('.footer-copy, .footer-top-btn'))],
+      },
+    ]);
+
+    return () => {
+      lepas();
+      ctx.revert();
+    };
   }, []);
 
   const scrollToTop = () => {
