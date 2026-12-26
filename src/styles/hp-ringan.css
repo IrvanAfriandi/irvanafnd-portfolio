@@ -5,7 +5,6 @@
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  .about-section-glow,
   .section-bg-orb,
   .about-profile-glow {
     background: radial-gradient(closest-side, rgba(220, 38, 38, 0.09), transparent) !important;

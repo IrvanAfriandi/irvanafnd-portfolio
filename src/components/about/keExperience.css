@@ -28,12 +28,32 @@
 .ke-exp-pita .dpn {
   stroke: #dc2626;
 }
+/* tali lanyard yang jatuh (taliJatuh.js) dan ujung pita yang membulat */
+.ke-exp-pita .jatuh path {
+  stroke: #dc2626;
+  stroke-width: 13px;
+  stroke-linejoin: round;
+}
+.ke-exp-pita .jatuh .gelap {
+  stroke: #a81616;
+}
+.ke-exp-pita .tutup {
+  fill: #dc2626;
+}
+.ke-exp-pita .tutup.gelap {
+  fill: #a81616;
+  transform: translate(9px, 13px);
+}
 .ke-exp-pita text {
   fill: #fff;
   font-family: Manrope, system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: 0.06em;
   white-space: pre;
+}
+.ke-exp-pita .jatuh text {
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
 }
 .ke-exp-kartu {
   position: absolute;

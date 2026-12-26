@@ -405,6 +405,44 @@ export const sapu = (els, opsi = {}) => ({
   },
 });
 
+// Baris-baris yang dipisah garis tipis: garisnya ditarik kursor dari kiri ke kanan, isinya muncul begitu dilewati.
+// Anak pertama tiap baris adalah garisnya.
+export const tarikBaris = (baris, opsi = {}) => {
+  const isi = daftarEl(baris).map((b) => [b.firstElementChild, ...b.querySelectorAll('h4, li')]);
+  return {
+    target: isi.flat(),
+    tim: 3,
+    hapus: hapusSapu,
+    siapkan: siapkanSapu,
+    ...opsi,
+    async main(ks, alat) {
+      await bareng(ks, async (k, n) => {
+        for (const [garis, ...kata] of isi.filter((_, i) => i % ks.length === n)) {
+          const r = alat.ukur(garis),
+            sisa = kata.map((e) => ({ e, x: alat.ukur(e).x }));
+          const y = r.y + r.h / 2;
+          await k.ayun(r.x, y, 260, 0.08);
+          garis.style.clipPath = 'inset(0 100% 0 0)';
+          muncul(garis);
+          await k.ayun(r.x + r.w, y, 520, 0, () => {
+            garis.style.clipPath = `inset(0 ${100 - jepit((k.x - r.x) / r.w, 0, 1) * 100}% 0 0)`;
+            for (const q of sisa)
+              if (!q.kena && k.x > q.x) {
+                q.kena = true;
+                muncul(q.e);
+                q.e.animate(
+                  { opacity: [0, 1], translate: ['0 10px', '0 0'] },
+                  { duration: 260, easing: 'ease-out' },
+                );
+              }
+          });
+          garis.style.removeProperty('clip-path');
+        }
+      });
+    },
+  };
+};
+
 // Beberapa bingkai sejenis dalam satu tugas: tiap kursor menarik satu bingkai, lalu mengisi angkanya.
 export const deretAngka = (kartu, angka, opsi = {}) => {
   const isi = (i, q) =>

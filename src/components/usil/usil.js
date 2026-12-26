@@ -208,7 +208,7 @@ const cek = () => {
     if (!boleh() || ditunjuk(main.sasaran) || !terlihat(main.sasaran)) berhenti();
     return;
   }
-  if (!boleh() || t - diamSejak < 1300 || t < mulaiLagi || adaPembangun()) return;
+  if (!boleh() || t - diamSejak < 2600 || t < mulaiLagi || adaPembangun()) return;
   // yang paling lama tidak tampil didahulukan
   const calon = daftar
     .map((d) => ({ d, e: d.sasaran() }))
@@ -221,7 +221,7 @@ const cek = () => {
     ini = { u, sasaran: e };
   main = ini;
   // ulangan berikutnya makin jarang, supaya tidak mengganggu yang sedang membaca
-  const jeda = () => (d.kali++ ? 6500 : 2200) + Math.random() * 2500;
+  const jeda = () => (d.kali++ ? 14000 : 6000) + Math.random() * 2500;
   d.main(u, e)
     .catch((x) => x !== 'stop' && console.error(x))
     .finally(() => {

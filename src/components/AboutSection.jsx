@@ -1,79 +1,70 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SLIDE_DATA } from './Karya';
 import { rawExperiences } from './ProfessionalBackgroundSection';
 import '../styles/section-header.css';
 import { IRVAN, LARAVEL, POWER_BI, REACT, tirai } from './hero/alat';
 import { bangun } from './gulir/bangun';
-import { bingkai, ketik, deretAngka, sapu } from './gulir/cara';
+import { ketik, deretAngka, sapu, tarikBaris } from './gulir/cara';
 import { buatLanyard } from './about/lanyard';
+import DaftarSkill from './about/DaftarSkill';
+import BalikKartu from './about/BalikKartu';
+import { pasangTaliTegang } from './about/taliTegang';
 import { pasangTepiTirai } from './about/tepiTirai';
 import { pasangUsil } from './usil/usil';
 import { usilAbout } from './usil/keusilan';
 import './AboutSection.css';
 import './about/lanyard.css';
 
-gsap.registerPlugin(ScrollTrigger);
-
 const PROFILE_PHOTO = '/img/profil-about.webp';
 
-// skill yang tampil besar; warnanya sama dengan kursornya di hero
-const ANDALAN = [
-  { name: 'React', bidang: 'Frontend', fa: 'fab fa-react', kelas: 'tinta' },
-  { name: 'Laravel', bidang: 'Backend', fa: 'fab fa-laravel', kelas: 'merah' },
-  { name: 'Power BI', bidang: 'Microsoft Platform', fa: 'fas fa-chart-column', kelas: 'muda' },
-];
-
+// Ditampilkan oleh about/DaftarSkill.jsx
 const SKILL_CATEGORIES = [
   {
-    title: 'Frontend',
-    icon: 'fas fa-display',
+    title: 'Microsoft Platform',
     skills: [
-      { name: 'JavaScript', fa: 'fab fa-js', color: '#b8960c' },
-      { name: 'HTML', fa: 'fab fa-html5', color: '#e44d26' },
-      { name: 'CSS', fa: 'fab fa-css3-alt', color: '#264de4' },
-      { name: 'Tailwind', fa: 'fab fa-css3-alt', color: '#0ea5e9' },
-      { name: 'Bootstrap', fa: 'fab fa-bootstrap', color: '#7952b3' },
-      { name: 'GSAP', fa: 'fas fa-bolt', color: '#4d7c0f' },
+      { name: 'Power Apps', fa: 'fas fa-mobile-screen' },
+      { name: 'Power BI', fa: 'fas fa-chart-column' },
+      { name: 'Power Automate', fa: 'fas fa-arrows-rotate' },
+      { name: 'Excel', fa: 'fas fa-table-cells' },
+      { name: 'Power Query', fa: 'fas fa-filter' },
+      { name: 'DAX', fa: 'fas fa-calculator' },
+    ],
+  },
+  {
+    title: 'Frontend',
+    skills: [
+      { name: 'React', fa: 'fab fa-react' },
+      { name: 'JavaScript', fa: 'fab fa-js' },
+      { name: 'HTML', fa: 'fab fa-html5' },
+      { name: 'CSS', fa: 'fab fa-css3-alt' },
+      { name: 'Tailwind', fa: 'fas fa-wind' },
+      { name: 'Bootstrap', fa: 'fab fa-bootstrap' },
+      { name: 'GSAP', fa: 'fas fa-bolt' },
     ],
   },
   {
     title: 'Backend',
-    icon: 'fas fa-server',
     skills: [
-      { name: 'PHP', fa: 'fab fa-php', color: '#6b77ad' },
-      { name: 'Python', fa: 'fab fa-python', color: '#3776ab' },
+      { name: 'Laravel', fa: 'fab fa-laravel' },
+      { name: 'PHP', fa: 'fab fa-php' },
+      { name: 'Python', fa: 'fab fa-python' },
     ],
   },
   {
     title: 'Database',
-    icon: 'fas fa-database',
     skills: [
-      { name: 'MySQL', fa: 'fas fa-database', color: '#00758f' },
-      { name: 'PostgreSQL', fa: 'fas fa-database', color: '#336791' },
-      { name: 'Supabase', fa: 'fas fa-bolt-lightning', color: '#15803d' },
-    ],
-  },
-  {
-    title: 'Microsoft Platform',
-    icon: 'fab fa-microsoft',
-    skills: [
-      { name: 'Excel', fa: 'fas fa-table-cells', color: '#217346' },
-      { name: 'Power Automate', fa: 'fas fa-arrows-rotate', color: '#0066ff' },
-      { name: 'Power Apps', fa: 'fas fa-mobile-screen-button', color: '#742774' },
-      { name: 'Power Query', fa: 'fas fa-filter', color: '#1f6f8b' },
-      { name: 'DAX', fa: 'fas fa-calculator', color: '#1f4e79' },
+      { name: 'MySQL', fa: 'fas fa-database' },
+      { name: 'PostgreSQL', fa: 'fas fa-database' },
+      { name: 'Supabase', fa: 'fas fa-bolt-lightning' },
     ],
   },
   {
     title: 'Tools',
-    icon: 'fas fa-screwdriver-wrench',
     skills: [
-      { name: 'VS Code', fa: 'fas fa-code', color: '#007acc' },
-      { name: 'Git', fa: 'fab fa-git-alt', color: '#f05032' },
-      { name: 'GitHub', fa: 'fab fa-github', color: '#000000' },
-      { name: 'Figma', fa: 'fab fa-figma', color: '#f24e1e' },
+      { name: 'VS Code', fa: 'fas fa-code' },
+      { name: 'Git', fa: 'fab fa-git-alt' },
+      { name: 'GitHub', fa: 'fab fa-github' },
+      { name: 'Figma', fa: 'fab fa-figma' },
     ],
   },
 ];
@@ -125,10 +116,16 @@ async function cobaTarik(k, alat, kartu, lanyard) {
   // tunggu sampai tirai hero selesai terangkat
   for (let i = 0; i < 30 && tirai.singkap; i++) await k.diam(150);
   await k.datang(x, y, 420);
+  // kartunya ikut layar saat digulir, kursornya tidak: jangan sampai kartunya terseret jauh
+  const y0 = scrollY,
+    bergeser = () => Math.abs(scrollY - y0) > 6;
+  if (Math.abs(alat.ukur(kartu).y - r.y) > 40) return;
   k.kata('bisa ditarik');
   try {
     kirim(lanyard.pegang);
-    await k.ayun(x + Math.min(90, r.w * 0.22), y + 46, 720, 0.08, () => kirim(lanyard.seret));
+    await k.ayun(x + Math.min(90, r.w * 0.22), y + 46, 720, 0.08, () =>
+      bergeser() ? lanyard.lepas() : kirim(lanyard.seret),
+    );
     await k.diam(160);
   } finally {
     lanyard.lepas();
@@ -144,37 +141,19 @@ export default function AboutSection() {
   const statsRef = useRef([]);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      sectionRef.current?.querySelectorAll('.animate-text').forEach((textEl) => {
-        textEl.setAttribute('data-text', textEl.textContent.trim());
-        ScrollTrigger.create({
-          trigger: textEl,
-          // bagian ini diam selama transisi dari hero, jadi titiknya mundur sejauh itu
-          start: () => `top+=${sectionRef.current.jarak?.() ?? 0} 65%`,
-          end: () => `bottom+=${sectionRef.current.jarak?.() ?? 0} 40%`,
-          scrub: 1,
-          onUpdate: (self) => {
-            const clip = Math.max(0, 100 - self.progress * 100);
-            textEl.style.setProperty('--clip-value', `${clip}%`);
-          },
-        });
-      });
-    }, sectionRef);
-
     // isi bagian ini dibuat oleh tiga kursor saat masuk layar; judulnya disusun debu foto (hero/transisi.js)
     const section = sectionRef.current,
       satu = (q) => section.querySelector(q),
       lepasTepi = pasangTepiTirai(satu('.about-tirai')),
       // ujung talinya ada di balik tepi tirai, jadi tidak terlihat
       lanyard = buatLanyard(satu('.about-lanyard'), {
+        // kartunya ikut turun saat digulir: begitu tirainya lewat, talinya menjulur sampai ke atas layar
         pangkal: () =>
-          satu('.about-tirai').getBoundingClientRect().top +
-          36 -
+          Math.max(satu('.about-tirai').getBoundingClientRect().top + 36, -90) -
           satu('.about-lanyard').getBoundingClientRect().top,
       }),
       // kartunya sendiri tidak dibuat di sini: ia sudah menggantung di balik tirai hero
-      sosial = sapu(section.querySelectorAll('.about-profile-socials a')),
-      kartuSkill = bingkai(satu('.about-skills-wrap'));
+      sosial = sapu(section.querySelectorAll('.about-profile-socials a'));
     const lepas = bangun(section, [
       {
         siapa: IRVAN,
@@ -209,25 +188,22 @@ export default function AboutSection() {
         siapa: LARAVEL,
         dari: 'kanan',
         langkah: [
-          kartuSkill,
-          sapu(section.querySelectorAll('.about-andalan-kartu'), { setelah: kartuSkill, tim: 3 }),
-          // di HP daftar skill lebih tinggi dari layar, jadi digarap per kelompok
-          ...(innerWidth < 768
-            ? [...section.querySelectorAll('.about-skill-chips')].map((baris) => baris.children)
-            : [section.querySelectorAll('.about-skill-chips > *')]
-          ).map((isi) => sapu(isi, { setelah: kartuSkill, tim: 3 })),
+          // tiap kursor menarik satu garis, dan isi barisnya muncul mengikutinya
+          tarikBaris(section.querySelectorAll('.skill-baris')),
         ],
       },
     ]);
 
     const lepasUsil = pasangUsil(section, usilAbout(section, lanyard));
 
+    const lepasTegang = pasangTaliTegang(section, lanyard);
+
     return () => {
+      lepasTegang();
       lepasUsil();
       lepas();
       lanyard.copot();
       lepasTepi();
-      ctx.revert();
     };
   }, []);
 
@@ -240,8 +216,6 @@ export default function AboutSection() {
       itemType="https://schema.org/Person"
     >
       <canvas className="about-tirai" aria-hidden="true" />
-      <div className="about-section-glow about-section-glow--orange" />
-      <div className="about-section-glow about-section-glow--amber" />
       <div className="about-grid-pattern" />
 
       <div className="about-section-inner">
@@ -276,119 +250,99 @@ export default function AboutSection() {
                 <svg className="lanyard-jepit" viewBox="0 0 24 34" aria-hidden="true">
                   <rect x="4" y="0" width="16" height="11" rx="3" fill="#59636b" />
                   <path d="M12 11v5" stroke="#59636b" strokeWidth="4" />
-                  <rect x="6.5" y="15" width="11" height="16" rx="5.5" fill="none" stroke="#87919a" strokeWidth="3" />
+                  <rect
+                    x="6.5"
+                    y="15"
+                    width="11"
+                    height="16"
+                    rx="5.5"
+                    fill="none"
+                    stroke="#87919a"
+                    strokeWidth="3"
+                  />
                 </svg>
-                <div className="about-profile-card">
-                  <div className="about-profile-glow" />
-                  <ProfileAvatar />
-                  <h3 className="about-profile-name" itemProp="name">
-                    Irvan Afriandi
-                  </h3>
-                  <p className="about-profile-role" itemProp="jobTitle">
-                    Software Engineer
-                  </p>
-                  <div className="about-profile-divider" />
-                  <ul className="about-profile-info">
-                    <li>
-                      <i className="fas fa-map-marker-alt" />{' '}
-                      <span itemProp="homeLocation">Karanganyar, Central Java</span>
-                    </li>
-                    <li>
-                      <i className="fas fa-graduation-cap" />{' '}
-                      <span itemProp="alumniOf">Bachelor's in Informatics Engineering</span>
-                    </li>
-                  </ul>
-                  <div className="about-profile-socials">
-                    <a
-                      href="https://github.com/Irvanafriandi"
-                      target="_blank"
-                      rel="noopener noreferrer me"
-                      aria-label="GitHub Irvan Afriandi"
-                      itemProp="sameAs"
-                    >
-                      <i className="fab fa-github" />
-                    </a>
-                    <a
-                      href="mailto:irvan.afriandi21@gmail.com"
-                      aria-label="Email Irvan Afriandi"
-                      itemProp="email"
-                    >
-                      <i className="fas fa-envelope" />
-                    </a>
-                    <a
-                      href="https://www.linkedin.com/in/irvan21"
-                      target="_blank"
-                      rel="noopener noreferrer me"
-                      aria-label="LinkedIn Irvan Afriandi"
-                      itemProp="sameAs"
-                    >
-                      <i className="fab fa-linkedin" />
-                    </a>
+                <BalikKartu>
+                  <div className="about-profile-card">
+                    <div className="about-profile-glow" />
+                    <ProfileAvatar />
+                    <h3 className="about-profile-name" itemProp="name">
+                      Irvan Afriandi
+                    </h3>
+                    <p className="about-profile-role" itemProp="jobTitle">
+                      Software Engineer
+                    </p>
+                    <div className="about-profile-divider" />
+                    <ul className="about-profile-info">
+                      <li>
+                        <i className="fas fa-map-marker-alt" />{' '}
+                        <span itemProp="homeLocation">Karanganyar, Central Java</span>
+                      </li>
+                      <li>
+                        <i className="fas fa-graduation-cap" />{' '}
+                        <span itemProp="alumniOf">Bachelor's in Informatics Engineering</span>
+                      </li>
+                    </ul>
+                    <div className="about-profile-socials">
+                      <a
+                        href="https://github.com/Irvanafriandi"
+                        target="_blank"
+                        rel="noopener noreferrer me"
+                        aria-label="GitHub Irvan Afriandi"
+                        itemProp="sameAs"
+                      >
+                        <i className="fab fa-github" />
+                      </a>
+                      <a
+                        href="mailto:irvan.afriandi21@gmail.com"
+                        aria-label="Email Irvan Afriandi"
+                        itemProp="email"
+                      >
+                        <i className="fas fa-envelope" />
+                      </a>
+                      <a
+                        href="https://www.linkedin.com/in/irvan21"
+                        target="_blank"
+                        rel="noopener noreferrer me"
+                        aria-label="LinkedIn Irvan Afriandi"
+                        itemProp="sameAs"
+                      >
+                        <i className="fab fa-linkedin" />
+                      </a>
+                    </div>
                   </div>
-                </div>
+                </BalikKartu>
               </div>
             </div>
           </div>
 
           <div ref={rightRef} className="about-right-col">
-            <div>
-              <p className="animate-text about-pembuka">
+            <div className="about-blok">
+              <p className="about-pembuka">
                 I turn ideas into digital solutions that are engaging and genuinely useful.
               </p>
-              <p className="animate-text about-bio">
-                I'm a Software Engineer with a strong foundation in web development. During an internship in
-                the manufacturing industry, I also built workflow automations and dashboards with the Microsoft
-                Power Platform.
+              <p className="about-bio">
+                I'm a Software Engineer who builds web applications, business apps, automations, and
+                dashboards that make everyday work simpler.
               </p>
-            </div>
 
-            <div className="about-stats">
-              {STATS.map((stat, i) => (
-                <div key={stat.label} className="about-stat-card">
-                  <p ref={(el) => (statsRef.current[i] = el)} className="about-stat-value">
-                    {stat.value}
-                    {stat.suffix}
-                  </p>
-                  <p className="about-stat-label">{stat.label}</p>
-                </div>
-              ))}
+              <div className="about-stats">
+                {STATS.map((stat, i) => (
+                  <div key={stat.label} className="about-stat-card">
+                    <p ref={(el) => (statsRef.current[i] = el)} className="about-stat-value">
+                      {stat.value}
+                      {stat.suffix}
+                    </p>
+                    <p className="about-stat-label">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="about-skills-wrap">
-              <div className="about-skills-head">
-                <span className="about-skills-tag">Tech Stack</span>
-              </div>
-              <div className="about-andalan">
-                {ANDALAN.map((skill) => (
-                  <div key={skill.name} className={`about-andalan-kartu ${skill.kelas}`}>
-                    <i className={skill.fa} aria-hidden="true" />
-                    <b>{skill.name}</b>
-                    <span>{skill.bidang}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="about-skills-grid">
-                {SKILL_CATEGORIES.map((cat) => (
-                  <div key={cat.title} className="about-skill-row">
-                    <div className="about-skill-cat">
-                      <i className={cat.icon} aria-hidden="true" /> {cat.title}
-                    </div>
-                    <div className="about-skill-chips">
-                      {cat.skills.map((skill) => (
-                        <div
-                          key={skill.name}
-                          className="about-skill-chip"
-                          style={{ '--chip-color': skill.color }}
-                          title={skill.name}
-                        >
-                          <i className={skill.fa} aria-hidden="true" />
-                          <span className="chip-name">{skill.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <h3 className="skill-judul">
+                Tech <span>Stack</span>
+              </h3>
+              <DaftarSkill kelompok={SKILL_CATEGORIES} />
             </div>
           </div>
         </div>

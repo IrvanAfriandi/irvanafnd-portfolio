@@ -17,7 +17,7 @@
 }
 .lanyard-tali path {
   fill: none;
-  stroke-width: 13;
+  stroke-width: 13px;
   stroke-linejoin: round;
 }
 .lanyard-tali path:nth-of-type(1) {
@@ -70,7 +70,7 @@
   backdrop-filter: none;
 }
 /* lubang tempat penjepit */
-.about-lanyard .about-profile-card::before {
+:is(.about-lanyard, .ke-exp-kartu) .about-profile-card::before {
   content: '';
   position: absolute;
   left: 50%;
@@ -79,7 +79,7 @@
   height: 12px;
   margin-left: -27px;
   border-radius: 9px;
-  background: #fffaf3;
+  background: #fff;
 }
 /* di laptop talinya menempati ruang kosong di kiri judul, jadi letak kartunya tidak turun */
 @media (min-width: 1024px) {
@@ -113,5 +113,100 @@
   .lanyard-kartu,
   .lanyard-tali {
     will-change: transform;
+  }
+}
+
+/* kartu dua sisi (BalikKartu.jsx): klik membaliknya */
+.lanyard-dua-sisi {
+  position: relative;
+  perspective: 1100px;
+}
+.lanyard-putar {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+[data-balik='true'] > .lanyard-putar {
+  transform: rotateY(180deg);
+}
+.lanyard-sisi {
+  display: grid;
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lanyard-belakang {
+  align-content: center;
+  gap: 1.1rem;
+  padding: 4rem 1.4rem 1.4rem;
+  border: 2px solid #1d252c;
+  border-radius: 1.25rem;
+  background: linear-gradient(#1d252c 0 40px, #dc2626 40px);
+  box-shadow: 0 16px 38px rgba(83, 64, 40, 0.16);
+  color: #fff;
+  transform: rotateY(180deg);
+}
+.lanyard-kampus {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.lanyard-kampus span {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.lanyard-belakang ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lanyard-belakang a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.lanyard-belakang a:hover {
+  text-decoration: underline;
+}
+.lanyard-belakang a i {
+  width: 1.1rem;
+  text-align: center;
+}
+.lanyard-status {
+  justify-self: start;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 99px;
+  background: #fff;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.lanyard-tombol {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  padding: 5px 8px;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lanyard-tombol:focus-visible {
+  outline: 2px solid #fff;
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lanyard-putar {
+    transition: none;
   }
 }

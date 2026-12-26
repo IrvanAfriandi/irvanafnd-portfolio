@@ -412,7 +412,7 @@ export function buatTransisi(bagian, studio) {
     gambar(0);
     const baca = () => {
       tujuan = antara(scrollY, bagian.offsetTop, awalAbout());
-      // navbar tetap tampil sebentar setelah About terbuka, baru ikut aturan biasanya (sembunyi saat digulir turun)
+      // navbar tetap tampil sebentar setelah About terbuka, baru disingkirkan kursor saat digulir (navbarDibawa.js)
       const lepasNav = scrollY > awalAbout() + studio.clientHeight * 0.5;
       HTML.classList.toggle('nav-dirakit', tujuan > 0.8 && !lepasNav);
       if (lepasNav) navbar.selesaikan();

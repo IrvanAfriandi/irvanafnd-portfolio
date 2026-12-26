@@ -13,6 +13,7 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import NotFound from './components/NotFound';
 import { istirahatkanBagian } from './utils/istirahatkanBagian';
+import { tetapDiBagian } from './utils/tetapDiBagian';
 import './styles/hp-ringan.css';
 import './styles/sambungan.css';
 
@@ -23,6 +24,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 function MainPage() {
   useEffect(istirahatkanBagian, []);
+  useEffect(tetapDiBagian, []);
 
   return (
     <>

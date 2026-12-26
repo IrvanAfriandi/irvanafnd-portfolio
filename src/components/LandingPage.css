@@ -23,7 +23,7 @@
   top: 120px;
 }
 #beranda {
-  background: #fffaf3; /* sama dengan About, terlihat saat tepi merah melengkung */
+  background: #fff; /* sama dengan About, terlihat saat tepi merah melengkung */
 }
 .hero-studio {
   --red: #dc2626;

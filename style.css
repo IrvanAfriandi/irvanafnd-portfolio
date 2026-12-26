@@ -182,7 +182,7 @@ body {
 }
 
 .about-section {
-	background: #fffaf3 !important;
+	background: #fff !important;
 }
 
 .about-section-title,
@@ -209,14 +209,6 @@ body {
 .contact-desc,
 .feedback-subtitle {
 	color: #53606a !important;
-}
-
-.about-section .animate-text {
-	color: #53606a !important;
-}
-
-.about-section .animate-text::before {
-	color: #1d252c !important;
 }
 
 .about-section .about-profile-name,

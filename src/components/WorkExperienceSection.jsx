@@ -10,6 +10,19 @@ import './WorkExperienceSection.css';
 
 const WORK_EXPERIENCE = [
   {
+    id: 3,
+    period: 'Nov 2026 - Present',
+    role: 'Current',
+    title: 'PT Toyota Motor Manufacturing Indonesia',
+    position: 'Power Platform Developer',
+    location: 'Karawang, West Java',
+    color: '#dc2626',
+    achievements: [
+      'Supporting the digital transformation of production processes by building apps, automations, and dashboards with Power Apps, Power Automate, and Power BI',
+    ],
+    tags: ['Power Apps', 'Power BI', 'Power Automate'],
+  },
+  {
     id: 1,
     yearStart: 2025,
     yearEnd: 2026,
@@ -177,15 +190,23 @@ const ExperienceCard = ({ experience, index }) => {
     >
       {/* Image Side */}
       <div className="exp-card-image">
-        <img
-          src={experience.image}
-          alt={experience.title}
-          loading="lazy"
-          onError={(e) => {
-            e.target.style.display = 'none';
-            e.target.parentElement.style.background = `linear-gradient(135deg, ${experience.color}25, ${experience.color}45)`;
-          }}
-        />
+        {experience.image ? (
+          <img
+            src={experience.image}
+            alt={experience.title}
+            loading="lazy"
+            onError={(e) => {
+              e.target.style.display = 'none';
+              e.target.parentElement.style.background = `linear-gradient(135deg, ${experience.color}25, ${experience.color}45)`;
+            }}
+          />
+        ) : (
+          <div className="exp-tanpa-foto" aria-hidden="true">
+            <i className="fas fa-mobile-screen-button" />
+            <i className="fas fa-chart-column" />
+            <i className="fas fa-arrows-rotate" />
+          </div>
+        )}
         {/* Floating particles effect */}
         <div className="exp-card-particles">
           <span className="particle"></span>
@@ -255,7 +276,7 @@ const ExperienceCard = ({ experience, index }) => {
 export default function WorkExperienceSection() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
-  const INITIAL_SHOW = 1;
+  const INITIAL_SHOW = 2;
   const [visibleCount, setVisibleCount] = useState(INITIAL_SHOW);
 
   useEffect(() => {

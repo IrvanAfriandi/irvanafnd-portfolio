@@ -859,3 +859,19 @@
 .exp-see-more-btn.show-less:hover i {
   transform: translateY(-3px);
 }
+
+/* pengganti foto untuk pengalaman yang belum punya gambar */
+.exp-tanpa-foto {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, #0000 1px) 0 0 / 60px 100%,
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, #0000 1px) 0 0 / 100% 60px,
+    #dc2626;
+  color: #fff;
+  font-size: 3.6rem;
+}

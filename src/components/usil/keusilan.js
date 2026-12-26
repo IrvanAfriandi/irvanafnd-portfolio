@@ -181,71 +181,6 @@ export const usilAbout = (section, lanyard) => {
       },
     },
     {
-      // tiga skill andalan adu tinggi, lalu dilerai
-      sasaran: () => section.querySelector('.about-andalan'),
-      async main(u, e) {
-        const kartu = [...e.children],
-          ks = [REACT, LARAVEL, POWER_BI].map((s, i) => u.kursor(s, i ? 'kanan' : 'kiri')),
-          r = kartu.map(u.k);
-        await Promise.all(ks.map((k, i) => k.datang(r[i].cx + 10, r[i].y + r[i].h * 0.5, 700 + i * 120)));
-        const naik = async (i, h, t) => {
-          ks[i].kata(t);
-          await Promise.all([
-            ks[i].ayun(r[i].cx + 10, r[i].y + r[i].h * 0.5 - h, 420),
-            u.gerak(kartu[i], 420, (q) => ({ translate: px(0, -h * pantul(q)) })),
-          ]);
-        };
-        const kata = u.sempit ? ['aku', 'aku!', 'AKU'] : ['aku paling jago', 'aku dong!', 'jelas AKU'];
-        for (const [n, h] of [8, 15, 22].entries()) for (let i = 0; i < 3; i++) await naik(i, h, kata[n]);
-        const p = u.kursor(IRVAN, 'kiri', r[0].y + 140);
-        p.kata('udah, sama-sama jago');
-        await p.datang(r[1].cx, r[1].y + r[1].h * 0.8, 700);
-        await Promise.all(
-          kartu.map((k, i) =>
-            u.gerak(k, 420, (q) => ({ translate: px(0, -22 * (1 - q)) })).then(() => ks[i].kata('iya deh')),
-          ),
-        );
-        await p.diam(700);
-        await Promise.all([p, ...ks].map((k) => k.pergi()));
-      },
-    },
-    {
-      // satu skill dibawa kabur, dikejar, lalu dipulangkan
-      sasaran: () => pilih(semua(section, '.about-skill-chip')),
-      async main(u, e) {
-        const r = u.k(e),
-          jauh = r.x + r.w + 150 > u.lapis.clientWidth ? -1 : 1,
-          a = u.kursor(TAILWIND, 'kanan'),
-          b = u.kursor(IRVAN, 'kiri'),
-          bawa = (k, x, y, ms, x0, y0) =>
-            k.ayun(r.cx + x, r.cy + y, ms, 0.06, (q) =>
-              u.ubah(e, {
-                translate: px(x0 + (x - x0) * q, y0 + (y - y0) * q),
-                rotate: `${Math.sin(q * 6) * 7}deg`,
-              }),
-            );
-        await a.datang(r.cx, r.cy, 700);
-        u.ubah(e, { 'z-index': 5, position: 'relative' });
-        await a.klik();
-        a.kata('pinjam ya');
-        await bawa(a, 90 * jauh, -46, 620, 0, 0);
-        b.kata('eh, balikin!');
-        await u.bareng(
-          () => b.datang(r.cx + 60 * jauh, r.cy - 10, 640),
-          () => bawa(a, 130 * jauh, 44, 760, 90 * jauh, -46),
-        );
-        await b.datang(r.cx + 130 * jauh, r.cy + 44, 380);
-        a.kata('iya, iya');
-        await u.bareng(
-          () => bawa(b, 0, 0, 700, 130 * jauh, 44),
-          () => a.pergi(),
-        );
-        b.kata('di sini tempatnya');
-        await b.diam(600);
-        await b.pergi();
-      },
-    },
-    {
       // dua kursor bergantian menarik lanyard
       sasaran: () => section.querySelector('.about-lanyard'),
       async main(u, e) {
@@ -421,9 +356,11 @@ export const usilSertifikat = (section) => [
       const r = u.k(e),
         R = u.sempit ? 13 : 24,
         s = (x, y, k = 1) => [bintang(x, y, R * k), '#dc2626', 3, '#fbd5d5'],
+        // di HP di atas tulisan kecilnya, supaya label kursornya tidak menutupi judul
+        atas = r.y - (u.sempit ? 68 : R),
         w = u.sempit ? r.w * 0.36 : Math.min(r.w / 2, 330) + 50,
-        kiri = u.coret([s(r.cx - w, r.y - R), ...(u.sempit ? [] : [s(r.cx - w - R * 1.9, r.cy + 6, 0.6)])]),
-        kanan = u.coret([s(r.cx + w, r.y - R), ...(u.sempit ? [] : [s(r.cx + w + R * 1.9, r.cy + 6, 0.6)])]),
+        kiri = u.coret([s(r.cx - w, atas), ...(u.sempit ? [] : [s(r.cx - w - R * 1.9, r.cy + 6, 0.6)])]),
+        kanan = u.coret([s(r.cx + w, atas), ...(u.sempit ? [] : [s(r.cx + w + R * 1.9, r.cy + 6, 0.6)])]),
         a = u.kursor(HTML5, 'kiri'),
         b = u.kursor(CSS3, 'kanan');
       await u.bareng(

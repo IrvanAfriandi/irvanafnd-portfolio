@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { SLIDE_DATA } from './Karya';
 import { rawExperiences } from './ProfessionalBackgroundSection';
 import { scrollToSection } from '../utils/scrollToSection';
+import { pasangNavbarDibawa } from './hero/navbarDibawa';
 import './Navbar.css';
 
 const MENU_DURATION = 0.4;
@@ -52,12 +53,6 @@ const SOCIAL_LINKS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/irvan21', icon: 'fab fa-linkedin-in', color: '#0a66c2' },
   { label: 'Email', href: 'mailto:irvan.afriandi21@gmail.com', icon: 'fas fa-envelope', color: '#dc2626' },
 ];
-
-function showNav(shell) {
-  if (!shell) return;
-  shell.classList.remove('nav-hidden');
-  shell.classList.add('nav-visible');
-}
 
 function isOverlayVisible(overlay) {
   if (!overlay) return false;
@@ -308,35 +303,8 @@ export default function Navbar() {
     };
   }, [menuOpen, scrollToHash]);
 
-  useLayoutEffect(() => {
-    const shell = shellRef.current;
-    if (!shell) return;
-
-    let lastScrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    showNav(shell);
-
-    const onScroll = () => {
-      // Don't handle scroll when modal is open
-      if (document.body.classList.contains('karya-modal-open')) return;
-      if (menuOpenRef.current) return;
-
-      const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
-
-      if (currentScrollTop < 120) {
-        showNav(shell);
-      } else if (currentScrollTop > lastScrollTop && currentScrollTop - lastScrollTop > 4) {
-        shell.classList.add('nav-hidden');
-        shell.classList.remove('nav-visible');
-      } else if (lastScrollTop - currentScrollTop > 4) {
-        showNav(shell);
-      }
-
-      lastScrollTop = currentScrollTop;
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  // hilang selama digulir dan kembali saat berhenti, dibawa kursor
+  useLayoutEffect(() => pasangNavbarDibawa(shellRef.current, () => menuOpenRef.current), []);
 
   useLayoutEffect(() => {
     return () => {

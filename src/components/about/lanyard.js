@@ -176,18 +176,30 @@ export function buatLanyard(akar, opsi = {}) {
     akar.classList.remove('dipegang');
     bangunkan();
   };
+  // pangkalnya selalu di atas kartu. Tanpa batas ini talinya bisa terbalik saat halaman dimuat atau diubah ukurannya
+  // ketika bagian ini jauh di atas layar, lalu kartunya tersangkut di tempat yang salah
   const letakPangkal = () => {
-    const p = typeof pangkal === 'function' ? pangkal() : pangkal;
-    return typeof p === 'object' ? { x: p.x, y: p.y } : { x: akar.clientWidth / 2, y: p };
+    const p = typeof pangkal === 'function' ? pangkal() : pangkal,
+      { x, y } = typeof p === 'object' ? p : { x: akar.clientWidth / 2, y: p };
+    return { x, y: Math.min(y, KARTU.offsetTop - 60) };
   };
   // tempat gantungannya bergeser: tali disesuaikan supaya kartunya tetap setinggi semula, lalu berayun mengikutinya
   const pindahPangkal = () => {
     if (!jangkar) return;
     const baru = letakPangkal();
     if (Math.hypot(baru.x - jangkar.x, baru.y - jangkar.y) < 0.5) return;
-    panjang += jangkar.y - baru.y;
+    // seluruh titik talinya ikut bergeser merata. Kalau hanya pangkalnya, talinya mendadak terlalu padat dan melontarkan kartu
+    const dx = baru.x - jangkar.x,
+      dy = baru.y - jangkar.y;
+    panjang -= dy;
     jangkar = baru;
-    Object.assign(titik[0], { x: baru.x, y: baru.y, lx: baru.x, ly: baru.y });
+    titik.slice(0, RUAS).forEach((q, i) => {
+      const k = 1 - i / RUAS;
+      q.x += dx * k;
+      q.lx += dx * k;
+      q.y += dy * k;
+      q.ly += dy * k;
+    });
     if (tampak) bangunkan();
     else gambar();
   };
