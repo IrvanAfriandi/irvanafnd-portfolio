@@ -47,9 +47,9 @@ const EXPERIENCE = rawExperiences.slice(0, 3).map((item) => ({
 }));
 
 const SOCIAL_LINKS = [
-  { label: 'GitHub', href: 'https://github.com/Irvanafriandi', icon: 'fab fa-github', color: '#ffffff' },
-  { label: 'Instagram', href: 'https://instagram.com/sir_ikoo', icon: 'fab fa-instagram', color: '#e1306c' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/Irvan-rizky-Afriandi-921262338', icon: 'fab fa-linkedin-in', color: '#0a66c2' },
+  { label: 'GitHub', href: 'https://github.com/Irvanafriandi', icon: 'fab fa-github', color: '#1d252c' },
+  { label: 'Instagram', href: 'https://instagram.com/riandivn', icon: 'fab fa-instagram', color: '#e1306c' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/irvan21', icon: 'fab fa-linkedin-in', color: '#0a66c2' },
   { label: 'Email', href: 'mailto:irvan.afriandi21@gmail.com', icon: 'fas fa-envelope', color: '#dc2626' },
 ];
 
@@ -437,7 +437,7 @@ export default function Navbar() {
                         e.target.style.display = 'none';
                         const fallback = document.createElement('span');
                         fallback.className = 'mega-profile-avatar';
-                        fallback.textContent = 'RR';
+                        fallback.textContent = 'IA';
                         e.target.parentNode.replaceChild(fallback, e.target);
                       }}
                     />

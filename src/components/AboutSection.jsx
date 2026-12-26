@@ -105,7 +105,7 @@ function ProfileAvatar() {
             onError={() => setImgError(true)}
           />
         ) : (
-          <span className="about-avatar-fallback">RR</span>
+          <span className="about-avatar-fallback">IA</span>
         )}
       </div>
     </div>
@@ -316,7 +316,7 @@ export default function AboutSection() {
                       <i className="fas fa-envelope" />
                     </a>
                     <a
-                      href="https://id.linkedin.com/in/Irvan-rizky-Afriandi-921262338"
+                      href="https://www.linkedin.com/in/irvan21"
                       target="_blank"
                       rel="noopener noreferrer me"
                       aria-label="LinkedIn Irvan Afriandi"

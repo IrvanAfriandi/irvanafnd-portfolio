@@ -20,7 +20,6 @@ const QUICK_LINKS = [
 
 const SOCIAL_LINKS = [
   { icon: 'fab fa-github', href: 'https://github.com/IrvanAfriandi', label: 'GitHub Irvan Afriandi' },
-  { icon: 'fab fa-facebook-f', href: 'https://www.facebook.com/Irvan Afriandi', label: 'Facebook Irvan Afriandi' },
   { icon: 'fab fa-instagram', href: 'https://instagram.com/riandivn', label: 'Instagram Irvan Afriandi' },
   { icon: 'fab fa-linkedin', href: 'https://id.linkedin.com/in/irvan21', label: 'LinkedIn Irvan Afriandi' },
 ];
@@ -100,7 +99,7 @@ export default function Footer() {
                   e.target.style.display = 'none';
                   const fallback = document.createElement('span');
                   fallback.className = 'footer-avatar';
-                  fallback.textContent = 'RR';
+                  fallback.textContent = 'IA';
                   e.target.parentNode.replaceChild(fallback, e.target);
                 }}
               />

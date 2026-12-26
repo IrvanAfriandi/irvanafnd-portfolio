@@ -110,5 +110,5 @@ Interested in working together or just want to chat?
 <br />
 
 <div align="center">
-  <sub>Designed and built with care by <a href="https://irvanafriandi.my.id">Irvan Afriandi</a> · Karanganyar, Central Java</sub>
+  <sub>Designed and built with care by <a href="https://irvanafnd-portofolio.vercel.app">Irvan Afriandi</a> · Karanganyar, Central Java</sub>
 </div>

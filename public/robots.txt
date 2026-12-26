@@ -1,4 +1,4 @@
-# robots.txt for https://irvanafriandi.my.id/
+# robots.txt for https://irvanafnd-portofolio.vercel.app/
 # Irvan Afriandi - Software Engineer Portfolio
 
 # Allow all crawlers
@@ -22,4 +22,4 @@ User-agent: DuckDuckBot
 Allow: /
 
 # Sitemap location
-Sitemap: https://irvanafriandi.my.id/sitemap.xml
+Sitemap: https://irvanafnd-portofolio.vercel.app/sitemap.xml

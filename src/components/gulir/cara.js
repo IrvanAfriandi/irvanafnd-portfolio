@@ -1,5 +1,7 @@
 // Kumpulan cara membuat elemen. Tiap fungsi menghasilkan satu "langkah" untuk ./bangun.js.
 // Satu langkah selalu digarap satu tim (`tim` = jumlah kursor), dan `ks` adalah kursor-kursor tim itu.
+import { setelahDisentuh } from '../../utils/sentuhanPertama';
+
 const daftarEl = (e) => (e ? (e instanceof Element ? [e] : [...e]) : []);
 const jepit = (v, a, b) => Math.min(b, Math.max(a, v));
 const muncul = (e) => {
@@ -414,7 +416,9 @@ export const deretAngka = (kartu, angka, opsi = {}) => {
     ...opsi,
     siapkan() {
       siapkanSapu.call(this);
-      angka.forEach((_, i) => isi(i, 0));
+      setelahDisentuh(() => {
+        if (this.target[0].classList.contains('kb-tunggu')) angka.forEach((_, i) => isi(i, 0));
+      });
     },
     akhir: () => angka.forEach((_, i) => isi(i, 1)),
     async main(ks, alat) {

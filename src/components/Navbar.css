@@ -360,7 +360,7 @@ span.mega-profile-avatar {
 .name-badge-row strong {
   font-size: 1rem;
   font-weight: 800;
-  color: #ffffff;
+  color: #1d252c;
   letter-spacing: -0.01em;
 }
 
@@ -374,7 +374,7 @@ span.mega-profile-avatar {
   display: block;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #ef4444;
+  color: #dc2626;
   margin-top: 0.15rem;
 }
 
@@ -414,8 +414,8 @@ span.mega-profile-avatar {
   padding: 5px 13px;
   font-size: 0.74rem;
   font-weight: 700;
-  color: #fee2e2;
-  background: rgba(220, 38, 38, 0.15);
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.08);
   border: 1px solid rgba(220, 38, 38, 0.35);
   border-radius: 999px;
   text-decoration: none;
@@ -473,7 +473,7 @@ span.mega-profile-avatar {
   align-items: center;
   gap: 0.65rem;
   font-size: 0.82rem;
-  color: #9ca3af;
+  color: #53606a;
 }
 
 .mega-profile-meta i {
@@ -483,7 +483,7 @@ span.mega-profile-avatar {
 }
 
 .mega-profile-meta a {
-  color: #fee2e2;
+  color: #1d252c;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -648,7 +648,7 @@ span.mega-profile-avatar {
   margin: 0;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #1d252c;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -671,7 +671,7 @@ span.mega-profile-avatar {
   margin: 0.28rem 0 0;
   font-size: 0.72rem;
   line-height: 1.4;
-  color: #9ca3af;
+  color: #53606a;
 }
 
 /* Card 4: Sertifikasi & Social */
@@ -739,13 +739,13 @@ span.mega-profile-avatar {
 .exp-content strong {
   display: block;
   font-size: 0.88rem;
-  color: #ffffff;
+  color: #1d252c;
   margin-bottom: 0.15rem;
 }
 
 .exp-content span {
   font-size: 0.74rem;
-  color: #9ca3af;
+  color: #53606a;
 }
 
 .exp-year-badge {
@@ -755,7 +755,7 @@ span.mega-profile-avatar {
   background: rgba(220, 38, 38, 0.12);
   border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: 999px;
-  color: #fee2e2;
+  color: #b91c1c;
   letter-spacing: 0.04em;
   flex-shrink: 0;
   transition: all 0.3s ease;
@@ -787,7 +787,7 @@ span.mega-profile-avatar {
   gap: 0.85rem;
   margin-top: 1.25rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(76, 58, 39, 0.12);
 }
 
 .mega-social-row a {
@@ -797,12 +797,12 @@ span.mega-profile-avatar {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #fee2e2;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(76, 58, 39, 0.14);
+  color: #1d252c;
   font-size: 1.05rem;
   text-decoration: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 14px rgba(83, 64, 40, 0.1);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -849,12 +849,12 @@ span.mega-profile-avatar {
   align-items: center;
   gap: 0.65rem;
   padding: 0.6rem 1.1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(76, 58, 39, 0.14);
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.88rem;
-  color: #e5e5e5;
+  color: #1d252c;
   text-decoration: none;
   transition: all 0.25s ease;
 }
@@ -862,8 +862,8 @@ span.mega-profile-avatar {
 .mega-mobile-links a small {
   padding: 0.18rem 0.45rem;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.68);
+  background: rgba(45, 55, 65, 0.07);
+  color: #53606a;
   font-family: monospace;
   font-size: 0.65rem;
   font-weight: 500;
@@ -872,9 +872,9 @@ span.mega-profile-avatar {
 }
 
 .mega-mobile-links a:hover {
-  background: rgba(220, 38, 38, 0.2);
+  background: rgba(220, 38, 38, 0.08);
   border-color: rgba(220, 38, 38, 0.4);
-  color: #ffffff;
+  color: #b91c1c;
 }
 
 .mega-mobile-links a.nav-link-active {
@@ -882,6 +882,11 @@ span.mega-profile-avatar {
   border-color: transparent;
   color: #ffffff;
   box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4);
+}
+
+.mega-mobile-links a.nav-link-active small {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
 /* Responsive Media Queries */

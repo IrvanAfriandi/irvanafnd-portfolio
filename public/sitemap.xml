@@ -5,58 +5,58 @@
 
   <!-- Halaman utama portfolio Irvan Afriandi -->
   <url>
-    <loc>https://irvanafriandi.my.id/</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://irvanafnd-portofolio.vercel.app/</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://irvanafriandi.my.id/img/profil.webp</image:loc>
+      <image:loc>https://irvanafnd-portofolio.vercel.app/img/profil.webp</image:loc>
       <image:title>Irvan Afriandi - Foto Profil Software Engineer</image:title>
       <image:caption>Irvan Afriandi, Software Engineer dari Karanganyar, Jawa Tengah, Indonesia.</image:caption>
     </image:image>
     <image:image>
-      <image:loc>https://irvanafriandi.my.id/img/LandingPage.webp</image:loc>
+      <image:loc>https://irvanafnd-portofolio.vercel.app/img/pratinjau.jpg</image:loc>
       <image:title>Portfolio Irvan Afriandi - Software Engineer Karanganyar</image:title>
-      <image:caption>Preview portfolio resmi Irvan Afriandi di irvanafriandi.my.id</image:caption>
+      <image:caption>Preview portfolio resmi Irvan Afriandi di irvanafnd-portofolio.vercel.app</image:caption>
     </image:image>
   </url>
 
   <!-- Section: Beranda -->
   <url>
-    <loc>https://irvanafriandi.my.id/#beranda</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://irvanafnd-portofolio.vercel.app/#beranda</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- Section: Biodata / Tentang Irvan Afriandi -->
   <url>
-    <loc>https://irvanafriandi.my.id/#biodata</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://irvanafnd-portofolio.vercel.app/#biodata</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- Section: Pengalaman & Karir Irvan Afriandi -->
   <url>
-    <loc>https://irvanafriandi.my.id/#experience</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://irvanafnd-portofolio.vercel.app/#work-experience</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- Section: Proyek & Karya Irvan Afriandi -->
   <url>
-    <loc>https://irvanafriandi.my.id/#project</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://irvanafnd-portofolio.vercel.app/#project</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <!-- Section: Kontak Irvan Afriandi -->
   <url>
-    <loc>https://irvanafriandi.my.id/#contact</loc>
-    <lastmod>2026-08-17</lastmod>
+    <loc>https://irvanafnd-portofolio.vercel.app/#contact</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>

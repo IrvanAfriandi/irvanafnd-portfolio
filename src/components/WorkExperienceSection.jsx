@@ -323,6 +323,25 @@ export default function WorkExperienceSection() {
           ))}
         </div>
 
+        {/* pengalaman yang belum dibuka tetap ada di halaman, supaya terbaca Google */}
+        {hasMore && (
+          <div hidden>
+            {WORK_EXPERIENCE.slice(visibleCount).map((e) => (
+              <article key={e.id}>
+                <h3>{e.title}</h3>
+                <p>
+                  {e.role}, {e.position}, {e.location}, {e.period}
+                </p>
+                <ul>
+                  {e.achievements.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        )}
+
         {/* See More / Show Less Button */}
         <div className="exp-see-more-container">
           <button

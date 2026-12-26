@@ -14,6 +14,19 @@
 .kb-gerak {
   transition: none !important;
 }
+/* sebelum halaman disentuh semua isi terbaca, untuk Google (utils/sentuhanPertama.js) */
+.belum-disentuh .kb-tunggu {
+  opacity: 1 !important;
+}
+.belum-disentuh :is(.exp-card, .karya-slide-container) {
+  visibility: visible !important;
+}
+/* layar setinggi ini hanya dipakai mesin pencari, jadi bagian yang jauh tidak perlu diistirahatkan */
+@media (min-height: 2400px) {
+  .belum-disentuh :is(main > section, footer) {
+    content-visibility: visible !important;
+  }
+}
 .kb-polos span {
   background: none !important;
   color: inherit !important;

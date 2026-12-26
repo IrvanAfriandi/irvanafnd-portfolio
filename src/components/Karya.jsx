@@ -1980,6 +1980,21 @@ export default function Karya() {
         </h2>
       </div>
 
+      {/* isi tombol Lihat Detail, supaya terbaca Google tanpa diklik */}
+      <div hidden>
+        {SLIDE_DATA.map((p) => (
+          <article key={p.name}>
+            <h3>{p.name}</h3>
+            <p>{p.detail?.fullDescription || p.description}</p>
+            <ul>
+              {p.detail?.highlights?.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
       {/* Main Slider Area */}
       <div ref={sliderRef} className="karya-slider" role="region" aria-label="Project Showcase Slider">
         <div className="karya-ambient-glow" aria-hidden="true" />
