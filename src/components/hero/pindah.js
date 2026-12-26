@@ -3,14 +3,15 @@
 import gsap from 'gsap';
 import { killScrollTween, scrollToSection, tandaiMelompat } from '../../utils/scrollToSection';
 
-const LAMA = 3.2; // detik, untuk seluruh transisi ke About
+const LAMA = 2.8; // detik, untuk seluruh transisi ke About
 const tenang = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 // pengunjung keyboard melanjutkan dari bagian yang dituju, bukan dari hero
 const fokuskan = (bagian) => {
   bagian.tabIndex = -1;
   bagian.focus({ preventScroll: true, focusVisible: false });
 };
-const letak = (bagian) => bagian.getBoundingClientRect().top + scrollY - Number(bagian.dataset.geser ?? 120);
+const letak = (bagian) =>
+  bagian.awal?.() ?? bagian.getBoundingClientRect().top + scrollY - Number(bagian.dataset.geser ?? 120);
 const langsung = (y) => scrollTo({ top: y, behavior: 'instant' });
 
 export function keAbout(papanKetik) {

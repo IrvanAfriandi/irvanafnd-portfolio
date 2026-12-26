@@ -239,36 +239,8 @@ body {
 	box-shadow: none !important;
 }
 
-.modern-nav {
-	background: rgba(255, 252, 247, 0.9) !important;
-	border-color: rgba(76, 58, 39, 0.14) !important;
-	box-shadow: 0 12px 40px -10px rgba(83, 64, 40, 0.2), 0 0 30px rgba(220, 38, 38, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-}
-
-.modern-nav .nav-center {
-	background: rgba(238, 232, 222, 0.8) !important;
-	border-color: rgba(76, 58, 39, 0.1) !important;
-	box-shadow: inset 0 1px 3px rgba(83, 64, 40, 0.12);
-}
-
-.modern-nav .nav-center a {
-	color: #53606a !important;
-}
-
-.modern-nav .nav-center a.nav-link-active,
 .mega-mobile-links a.nav-link-active {
 	color: #ffffff !important;
-}
-
-.modern-nav .nav-center a:hover {
-	color: #1d252c !important;
-	background: rgba(255, 255, 255, 0.8) !important;
-}
-
-.modern-nav .brand-text h1 {
-	background: linear-gradient(135deg, #1d252c 0%, #5b4633 70%, #d8611c 100%);
-	-webkit-background-clip: text;
-	background-clip: text;
 }
 
 .navbar-overlay-menu {
@@ -307,7 +279,7 @@ body {
 }
 
 .footer {
-	background: #eee7dc !important;
+	background: linear-gradient(#eee7dc00, #eee7dc 140px) !important;
 	color: #1d252c !important;
 }
 

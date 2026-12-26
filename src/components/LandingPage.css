@@ -1,4 +1,27 @@
 /* Hero: tampilan akhir, intro, dan kursor hidup. Semua dibungkus .hero-studio supaya tidak bocor ke bagian lain. */
+:root {
+  --tinggi-hero: max(100vh, 600px);
+}
+@supports (height: 100svh) {
+  :root {
+    --tinggi-hero: max(100svh, 600px);
+  }
+}
+/* ruang gulir transisi hero ke About: hero diam di layar, About sudah menunggu di baliknya pada posisi mendaratnya */
+#beranda:has(.berjalan) {
+  --jarak: calc(var(--tinggi-hero) * 1.5);
+  height: calc(var(--tinggi-hero) + var(--jarak));
+  margin-bottom: calc(120px - var(--tinggi-hero) - var(--jarak));
+}
+#beranda:has(.berjalan) + .about-ruang::after {
+  content: '';
+  display: block;
+  height: calc(var(--tinggi-hero) * 1.5);
+}
+#beranda:has(.berjalan) + .about-ruang #biodata {
+  position: sticky;
+  top: 120px;
+}
 #beranda {
   background: #fffaf3; /* sama dengan About, terlihat saat tepi merah melengkung */
 }
@@ -9,9 +32,7 @@
   --hs-atas: var(--atas);
   --hs-tinggi: calc(100% - var(--hs-atas));
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 600px;
+  height: var(--tinggi-hero);
   overflow: hidden;
   background: #fff;
   color: var(--ink);
@@ -595,13 +616,6 @@
   white-space: nowrap;
   transition: color 0.2s;
 }
-.hero-studio .asli .ct a {
-  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
-  transform-origin: 8px 50%;
-}
-.hero-studio .asli .ct .miring {
-  transform: rotate(11deg);
-}
 .hero-studio .hr {
   display: inline-block;
   text-decoration: none;
@@ -620,7 +634,7 @@
 .hero-studio .asli .ro {
   transform-origin: 0 50%;
 }
-.hero-studio .bug {
+:is(.hero-studio, .kb-lapis) .bug {
   position: absolute;
   left: -22px;
   top: -22px;
@@ -633,33 +647,33 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.hero-studio .bug svg {
+:is(.hero-studio, .kb-lapis) .bug svg {
   display: block;
   width: 32px;
   height: 32px;
   overflow: visible;
   filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
 }
-.hero-studio .bug .kk {
+:is(.hero-studio, .kb-lapis) .bug .kk {
   fill: none;
   stroke: var(--ink);
   stroke-width: 1.7;
   stroke-linecap: round;
 }
-.hero-studio .bug.gerak .kk path {
+:is(.hero-studio, .kb-lapis) .bug.gerak .kk path {
   animation: hero-kaki 0.14s linear infinite alternate;
 }
-.hero-studio .bug.gerak .kk path + path {
+:is(.hero-studio, .kb-lapis) .bug.gerak .kk path + path {
   animation-direction: alternate-reverse;
 }
-.hero-studio .bug.pop svg {
+:is(.hero-studio, .kb-lapis) .bug.pop svg {
   scale: 0;
   rotate: 90deg;
   transition:
     scale 0.28s cubic-bezier(0.5, -1.2, 0.7, 1),
     rotate 0.28s;
 }
-.hero-studio .bug.pergi,
+:is(.hero-studio, .kb-lapis) .bug.pergi,
 .hero-studio .lunas.pergi {
   opacity: 0;
   transition: opacity 0.3s;
@@ -919,6 +933,12 @@
   position: fixed;
   z-index: 10060;
 }
+.nav-nama-putih {
+  position: fixed;
+  z-index: 10049;
+  color: #fff;
+  pointer-events: none;
+}
 /* tirai singkat dari hero langsung ke Projects (hero/pindah.js) */
 .tirai-proyek {
   position: fixed;
@@ -985,7 +1005,7 @@
     width: max-content;
   }
   .hero-studio .ct {
-    left: 20px;
+    left: var(--ct-x, 20px);
     top: auto;
     bottom: 22px;
   }
@@ -1073,11 +1093,14 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* merah sudah penuh: latarnya diganti merah berlubang huruf A, dan About menunggu di belakangnya */
+/* merah sudah penuh: hero di belakangnya disembunyikan, jadi About terlihat begitu tirainya naik */
 .hero-studio.berjalan {
+  position: sticky;
+  top: 0;
   z-index: 6;
+  box-shadow: 0 calc(100lvh - 100svh) 0 #fff; /* ruang bekas bilah alamat HP, lihat gambarKaki di transisi.js */
 }
-.hero-studio :is(.bk-pintu, .bk-gerbang, .bk-baris, .bk-bintang) {
+.hero-studio :is(.bk-baris, .bk-judul) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1090,64 +1113,68 @@
 .hero-studio.pintu .hs {
   opacity: 0;
 }
-.hero-studio.pintu :is(.bk-pintu, .bk-gerbang, .bk-baris, .bk-bintang) {
+.hero-studio.tertutup .bk-baris,
+.hero-studio.pintu :is(.bk-baris, .bk-judul) {
   visibility: visible;
-}
-.hero-studio.pintu .bk-merah {
-  background: none;
-}
-.hero-studio.pintu .bk-merah .nm {
-  visibility: hidden;
 }
 /* di HP kartu dan map yang diseret adalah salinan di depan foto */
 @media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   .hero-studio.pintu .bk-merah .ct {
     visibility: hidden;
   }
-  .hero-studio .tali {
-    background:
-      linear-gradient(100deg, #0000 41%, #fff 42% 58%, #0000 59%),
-      linear-gradient(-100deg, #0000 41%, #fbd5d5 42% 58%, #0000 59%);
-  }
 }
 .hero-studio.lewat,
 .hero-studio.lewat * {
   visibility: hidden !important;
 }
-/* salinan judul About: raksasa di balik gerbang, lalu mendarat tepat di judul aslinya */
-.hero-studio .bk-judul {
+/* hanya alat ukur tinggi layar penuh di HP */
+.hero-studio .bk-kaki {
   position: absolute;
-  left: 0;
-  top: 0;
-  opacity: 0;
+  width: 0;
+  visibility: hidden;
+}
+/* kedua kata nama mengecil dan pindah jadi logo navbar */
+.hero-studio .bk-merah .nm span {
   transform-origin: 0 0;
 }
-.hero-studio:not(.gerbang) .bk-judul {
-  opacity: 0 !important;
+.hero-studio.pindah-nama .bk-merah .nm span {
+  will-change: transform;
+}
+/* tirai kain (hero/kain.js); warna merah polos di bawahnya terlihat selama tulisan skill lewat, atau kalau WebGL tidak ada */
+.hero-studio .bk-kain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-studio:not(.kain) .bk-kain {
+  opacity: 0;
+}
+.hero-studio.kain .bk-merah {
+  background: none;
+}
+/* lapisan transisi baru minta lapisan gambar sendiri saat dipakai */
+.hero-studio:not(.tertutup) :is(.bk, .bk *) {
+  will-change: auto;
+}
+/* judul About versi putih di atas merah, persis menindih judul aslinya */
+.hero-studio .bk-judul {
+  opacity: 0;
 }
 .hero-studio .bk-judul h2 {
+  position: absolute;
   margin: 0;
   white-space: nowrap;
   transition: none;
 }
+.hero-studio .bk-judul h2,
+.hero-studio .bk-judul h2 span {
+  background: none;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+}
 .hero-studio .bk-judul h2::after {
   display: none;
-}
-#biodata .section-header {
-  transition: opacity 0.35s;
-}
-.judul-menunggu #biodata .section-header {
-  opacity: 0;
-  transition: none;
-}
-.hero-studio .bk-pintu .huruf {
-  fill: #fff;
-}
-.hero-studio .bk-gerbang .lis {
-  fill: none;
-}
-.hero-studio .bk-pintu .tembok {
-  fill: var(--red);
 }
 .hero-studio .bk-baris div {
   position: absolute;
@@ -1174,19 +1201,12 @@
   height: 0.3em;
   fill: #fff;
 }
-.hero-studio .bk-bintang {
-  fill: #fff;
+/* laptop: kartu lanyard ada di balik merah, jadi salinan di atas merahnya tidak dipakai */
+.hero-studio .bk-merah .kartu-id {
+  visibility: hidden;
 }
-.hero-studio .bk-bintang circle {
-  fill: var(--ink);
-}
-/* kartu identitas di atas merah: tali dan bingkainya putih supaya tetap terlihat */
-.hero-studio .bk .tali {
-  background:
-    linear-gradient(100deg, #0000 41%, #fff 42% 58%, #0000 59%),
-    linear-gradient(-100deg, #0000 41%, #fbd5d5 42% 58%, #0000 59%);
-}
-.hero-studio .bk .kartu-id .muka {
+/* HP: salinan kartunya di atas merah, jadi bingkainya putih supaya tetap terlihat */
+.hero-studio .depan .kartu-id .muka {
   border-color: #fff;
   background: linear-gradient(#a81616 0 24px, #fff 24px);
 }
@@ -1204,4 +1224,32 @@
     gap: 6px;
     font-size: 12px;
   }
+}
+/* HP: luncuran jari dari hero berhenti di awal About. Hanya menyala selama jarinya menggulir turun (hero/mendarat.js) */
+.about-ruang {
+  position: relative;
+}
+:is(.titik-awal, .titik-mendarat) {
+  position: absolute;
+  top: calc(var(--tinggi-hero) * 1.5);
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-margin-top: 20px;
+}
+/* position: sticky dan scroll-snap hanya jalan kalau html sendiri tidak punya overflow; body tetap memotong yang melebar */
+html:has(.about-ruang) {
+  overflow: visible;
+}
+.titik-awal {
+  top: 0;
+}
+html.berhenti-di-about {
+  scroll-snap-type: y mandatory;
+}
+.berhenti-di-about .titik-awal,
+.berhenti-di-about .titik-mendarat {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }

@@ -243,7 +243,7 @@ export function bangun(akar, jalur) {
     cek() {
       const t = performance.now(),
         T = innerHeight,
-        b = lapis.getBoundingClientRect();
+        b = akar.getBoundingClientRect(); // bukan isinya: isi bagian yang jauh sedang tidak dihitung peramban
       // bagian yang jauh dari layar: di atas sudah pasti jadi, di bawah kembali menunggu
       const jauhAtas = b.bottom < -80 && !tirai.tutup,
         jauhBawah = b.top > T + 80 || (tirai.tutup && b.bottom > 0);

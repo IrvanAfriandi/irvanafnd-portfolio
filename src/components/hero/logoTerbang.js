@@ -19,7 +19,7 @@ export function buatLogoTerbang(hero) {
     w = 0,
     h = 0,
     ro = null;
-  const banyak = () => (modeHp() ? 3 : 6);
+  const banyak = () => (modeHp() ? 2 : 6);
   const taruh = (q) => {
     q.el.style.transform = `translate3d(${(q.x - q.s / 2).toFixed(1)}px,${(q.y + q.naik - q.s / 2).toFixed(1)}px,0) rotate(${q.a.toFixed(1)}deg)`;
   };

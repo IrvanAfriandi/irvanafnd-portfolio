@@ -1,0 +1,23 @@
+/* Kursor usil di luar hero (lihat usil.js) */
+.usil-gerak {
+  transition: none !important;
+}
+.usil-coret {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.usil-coret path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.usil-pudar {
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.kb-lapis .bug {
+  pointer-events: auto;
+}

@@ -24,17 +24,33 @@ const Kartu = () => (
 // Isi tombol. Tulisannya selalu terbaca tanpa disentuh.
 const KartuIdentitas = () => (
   <span className="kartu-id">
-    <span className="tali" aria-hidden="true" />
-    <span className="badan">
-      <span className="muka">
-        <i aria-hidden="true" />
-        About Me
-      </span>
-      <span className="balik" aria-hidden="true">
-        <b>Irvan Afriandi</b>
-        Software Engineer
-        <small>Surakarta</small>
-        <small>Informatics Engineering</small>
+    <svg className="tali-id" aria-hidden="true">
+      <svg x="-600" y="0" width="1300" height="1200">
+        <path />
+      </svg>
+      <path />
+    </svg>
+    <span className="gantung">
+      <svg className="jepit-id" viewBox="0 0 24 34" aria-hidden="true">
+        <rect x="4" y="0" width="16" height="11" rx="3" fill="#59636b" />
+        <path d="M12 11v5" stroke="#59636b" strokeWidth="4" />
+        <rect x="6.5" y="15" width="11" height="16" rx="5.5" fill="none" stroke="#87919a" strokeWidth="3" />
+      </svg>
+      <span className="badan">
+        <span className="muka">
+          <i aria-hidden="true" />
+          About Me
+        </span>
+        <span className="balik" aria-hidden="true">
+          <b>Irvan Afriandi</b>
+          Software Engineer
+          <small>
+            Karanganyar,
+            <br />
+            Central Java
+          </small>
+          <small>Informatics Engineering</small>
+        </span>
       </span>
     </span>
   </span>
@@ -69,7 +85,7 @@ const klik = (pindah) => (e) => {
 
 export const TombolHero = () => (
   <div className="ct ct-map">
-    <a href={TENTANG} onClick={klik(keAbout)}>
+    <a href={TENTANG} onClick={klik(keAbout)} draggable="false">
       <KartuIdentitas />
     </a>
     <a href={PROYEK} onClick={klik(keProyek)}>

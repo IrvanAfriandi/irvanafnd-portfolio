@@ -7,12 +7,15 @@ let scrollTween = null;
 
 function resolveScrollY(target, offsetY) {
   // Gunakan posisi element langsung tanpa refresh ScrollTrigger (menghindari race condition)
+  // bagian yang disematkan di balik transisi hero memberi tahu sendiri titik gulirnya (hero/transisi.js)
+  if (target.awal) return target.awal();
   const rect = target.getBoundingClientRect();
   const scrollY = window.pageYOffset || document.documentElement.scrollTop;
   return Math.max(0, rect.top + scrollY - offsetY);
 }
 
-function runScroll(y, { onDone, duration = 0.75, ease = 'power3.inOut' } = {}) {
+// tuju: posisi gulir, atau fungsi yang menghitungnya lagi selama bergerak karena tinggi bagian di atasnya bisa berubah
+function runScroll(tuju, { onDone, duration = 0.75, ease = 'power3.inOut' } = {}) {
   const html = document.documentElement;
   const body = document.body;
   const previousHtmlBehavior = html.style.scrollBehavior;
@@ -22,7 +25,8 @@ function runScroll(y, { onDone, duration = 0.75, ease = 'power3.inOut' } = {}) {
   body.style.scrollBehavior = 'auto';
 
   const currentY = window.pageYOffset || html.scrollTop || body.scrollTop || 0;
-  const scrollState = { y: currentY };
+  const scrollState = { q: 0 };
+  const target = typeof tuju === 'function' ? tuju : () => tuju;
 
   const finish = (selesai) => {
     html.style.scrollBehavior = previousHtmlBehavior;
@@ -32,13 +36,13 @@ function runScroll(y, { onDone, duration = 0.75, ease = 'power3.inOut' } = {}) {
   };
 
   scrollTween = gsap.to(scrollState, {
-    y,
+    q: 1,
     duration,
     ease,
     overwrite: 'auto',
     onUpdate: () => {
       // Pakai window.scrollTo untuk kompatibilitas semua browser + mobile
-      window.scrollTo(0, scrollState.y);
+      window.scrollTo(0, currentY + (target() - currentY) * scrollState.q);
     },
     onComplete: () => finish(true),
     onInterrupt: () => finish(false),
@@ -70,8 +74,8 @@ export function scrollToSection(hash, offsetY = 120, opsi) {
   if (!target) return;
 
   // data-geser: jarak khusus untuk bagian yang mengisi satu layar penuh
-  const y = resolveScrollY(target, target.dataset.geser ? Number(target.dataset.geser) : offsetY);
-  runScroll(y, opsi);
+  const jarak = target.dataset.geser ? Number(target.dataset.geser) : offsetY;
+  runScroll(() => resolveScrollY(target, jarak), opsi);
 }
 
 export function killScrollTween() {

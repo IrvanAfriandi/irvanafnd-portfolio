@@ -69,6 +69,7 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState('beranda');
   const shellRef = useRef(null);
   const navRef = useRef(null);
+  const tengahRef = useRef(null);
   const overlayRef = useRef(null);
   const menuInnerRef = useRef(null);
   const menuTweenRef = useRef(null);
@@ -84,8 +85,7 @@ export default function Navbar() {
   const toggleMenu = useCallback(() => setMenu(!menuOpenRef.current), [setMenu]);
 
   const scrollToHash = useCallback((hash) => {
-    const navOffset = (navRef.current?.offsetHeight ?? 72) + 48;
-    scrollToSection(hash, navOffset);
+    scrollToSection(hash);
   }, []);
 
   const handleNavClick = useCallback(
@@ -178,6 +178,21 @@ export default function Navbar() {
       window.removeEventListener('resize', onScrollOrResize);
     };
   }, []);
+
+  // penanda merah mengikuti menu yang aktif
+  useLayoutEffect(() => {
+    const tengah = tengahRef.current;
+    const letakkan = () => {
+      const aktif = tengah.querySelector('.nav-link-active');
+      if (!aktif?.offsetWidth) return;
+      tengah.style.setProperty('--x', `${aktif.offsetLeft}px`);
+      tengah.style.setProperty('--lebar', `${aktif.offsetWidth}px`);
+    };
+    letakkan();
+    const pengamat = new ResizeObserver(letakkan);
+    pengamat.observe(tengah);
+    return () => pengamat.disconnect();
+  }, [activeSection]);
 
   useLayoutEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
@@ -340,28 +355,14 @@ export default function Navbar() {
           ref={navRef}
         >
           <div className="nav-left">
-            <a href="#beranda" className="nav-brand" onClick={handleNavClick}>
-              {/* <img
-                src="/img/profil.webp"
-                alt="Irvan Afriandi"
-                className="brand-mark"
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.style.display = 'none';
-                  const fallback = document.createElement('span');
-                  fallback.className = 'brand-mark';
-                  fallback.textContent = 'RR';
-                  e.target.parentNode.replaceChild(fallback, e.target);
-                }}
-              />
-              <div className="brand-divider" /> */}
-              <div className="brand-text">
-                <h1>Irvan Afriandi</h1>
-              </div>
+            <a href="#beranda" className="nav-nama" aria-label="Irvan Afriandi" onClick={handleNavClick}>
+              <span>Irvan</span>
+              <span>Afriandi</span>
             </a>
           </div>
 
-          <div className="nav-center">
+          <div className="nav-center" ref={tengahRef}>
+            <i className="nav-penanda" aria-hidden="true" />
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -449,17 +450,17 @@ export default function Navbar() {
                         <i className="fas fa-check-circle" />
                       </span>
                     </div>
-                    <span className="profile-role">UI/UX Designer &amp; Web Developer</span>
+                    <span className="profile-role">Software Engineer</span>
                   </div>
                 </div>
                 <p className="mega-profile-bio">
-                  Passionate web developer dari Cirebon yang fokus pada frontend interaktif,
+                  Software Engineer dari Karanganyar yang fokus pada frontend interaktif,
                   animasi GSAP, dan desain responsif di setiap perangkat.
                 </p>
                 <div className="mega-profile-footer-row">
                   <div className="mega-status-pill">
                     <span className="status-indicator-dot" />
-                    <span>Available for Hire</span>
+                    <span>Open to opportunities</span>
                   </div>
                   <a href="#contact" className="mega-contact-link-btn" onClick={handleNavClick}>
                     <span>Hubungi</span>
@@ -469,7 +470,7 @@ export default function Navbar() {
                 <ul className="mega-profile-meta">
                   <li>
                     <i className="fas fa-map-marker-alt" />
-                    Cirebon, Indonesia 🇮🇩
+                    Karanganyar, Central Java
                   </li>
                   <li>
                     <i className="fas fa-envelope" />

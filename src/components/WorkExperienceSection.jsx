@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import '../styles/section-header.css';
-import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
+import { IRVAN, LARAVEL, POWER_BI, REACT, antar } from './hero/alat';
 import { bangun } from './gulir/bangun';
+import { pasangUsil } from './usil/usil';
+import { usilExperience } from './usil/keusilan';
 import { bingkai, cat, centang, gambar, judul, ketik, sapu, seret } from './gulir/cara';
 import './WorkExperienceSection.css';
 
@@ -128,6 +130,14 @@ const ExperienceCard = ({ experience, index }) => {
       satu = (q) => card.querySelector(q),
       kartu = bingkai(card, { batas: satu('.exp-card-image') }),
       isi = { setelah: kartu };
+    // kartu pertama datang dari kartu profil yang terbang (about/terbangKeExperience.js), jadi cukup menunggu ia mendarat
+    if (!index)
+      Object.assign(kartu, {
+        mulai: () => [-500, 0],
+        async main(ks, alat) {
+          while (antar.p < 1) await alat.A.W(50);
+        },
+      });
     return bangun(section, [
       {
         siapa: POWER_BI,
@@ -252,7 +262,7 @@ export default function WorkExperienceSection() {
     const section = sectionRef.current;
     if (!section) return;
 
-    return bangun(section, [
+    const lepas = bangun(section, [
       {
         siapa: IRVAN,
         dari: 'kiri',
@@ -262,6 +272,11 @@ export default function WorkExperienceSection() {
         ],
       },
     ]);
+    const lepasUsil = pasangUsil(section, usilExperience(section));
+    return () => {
+      lepasUsil();
+      lepas();
+    };
   }, []);
 
   // tinggi halaman berubah saat KPU dibuka/ditutup, jadi posisi gulir Projects dihitung ulang

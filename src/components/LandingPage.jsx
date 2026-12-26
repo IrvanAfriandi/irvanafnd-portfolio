@@ -66,6 +66,10 @@ const LandingPage = () => {
             </div>
             <div className="mid">
               <Profesi />
+              {/* helai tali kartu About Me yang lewat di belakang huruf (hero/lanyardHero.js) */}
+              <svg className="tali-id tali-balik" aria-hidden="true">
+                <path />
+              </svg>
               <h1
                 className="nm"
                 aria-label="Irvan Afriandi"
@@ -99,25 +103,24 @@ const LandingPage = () => {
         </div>
         {/* Lapisan transisi saat digulir, digerakkan oleh ./hero/transisi.js */}
         <div className="bk" aria-hidden="true">
-          {/* judul About, gerbang, merah berlubang huruf A, tulisan skill, dan bintang: digerakkan di transisi.js */}
+          {/* layar merah, tulisan skill, dan judul About yang disusun debu: digerakkan di transisi.js */}
+          <div className="bk-merah">
+            <canvas className="bk-kain" />
+            <div className="bk-baris" />
+            <div className="bk-isi">
+              <SalinanIsi />
+            </div>
+          </div>
           <div className="bk-judul">
             <h2 className="section-title visible">
               About <span>Me</span>
             </h2>
           </div>
-          <svg className="bk-gerbang" />
-          <svg className="bk-pintu" />
-          <div className="bk-baris" />
-          <svg className="bk-bintang" />
-          <div className="bk-merah">
-            <div className="bk-isi">
-              <SalinanIsi />
-            </div>
-          </div>
           <div className="bk-orang">
             <Foto jenis="-orang" />
           </div>
           <canvas className="bk-debu" />
+          <i className="bk-kaki" />
           {/* di HP tombolnya ada di depan foto, jadi perlu lapisan sendiri */}
           <div className="bk-isi depan">
             <SalinanIsi />

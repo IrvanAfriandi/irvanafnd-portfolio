@@ -1,42 +1,78 @@
-// Foto terurai jadi debu: tiap butir adalah potongan kecil dari fotonya sendiri, tertiup ke arah huruf A lalu tersedot masuk.
+// Foto terurai jadi debu: tiap butir adalah potongan kecil dari fotonya sendiri, lalu butir-butir itu menyusun judul About Me.
 // Digambar WebGL dan hanya bergantung pada kemajuan gulir, jadi saat digulir naik butirannya menyatu lagi persis seperti semula.
 const VS = `
 precision highp float;
 attribute vec4 a;
-uniform vec2 layar, awal, foto, tuju, badan;
-uniform float t, sel, arah;
+attribute vec2 b;
+uniform vec2 layar, awal, foto;
+uniform float t, sel, akhir;
 varying vec2 uv;
-varying float lepas;
+varying float lepas, putih;
 void main() {
   vec2 n = a.xy / foto;
-  float sisi = clamp((a.x - badan.x) / (badan.y - badan.x), 0., 1.);
-  float depan = arah > 0. ? 1. - sisi : sisi;
   float gelombang = .5 + .25 * sin(a.x * .021 + a.y * .013) + .25 * sin(a.y * .034 - a.x * .017);
-  // sisi yang paling dekat huruf A terurai lebih dulu, dengan tepi yang tidak rata
-  float mulai = (depan * .62 + n.y * .2 + gelombang * .1 + a.z * .08) * .62;
-  float k = clamp((t - mulai) / (.32 + a.w * .06), 0., 1.);
+  // terurai dari atas ke bawah, dengan tepi yang tidak rata
+  float mulai = (n.y * .6 + gelombang * .2 + a.z * .2) * .5;
+  float k = clamp((t - mulai) / .48, 0., 1.);
+  float e = k * k * (3. - 2. * k);
+  vec2 asal = awal + a.xy + sel * .5;
   float h = layar.y;
-  vec2 angin = vec2(arah, -.5) * pow(k, 1.5) * h * (.14 + .34 * a.z);
-  vec2 pusar = vec2(sin(a.y * .009 + k * 5. + a.z * 3.), cos(a.x * .008 + k * 4. + a.w * 3.)) * k * h * .055;
-  vec2 p = awal + a.xy + sel * .5 + angin + pusar;
-  float sedot = smoothstep(.3, 1., k) * step(a.w, .78); // sebagian butir lolos dan hilang tertiup
-  p = mix(p, tuju + (vec2(a.z, a.w) - .5) * h * .04, sedot * sedot);
-  lepas = smoothstep(0., .18, k);
-  uv = a.xy / foto;
-  gl_PointSize = k >= 1. ? 0. : sel * mix(1., .42 + .75 * a.z, lepas) * (1. - smoothstep(.72, 1., k));
-  gl_Position = k >= 1. ? vec4(2., 2., 0., 1.) : vec4(p.x / layar.x * 2. - 1., 1. - p.y / layar.y * 2., 0., 1.);
+  // melayang sedikit ke samping di tengah jalan, tanpa berputar
+  vec2 layang = vec2((a.z - .5) * .5 + sin(a.y * .006 + a.w * 2.) * .1, (a.w - .5) * .16) * h * sin(3.14159 * e) * .55;
+  vec2 p = mix(asal, b, e) + layang;
+  lepas = smoothstep(0., .15, k);
+  putih = smoothstep(.35, .85, k);
+  uv = n;
+  gl_PointSize = mix(sel, mix(sel * .75, akhir, smoothstep(.3, .9, k)), lepas);
+  gl_Position = vec4(p.x / layar.x * 2. - 1., 1. - p.y / layar.y * 2., 0., 1.);
 }`;
 const FS = `
 precision mediump float;
 uniform sampler2D gambar;
 uniform vec2 butir;
 varying vec2 uv;
-varying float lepas;
+varying float lepas, putih;
 void main() {
   // butir yang sudah lepas jadi bulat; yang belum tetap kotak penuh supaya fotonya utuh
   if (lepas > .5 && distance(gl_PointCoord, vec2(.5)) > .5) discard;
-  gl_FragColor = texture2D(gambar, uv + gl_PointCoord * butir);
+  gl_FragColor = mix(texture2D(gambar, uv + gl_PointCoord * butir), vec4(1.), putih);
 }`;
+
+// titik-titik (piksel kanvas) yang mengisi tulisan judul, diurutkan dari kiri ke kanan
+function titikJudul(el, d) {
+  const gaya = getComputedStyle(el),
+    r = el.getBoundingClientRect(),
+    dasar = el.offsetParent.getBoundingClientRect(),
+    c = document.createElement('canvas'),
+    g = c.getContext('2d', { willReadFrequently: true });
+  c.width = Math.ceil(r.width * d);
+  c.height = Math.ceil(r.height * d);
+  g.scale(d, d);
+  g.font = `${gaya.fontWeight} ${gaya.fontSize} ${gaya.fontFamily}`;
+  g.letterSpacing = gaya.letterSpacing === 'normal' ? '0px' : gaya.letterSpacing;
+  const jalan = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
+    q = document.createRange();
+  while (jalan.nextNode()) {
+    const teks = jalan.currentNode;
+    if (!teks.data.trim()) continue;
+    q.selectNodeContents(teks);
+    const b = q.getBoundingClientRect(),
+      m = g.measureText(teks.data);
+    g.fillText(
+      teks.data,
+      b.left - r.left,
+      b.top - r.top + (b.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2,
+    );
+  }
+  const px = g.getImageData(0, 0, c.width, c.height).data,
+    jarak = Math.max(1, Math.round(1.4 * d)),
+    isi = [];
+  for (let x = 0; x < c.width; x += jarak)
+    for (let y = 0; y < c.height; y += jarak)
+      if (px[(y * c.width + x) * 4 + 3] > 120)
+        isi.push([x + (r.left - dasar.left) * d, y + (r.top - dasar.top) * d]);
+  return isi;
+}
 
 export function buatDebu(kanvas) {
   let gl,
@@ -65,15 +101,17 @@ export function buatDebu(kanvas) {
     if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return (gl = null);
     gl.useProgram(P);
     U = Object.fromEntries(
-      ['layar', 'awal', 'foto', 'tuju', 'badan', 't', 'sel', 'arah', 'butir'].map((u) => [
-        u,
-        gl.getUniformLocation(P, u),
-      ]),
+      ['layar', 'awal', 'foto', 't', 'sel', 'akhir', 'butir'].map((u) => [u, gl.getUniformLocation(P, u)]),
     );
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    const a = gl.getAttribLocation(P, 'a');
-    gl.enableVertexAttribArray(a);
-    gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 0, 0);
+    [
+      ['a', 4, 0],
+      ['b', 2, 16],
+    ].forEach(([nama, banyak, geser]) => {
+      const l = gl.getAttribLocation(P, nama);
+      gl.enableVertexAttribArray(l);
+      gl.vertexAttribPointer(l, banyak, gl.FLOAT, false, 24, geser);
+    });
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     [
       [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
@@ -88,15 +126,18 @@ export function buatDebu(kanvas) {
     gl = null;
   });
 
-  // img: fotonya, kotak: letaknya di panggung (px CSS), w dan h: ukuran panggung
-  const ukur = (img, kotak, w, h, hp) => {
-    const d = Math.min(devicePixelRatio || 1, 2),
-      baru = [img.currentSrc, w, h, d, kotak.x, kotak.y, kotak.w].map((v) => (v.toFixed ? v.toFixed(1) : v));
+  // img: fotonya, kotak: letaknya di panggung (px CSS), w dan h: ukuran panggung, judul: tulisan yang disusun butirannya
+  const ukur = (img, kotak, w, h, hp, judul) => {
+    const d = Math.min(devicePixelRatio || 1, hp ? 1.5 : 2),
+      baru = [img.currentSrc, w, h, d, kotak.x, kotak.y, kotak.w, judul.offsetLeft, judul.offsetTop].map(
+        (v) => (v.toFixed ? v.toFixed(1) : v),
+      );
     if (!img.complete || !img.naturalWidth || lambat || kunci === baru.join()) return;
     siapkan();
-    if (!gl) return;
+    const tuju = gl ? titikJudul(judul, d) : [];
+    if (!tuju.length) return;
     kunci = baru.join();
-    const sel = Math.round((hp ? 3.5 : 3) * d),
+    const sel = Math.round((hp ? 4 : 3) * d),
       x0 = Math.max(0, Math.floor(kotak.x * d)),
       y0 = Math.max(0, Math.floor(kotak.y * d)),
       x1 = Math.min(w * d, (kotak.x + kotak.w) * d),
@@ -110,9 +151,7 @@ export function buatDebu(kanvas) {
     g.imageSmoothingQuality = 'high';
     g.drawImage(img, kotak.x * d - x0, kotak.y * d - y0, kotak.w * d, kotak.h * d);
     const px = g.getImageData(0, 0, c.width, c.height).data,
-      isi = [];
-    let kiri = c.width,
-      kanan = 0;
+      butir = [];
     // hanya sel yang ada fotonya yang jadi butir
     const ada = (x, y) => {
       for (let j = 0; j < sel; j += 2)
@@ -122,10 +161,14 @@ export function buatDebu(kanvas) {
     for (let j = 0; j < baris; j++)
       for (let i = 0; i < kolom; i++)
         if (ada(i * sel, j * sel)) {
-          isi.push(i * sel, j * sel, Math.random(), Math.random());
-          kiri = Math.min(kiri, i * sel);
-          kanan = Math.max(kanan, (i + 1) * sel);
+          butir.push([i * sel, j * sel, Math.random(), Math.random()]);
         }
+    // butir di kiri foto menuju huruf di kiri, jadi lintasannya tidak saling silang
+    const urut = butir
+        .map((b) => [b[0] + b[2] * c.width * 0.12, b])
+        .sort((a, b) => a[0] - b[0])
+        .map((b) => b[1]),
+      isi = urut.flatMap((b, i) => [...b, ...tuju[Math.floor((i / urut.length) * tuju.length)]]);
     kanvas.width = Math.round(w * d);
     kanvas.height = Math.round(h * d);
     gl.viewport(0, 0, kanvas.width, kanvas.height);
@@ -135,14 +178,14 @@ export function buatDebu(kanvas) {
     gl.uniform2f(U.layar, kanvas.width, kanvas.height);
     gl.uniform2f(U.awal, x0, y0);
     gl.uniform2f(U.foto, c.width, c.height);
-    gl.uniform2f(U.badan, kiri, Math.max(kanan, kiri + 1));
     gl.uniform2f(U.butir, sel / c.width, sel / c.height);
     gl.uniform1f(U.sel, sel);
-    uk = { d, jumlah: isi.length / 4, tengah: (x0 + (kiri + kanan) / 2) / d };
+    gl.uniform1f(U.akhir, Math.max(1.6, 1.9 * d));
+    uk = { jumlah: urut.length };
   };
 
   // Mengembalikan false kalau debunya tidak bisa dipakai; pemanggil cukup memudarkan fotonya.
-  const gambar = (t, tuju) => {
+  const gambar = (t) => {
     const jalan = t > 0 && t < 1;
     kanvas.style.visibility = jalan && gl && uk && !lambat ? 'visible' : 'hidden';
     if (!jalan) {
@@ -161,8 +204,6 @@ export function buatDebu(kanvas) {
     }
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(U.t, t);
-    gl.uniform2f(U.tuju, tuju[0] * uk.d, tuju[1] * uk.d);
-    gl.uniform1f(U.arah, tuju[0] >= uk.tengah ? 1 : -1);
     gl.drawArrays(gl.POINTS, 0, uk.jumlah);
     return true;
   };

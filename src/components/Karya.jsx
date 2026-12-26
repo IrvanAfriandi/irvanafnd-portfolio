@@ -5,6 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { scrollToY } from '../utils/scrollToSection';
 import { IRVAN, LARAVEL, PHP, REACT, panah } from './hero/alat';
 import { bangun } from './gulir/bangun';
+import { pasangUsil } from './usil/usil';
+import { usilProyek } from './usil/keusilan';
 import { judul, sapu, seret } from './gulir/cara';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -807,6 +809,8 @@ export default function Karya() {
       },
     ]);
 
+    const lepasUsil = pasangUsil(section, usilProyek(section));
+
     scheduleAutoSlideResume();
 
     // kartu di tengah sedikit miring mengikuti mouse
@@ -870,6 +874,7 @@ export default function Karya() {
 
     return () => {
       putus.abort();
+      lepasUsil();
       lepas();
       mm.revert();
       gsap.killTweensOf(s);
@@ -985,7 +990,7 @@ export default function Karya() {
           min-height: 660px;
           height: clamp(660px, 82svh, 780px);
           overflow: hidden;
-          background: linear-gradient(180deg, #f7f4ee 0%, #faf8f4 50%, #f5f2ec 100%);
+          background: none;
           font-family: 'Manrope', sans-serif;
           margin: 0;
           padding: 0;

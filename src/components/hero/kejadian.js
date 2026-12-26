@@ -12,6 +12,8 @@ import {
   TAILWIND,
   acak,
 } from './alat';
+export const KEPIK =
+  '<svg viewBox="-16 -16 32 32"><g class="kk"><path d="M-9-5l-5-3M-10 1h-5M-8 6l-5 4"/><path d="M9-5l5-3M10 1h5M8 6l5 4"/></g><path d="M-3-12l-3-3M3-12l3-3" stroke="#1d252c" stroke-width="1.500" stroke-linecap="round"/><circle cy="-9" r="4.500" fill="#1d252c"/><ellipse cy="1" rx="9" ry="10" fill="#dc2626" stroke="#1d252c" stroke-width="1.500"/><path d="M0-9v20" stroke="#1d252c" stroke-width="1.500"/><g fill="#1d252c"><circle cx="-4.500" cy="-2" r="1.900"/><circle cx="4.500" cy="-2" r="1.900"/><circle cx="-4" cy="5" r="1.700"/><circle cx="4" cy="5" r="1.700"/></g></svg>';
 export function buatKejadian(hero) {
   const { H, NM, BT, layar, gambar, pos, pegang, kt, tamu } = hero;
   // dua kursor berebut warna nama, makin lama makin cepat, lalu dilerai
@@ -137,8 +139,7 @@ export function buatKejadian(hero) {
     e.className = 'bug hd';
     e.tabIndex = -1;
     e.setAttribute('aria-hidden', 'true');
-    e.innerHTML =
-      '<svg viewBox="-16 -16 32 32"><g class="kk"><path d="M-9-5l-5-3M-10 1h-5M-8 6l-5 4"/><path d="M9-5l5-3M10 1h5M8 6l5 4"/></g><path d="M-3-12l-3-3M3-12l3-3" stroke="#1d252c" stroke-width="1.500" stroke-linecap="round"/><circle cy="-9" r="4.500" fill="#1d252c"/><ellipse cy="1" rx="9" ry="10" fill="#dc2626" stroke="#1d252c" stroke-width="1.500"/><path d="M0-9v20" stroke="#1d252c" stroke-width="1.500"/><g fill="#1d252c"><circle cx="-4.500" cy="-2" r="1.900"/><circle cx="4.500" cy="-2" r="1.900"/><circle cx="-4" cy="5" r="1.700"/><circle cx="4" cy="5" r="1.700"/></g></svg>';
+    e.innerHTML = KEPIK;
     H.append(e);
     const g = { x, y, a: 0, kena: false, oleh: '' },
       p = () => (e.style.transform = `translate(${g.x}px,${g.y}px) rotate(${g.a}deg)`);
@@ -207,7 +208,9 @@ export function buatKejadian(hero) {
     const k = kt(NM),
       w = H.clientWidth,
       t = H.clientHeight;
-    NM.innerHTML = NAMA_HTML.replace('Af', 'A<s class="hr">f</s>');
+    NM.innerHTML = hero.G.hp
+      ? NAMA_HTML.replace('Afr', 'Af<s class="hr">r</s>') // huruf f dipakai tali kartu
+      : NAMA_HTML.replace('Af', 'A<s class="hr">f</s>');
     const hr = NM.querySelector('.hr'),
       z = kt(hr),
       sisi = hero.G.hp ? -1 : 1, // di laptop datang dari kanan, supaya tidak berjalan di atas wajah
@@ -227,9 +230,9 @@ export function buatKejadian(hero) {
       t = H.clientHeight,
       hp = hero.G.hp,
       g = serangga(A, hp ? w + 20 : b.x + b.w + 150, hp ? b.y - 120 : t + 20);
-    g.pulih = () => BT[1].classList.remove('miring');
+    g.pulih = () => hero.tarikBug(false);
     await g.jalan(b.x + b.w - 6, b.y + (hp ? -8 : b.h + 10), 1300);
-    if (!g.kena) BT[1].classList.add('miring');
+    if (!g.kena) hero.tarikBug(true);
     await A.W(650);
     const o = tamu(A, ...POWER_BI, -90, t * 0.7);
     await kejar(A, g, o, b.x + b.w * 0.45, b.y + (hp ? -16 : b.h + 22));

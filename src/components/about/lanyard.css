@@ -1,0 +1,117 @@
+/* Kartu profil About yang bergantung pada tali (lihat lanyard.js) */
+.about-lanyard {
+  --tali: 84px;
+  position: relative;
+  z-index: 3;
+  max-width: 340px;
+  margin: 0 auto;
+  padding-top: var(--tali);
+}
+.lanyard-tali {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lanyard-tali path {
+  fill: none;
+  stroke-width: 13;
+  stroke-linejoin: round;
+}
+.lanyard-tali path:nth-of-type(1) {
+  stroke: #a81616;
+}
+.lanyard-tali path:nth-of-type(2) {
+  stroke: #dc2626;
+}
+.lanyard-tali text {
+  fill: #fff;
+  font:
+    800 7.5px Manrope,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.16em;
+}
+.lanyard-kartu {
+  position: relative;
+  transform-origin: 50% 0;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* di HP: usap tegak tetap menggulir halaman, usap ke samping menarik kartu */
+  touch-action: pan-y;
+}
+.about-lanyard.dipegang .lanyard-kartu,
+.about-lanyard.dipegang .lanyard-kartu a {
+  cursor: grabbing;
+}
+.about-lanyard.dipegang .lanyard-kartu a {
+  pointer-events: none;
+}
+/* penjepit logam di antara tali dan kartu */
+.lanyard-jepit {
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  z-index: 2;
+  width: 24px;
+  height: 34px;
+  margin-left: -12px;
+  overflow: visible;
+}
+.about-lanyard .about-profile-card {
+  padding-top: 4rem;
+  border: 2px solid #dc2626 !important;
+  background: linear-gradient(#dc2626 0 40px, #fff 40px) !important;
+  box-shadow: 0 16px 38px rgba(83, 64, 40, 0.16) !important;
+  backdrop-filter: none;
+}
+/* lubang tempat penjepit */
+.about-lanyard .about-profile-card::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 54px;
+  height: 12px;
+  margin-left: -27px;
+  border-radius: 9px;
+  background: #fffaf3;
+}
+/* di laptop talinya menempati ruang kosong di kiri judul, jadi letak kartunya tidak turun */
+@media (min-width: 1024px) {
+  .about-lanyard {
+    --tali: 168px;
+    margin-top: calc(-1 * var(--tali));
+  }
+}
+@media (max-width: 1023px) {
+  .lanyard-tali text {
+    font-size: 6.4px;
+    letter-spacing: 0.04em;
+  }
+}
+/* di bawah 1024px kartunya ada di bawah judul: judulnya rata kiri supaya talinya turun lewat sampingnya */
+@media (max-width: 1023px) {
+  .about-section .section-header {
+    text-align: left;
+  }
+  .about-section .section-label {
+    justify-content: flex-start;
+  }
+  .about-section .section-line:last-child {
+    display: none;
+  }
+  .about-section .section-title::after {
+    margin-left: 0;
+  }
+}
+@media (max-width: 767px) {
+  .lanyard-kartu,
+  .lanyard-tali {
+    will-change: transform;
+  }
+}

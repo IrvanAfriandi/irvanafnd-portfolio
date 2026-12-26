@@ -22,7 +22,7 @@
 
 ## ✦ About this portfolio
 
-Hi, I'm **Irvan Afriandi**, a web developer and frontend engineer from Surakarta, Indonesia. This portfolio brings together selected projects, professional experience, background, and ways to get in touch.
+Hi, I'm **Irvan Afriandi**, a Software Engineer from Karanganyar, Central Java. This portfolio brings together selected projects, professional experience, background, and ways to get in touch.
 
 The site is built to feel lively without getting in the way: responsive layouts, carefully art-directed visuals, and motion that guides you through the page.
 
@@ -110,5 +110,5 @@ Interested in working together or just want to chat?
 <br />
 
 <div align="center">
-  <sub>Designed and built with care by <a href="https://irvanafriandi.my.id">Irvan Afriandi</a> · Surakarta, Indonesia</sub>
+  <sub>Designed and built with care by <a href="https://irvanafriandi.my.id">Irvan Afriandi</a> · Karanganyar, Central Java</sub>
 </div>

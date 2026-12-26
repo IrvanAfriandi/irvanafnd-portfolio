@@ -1,0 +1,19 @@
+/* Khusus HP: efek blur besar diganti versi ringan yang tampak sama, supaya animasinya tidak patah-patah. */
+@media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .navbar-shell *,
+  main * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .about-section-glow,
+  .section-bg-orb,
+  .about-profile-glow {
+    background: radial-gradient(closest-side, rgba(220, 38, 38, 0.09), transparent) !important;
+    filter: none !important;
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .section-bg-orb--purple {
+    background: radial-gradient(closest-side, rgba(168, 85, 247, 0.07), transparent) !important;
+  }
+}

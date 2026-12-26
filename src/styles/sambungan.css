@@ -1,0 +1,20 @@
+/* Sambungan antarbagian: hiasan latar tiap bagian memudar sebelum tepinya, jadi tidak ada garis batas saat digulir. */
+.section-backdrop,
+.karya-bg-grid {
+  -webkit-mask-image: linear-gradient(transparent, #000 260px calc(100% - 260px), transparent);
+  mask-image: linear-gradient(transparent, #000 260px calc(100% - 260px), transparent);
+}
+.footer-top-glow {
+  visibility: hidden;
+}
+/* HP: bayangan kartu proyek aslinya lebih besar dari ruangnya, jadi terpotong lurus di bawah */
+@media (max-width: 767px) {
+  .karya-section .karya-slider {
+    overflow: clip visible;
+  }
+  .karya-section .karya-slide-container.active {
+    box-shadow:
+      0 16px 26px -16px rgba(46, 39, 31, 0.5),
+      inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+  }
+}

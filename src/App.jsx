@@ -5,12 +5,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from './components/Navbar';
 import LandingPage from './components/LandingPage';
 import AboutSection from './components/AboutSection';
+import KeExperience from './components/about/KeExperience';
 import WorkExperienceSection from './components/WorkExperienceSection';
 import Karya from './components/Karya';
 import ProfessionalBackgroundSection from './components/ProfessionalBackgroundSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import NotFound from './components/NotFound';
+import { istirahatkanBagian } from './utils/istirahatkanBagian';
+import './styles/hp-ringan.css';
+import './styles/sambungan.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,12 +22,19 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 function MainPage() {
+  useEffect(istirahatkanBagian, []);
+
   return (
     <>
       <Navbar />
       <main>
         <LandingPage />
-        <AboutSection />
+        <div className="about-ruang">
+          <i className="titik-awal" aria-hidden="true" />
+          <i className="titik-mendarat" aria-hidden="true" />
+          <AboutSection />
+        </div>
+        <KeExperience />
         <WorkExperienceSection />
         <Karya />
         <ProfessionalBackgroundSection />
@@ -51,7 +62,11 @@ function App() {
     refresh();
 
     let resizeTimer;
+    let lebar = window.innerWidth;
     const handleResize = () => {
+      // di HP, bilah alamat yang muncul dan hilang saat menggulir ikut dianggap perubahan ukuran
+      if (window.innerWidth === lebar && matchMedia('(pointer: coarse)').matches) return;
+      lebar = window.innerWidth;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         refresh();

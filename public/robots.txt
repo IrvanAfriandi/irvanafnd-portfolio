@@ -1,5 +1,5 @@
 # robots.txt for https://irvanafriandi.my.id/
-# Irvan Afriandi - Web Developer & Frontend Engineer Portfolio
+# Irvan Afriandi - Software Engineer Portfolio
 
 # Allow all crawlers
 User-agent: *

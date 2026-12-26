@@ -1,5 +1,5 @@
 // Pengatur hero: memutar intro sekali per kunjungan, lalu menyalakan kursor hidup selama hero terlihat.
-import { NAMA_HTML, KURSOR_USIL, acak, buatAlat, buatTamu, modeHp } from './alat';
+import { NAMA_HTML, KURSOR_USIL, acak, buatAlat, buatTamu, modeHp, usil } from './alat';
 import { buatOrnamen } from './ornamen';
 import { buatCoretan } from './coretan';
 import { buatCoretTamu } from './coretTamu';
@@ -12,6 +12,7 @@ import { rapikanBilah } from './bangunBilah';
 import { buatKanvas } from './kanvas';
 import { buatLogoTerbang } from './logoTerbang';
 import { buatUlang } from './ulang';
+import { buatLanyardHero } from './lanyardHero';
 const KUNCI = 'intro-hero-sudah';
 const sudahLihat = () => {
   if (import.meta.env.DEV) return false; // saat npm run dev, intro selalu diputar supaya gampang dicek
@@ -53,7 +54,15 @@ export function mulaiHero(H) {
     diTombol = false,
     uk;
   Object.assign(hero, buatOrnamen(hero));
-  const { pasang, ubahSkala, hidupkan, diamkan, dorong, lupakanPointer } = hero;
+  const GANTUNG = buatLanyardHero(hero),
+    lalu = (f) => () => {
+      f();
+      GANTUNG.pasang();
+    },
+    pasang = lalu(hero.pasang),
+    ubahSkala = lalu(hero.ubahSkala);
+  hero.tarikBug = GANTUNG.tarikBug;
+  const { hidupkan, diamkan, dorong, lupakanPointer } = hero;
   const kt = (e) => {
     const a = e.getBoundingClientRect(),
       b = H.getBoundingClientRect();
@@ -120,7 +129,8 @@ export function mulaiHero(H) {
     },
     tombol: () => {
       BT[0].parentNode.classList.remove('tukar');
-      BT.forEach((e) => e.classList.remove('miring', 'seret'));
+      BT.forEach((e) => e.classList.remove('seret'));
+      GANTUNG.tarikBug(false);
     },
     profesi: () => PROFESI.removeAttribute('style'),
   };
@@ -200,6 +210,7 @@ export function mulaiHero(H) {
     ULANG.hidden = tenang || JEDA.hidden;
     JEDA.setAttribute('aria-label', mati ? 'Nyalakan animasi kursor' : 'Hentikan animasi kursor');
     JEDA.classList.toggle('mati', mati);
+    usil.mati = mati;
     BILAH.status(!mati && !tenang);
     if (!b) K.luruskan();
     // logo terbang tetap ada saat dijeda, hanya berhenti bergerak
@@ -356,9 +367,13 @@ export function mulaiHero(H) {
     },
     opsi,
   );
+  let lebar = innerWidth;
   addEventListener(
     'resize',
     () => {
+      // di HP hanya bilah alamatnya yang bergeser, tinggi hero tidak berubah
+      if (innerWidth === lebar && matchMedia('(pointer: coarse)').matches) return;
+      lebar = innerWidth;
       clearTimeout(uk);
       uk = setTimeout(() => {
         if (H.clientWidth === hero.G.w && modeHp() === hero.G.hp) {
@@ -417,6 +432,7 @@ export function mulaiHero(H) {
     hero.run++;
     tok++;
     TAMU.lepas();
+    GANTUNG.copot();
     LOGO.lepas();
     bersih();
     rapikan();

@@ -3,6 +3,8 @@ import SectionBackdrop from './SectionBackdrop';
 import '../styles/section-header.css';
 import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
 import { bangun } from './gulir/bangun';
+import { pasangUsil } from './usil/usil';
+import { usilKontak } from './usil/keusilan';
 import { judul, ketik, seret } from './gulir/cara';
 import './ContactSection.css';
 
@@ -52,7 +54,7 @@ export default function ContactSection() {
         putar,
         lama: 820 + i * 60,
       });
-    return bangun(section, [
+    const lepas = bangun(section, [
       {
         siapa: IRVAN,
         dari: 'kiri',
@@ -66,6 +68,11 @@ export default function ContactSection() {
       { siapa: LARAVEL, dari: 'kiri', langkah: [bawa(2, -1, 130, 7)] },
       { siapa: POWER_BI, dari: 'kanan', langkah: [bawa(3, 1, 110, -8)] },
     ]);
+    const lepasUsil = pasangUsil(section, usilKontak(section));
+    return () => {
+      lepasUsil();
+      lepas();
+    };
   }, []);
 
   return (

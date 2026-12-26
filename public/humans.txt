@@ -2,12 +2,12 @@
 /* The humans responsible & technology colophon */
 
 /* TEAM */
-Developer & Designer: Irvan Afriandi
+Software Engineer: Irvan Afriandi
 Twitter: @callme_ikoo
 Instagram: @callme_ikoo
 GitHub: github.com/Irvanafriandi
 LinkedIn: linkedin.com/in/Irvan-rizky-Afriandi-921262338
-Location: Cirebon, Jawa Barat, Indonesia
+Location: Karanganyar, Jawa Tengah, Indonesia
 
 /* THANKS */
 Universitas Logistik dan Bisnis Internasional (ULBI)

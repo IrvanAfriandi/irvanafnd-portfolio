@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { scrollToSection } from '../utils/scrollToSection';
 import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
 import { bangun } from './gulir/bangun';
+import { pasangUsil } from './usil/usil';
+import { usilFooter } from './usil/keusilan';
 import { bingkai, sapu } from './gulir/cara';
 import './Footer.css';
 
@@ -54,7 +57,10 @@ export default function Footer() {
       },
     ]);
 
+    const lepasUsil = pasangUsil(footerRef.current, usilFooter(footerRef.current));
+
     return () => {
+      lepasUsil();
       lepas();
       ctx.revert();
     };
@@ -69,7 +75,7 @@ export default function Footer() {
     e.preventDefault();
     const target = document.querySelector(href);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+      scrollToSection(href);
     }
   };
 
@@ -86,7 +92,7 @@ export default function Footer() {
               {/* ========== DIUBAH ========== */}
               <img
                 src="/img/profil.webp"
-                alt="Irvan Afriandi – Web Developer & Frontend Engineer"
+                alt="Irvan Afriandi – Software Engineer"
                 className="footer-avatar"
                 itemProp="image"
                 onError={(e) => {
@@ -102,7 +108,7 @@ export default function Footer() {
               <h3 itemProp="name">Irvan Afriandi</h3>
             </div>
             <p>
-              Pengembang web yang penuh semangat yang berfokus pada penciptaan
+              Software Engineer yang penuh semangat yang berfokus pada penciptaan
               pengalaman web yang indah dan fungsional.
             </p>
             <div className="footer-socials">
@@ -147,7 +153,7 @@ export default function Footer() {
               </li>
               <li>
                 <i className="fas fa-map-marker-alt" />
-                <span itemProp="homeLocation">Surakarta, central Java, Indonesia</span>
+                <span itemProp="homeLocation">Karanganyar, Central Java</span>
               </li>
             </ul>
           </div>

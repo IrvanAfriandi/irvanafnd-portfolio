@@ -2,6 +2,7 @@
 // Koordinatnya memakai ukuran gambar hero: 1400x788 di laptop dan 800x1422 di HP.
 // Letak kepala dan lengkungan di dalam gambar, dipakai untuk menaruh nama di kiri-kanan kepala.
 import { modeHp } from './alat';
+import { cariKaitan } from './kaitan';
 const LETAK = {
   laptop: { kepala: [567, 706], cap: 150, x0: 412.5, x1: 850.5, y0: 170, y1: 708 },
   hp: { kepala: [262, 590], atas: 455, x0: 51, x1: 768, y0: 572.5, y1: 1422 },
@@ -47,14 +48,22 @@ export function buatOrnamen(hero) {
       s.setProperty('--nm-kanan', b + r2 * f + 'px');
       s.setProperty('--nm-cap', L.cap * k + 'px');
       s.setProperty('--nm-dasar', L.cap * k + f * 0.72 + 'px');
-      s.setProperty('--ct-x', Math.max(b + 0.04 * f, ox + L.x1 * k + 28) + 'px');
       // ruang kosong di bawah nama, dipakai LandingPage.css untuk menaruh tombol
       const dasar = L.cap * k + f * 0.72;
       s.setProperty('--ct-a', dasar + 'px');
       s.setProperty('--ct-ruang', H.clientHeight - dasar + 'px');
-      s.setProperty('--ct-skala', (w - Math.max(b + 0.04 * f, ox + L.x1 * k + 28) - 16) / 360);
     }
     s.setProperty('--nm-f', f + 'px');
+    // kartu About Me tepat di bawah huruf tempat talinya tersangkut; 126 = lebar kartu, 360 = lebar kartu dan map
+    const kait = cariKaitan(contoh)?.x - H.getBoundingClientRect().left || ox + L.x1 * k + 90;
+    if (hp) {
+      const kartu = H.querySelector('.asli .kartu-id').getBoundingClientRect().width;
+      s.setProperty('--ct-x', Math.max(8, kait - kartu / 2) + 'px');
+    } else {
+      const skalaCt = Math.min(1.1, Math.max(0.62, (w - 16 - kait) / (360 - 63)));
+      s.setProperty('--ct-skala', skalaCt);
+      s.setProperty('--ct-x', kait - 63 * skalaCt + 'px');
+    }
     s.setProperty('--ft-x', ox + 'px');
     s.setProperty('--ft-w', iw * k + 'px');
     const jari = ((L.x1 - L.x0) / 2) * k;
@@ -181,6 +190,7 @@ export function buatOrnamen(hero) {
     hero.G.tk.forEach((e) => e.setAttribute('r', hero.G.tr));
     hero.G.o.forEach((q) => {
       Object.assign(q, { x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, s: 1, pegang: null });
+      q.letak = '';
       q.g.setAttribute('transform', `translate(${q.hx} ${q.hy})`);
     });
   };
@@ -219,7 +229,7 @@ export function buatOrnamen(hero) {
       const d = Math.min(0.033, Math.max(0, (n - t) / 1000));
       t = n;
       const T = (n - t0) / 1000,
-        am = Math.min(1, T / 1.5);
+        am = hero.G.hp ? 0 : Math.min(1, T / 1.5); // di HP ornamennya diam sampai disentuh
       for (const q of hero.G.o) {
         if (q.pegang) {
           q.x = q.pegang[0] - q.hx;
@@ -232,7 +242,7 @@ export function buatOrnamen(hero) {
           q.y += q.vy * d;
         }
         if (q.putar == null) {
-          q.va += ((q.jenis === 'b' ? 16 : 0) - q.va) * Math.min(1, d * 1.1);
+          q.va += ((q.jenis === 'b' && !hero.G.hp ? 16 : 0) - q.va) * Math.min(1, d * 1.1);
           q.a += q.va * d;
         } else {
           q.a = q.putar;
@@ -241,10 +251,8 @@ export function buatOrnamen(hero) {
         const s = q.jenis === 'b' ? 1 + Math.sin(T * 1.9 + q.f) * 0.1 * am : 1,
           by = q.pegang ? 0 : Math.sin(T * 1.3 + q.f) * (q.jenis === 'b' ? 4 : 9) * am,
           bx = q.pegang ? 0 : Math.cos(T * 0.9 + q.f) * 3 * am;
-        q.g.setAttribute(
-          'transform',
-          `translate(${(q.hx + q.x + bx).toFixed(2)} ${(q.hy + q.y + by).toFixed(2)}) rotate(${q.a.toFixed(1)}) scale(${s.toFixed(3)})`,
-        );
+        const letak = `translate(${(q.hx + q.x + bx).toFixed(2)} ${(q.hy + q.y + by).toFixed(2)}) rotate(${q.a.toFixed(1)}) scale(${s.toFixed(3)})`;
+        if (letak !== q.letak) q.g.setAttribute('transform', (q.letak = letak));
       }
       // tepi kiri lengkungan merah: ditarik lalu membal
       if (hero.G.tarik != null) {
@@ -263,10 +271,10 @@ export function buatOrnamen(hero) {
           `M${x + 1} ${y - j}C${x + 1} ${y - j * 0.45} ${hero.G.sl.x - b} ${y - j * 0.4} ${hero.G.sl.x - b} ${y}C${hero.G.sl.x - b} ${y + j * 0.4} ${x + 1} ${y + j * 0.45} ${x + 1} ${y + j}Z`,
         );
         hero.G.lk.setAttribute('fill', b > 0 ? '#dc2626' : '#fff');
-      } else hero.G.lk.setAttribute('d', '');
+      } else if (hero.G.lk.getAttribute('d')) hero.G.lk.setAttribute('d', '');
       // gelombang di kumpulan titik hitam, tiap 5 detik
       const c = (T % 5) * 11 - 3;
-      if (c < 20)
+      if (c < 20 && !hero.G.hp)
         hero.G.tk.forEach((e, i) => {
           const z = hero.G.tt[i][2] - c;
           e.setAttribute('r', (hero.G.tr * (1 + 0.75 * Math.exp((-z * z) / 3))).toFixed(2));

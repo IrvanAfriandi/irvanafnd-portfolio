@@ -5,7 +5,11 @@ export const NAMA_HTML = '<span>Irvan</span> <span>Afriandi</span>';
 export const LAYAR_HP = '(max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1)';
 export const modeHp = () => matchMedia(LAYAR_HP).matches;
 // layar sedang ditutup merah oleh transisi hero (transisi.js); kursor di About menunggu sampai terbuka
-export const tirai = { tutup: false };
+export const tirai = { tutup: false, singkap: false };
+// perpindahan About ke Experience (about/terbangKeExperience.js): p 0 sampai 1, jalan = sedang di tengah-tengah
+export const antar = { p: 1, jalan: false };
+// tombol jeda di hero juga menghentikan keusilan di bagian lain
+export const usil = { mati: false };
 export const acak = (a, b) => a + Math.random() * (b - a);
 export const REACT = ['React', '#1d252c', '#fff'],
   LARAVEL = ['Laravel', '#dc2626', '#fff'],

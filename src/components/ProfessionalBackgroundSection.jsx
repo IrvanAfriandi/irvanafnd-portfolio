@@ -3,6 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SectionBackdrop from './SectionBackdrop';
 import { IRVAN, LARAVEL, REACT } from './hero/alat';
 import { bangun } from './gulir/bangun';
+import { pasangUsil } from './usil/usil';
+import { usilSertifikat } from './usil/keusilan';
 import { judul, sapu, tebar } from './gulir/cara';
 import './ProfessionalBackgroundSection.css';
 
@@ -180,7 +182,6 @@ export default function RelatedExperience() {
 
         // Mencegah bug GSAP salah kalkulasi offset yang menyebabkan section melompat
         const refreshGSAP = () => ScrollTrigger.refresh();
-        window.addEventListener('resize', refreshGSAP);
         const timer1 = setTimeout(refreshGSAP, 500);
         const timer2 = setTimeout(refreshGSAP, 1500);
 
@@ -200,8 +201,11 @@ export default function RelatedExperience() {
             },
         ]);
 
+        const bagian = headerEl.closest('section'),
+            lepasUsil = pasangUsil(bagian, usilSertifikat(bagian));
+
         return () => {
-            window.removeEventListener('resize', refreshGSAP);
+            lepasUsil();
             clearTimeout(timer1);
             clearTimeout(timer2);
             lepas();

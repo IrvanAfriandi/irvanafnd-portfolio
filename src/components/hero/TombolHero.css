@@ -9,16 +9,20 @@
   color: var(--ink);
 }
 .hero-studio .ct-map {
-  --ct-h: 178px;
+  --ct-h: 232px;
   align-items: flex-start;
   gap: 44px;
+}
+/* kartu yang ditarik lewat di depan map */
+.hero-studio .ct-map > :first-child {
+  z-index: 1;
 }
 .hero-studio .map {
   position: relative;
   display: block;
   width: 196px;
   height: 138px;
-  margin-top: 26px;
+  margin-top: 66px;
   perspective: 620px;
 }
 /* sisi belakang map, dengan lidah di kiri atas */
@@ -120,35 +124,62 @@
     rotate: var(--p2);
   }
 }
+/* bergantung pada tali yang tersangkut di huruf nama (lanyardHero.js) */
 .hero-studio .kartu-id {
   position: relative;
   display: block;
   width: 126px;
-  padding-top: 32px;
+  padding-top: 96px;
+}
+.hero-studio .tali-id {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hero-studio .tali-id path {
+  fill: none;
+  stroke: #a81616;
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
+.hero-studio .tali-id > path {
+  stroke: var(--red);
+}
+.hero-studio .tali-id.tali-balik {
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 0;
+}
+.hero-studio .tali-balik > path {
+  stroke: #a81616;
+}
+.hero-studio .gantung {
+  position: relative;
+  display: block;
   transform-origin: 50% 0;
   perspective: 700px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
 }
-.hero-studio .tali {
+.hero-studio .dipegang .gantung {
+  cursor: grabbing;
+}
+.hero-studio .jepit-id {
   position: absolute;
   left: 50%;
-  top: 0;
-  width: 34px;
-  height: 44px;
-  margin-left: -17px;
-  background:
-    linear-gradient(100deg, #0000 41%, var(--red) 42% 58%, #0000 59%),
-    linear-gradient(-100deg, #0000 41%, #a81616 42% 58%, #0000 59%);
-}
-.hero-studio .tali::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -4px;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-radius: 50%;
-  background: var(--ink);
+  top: -5px;
+  z-index: 2;
+  width: 14px;
+  height: 20px;
+  margin-left: -7px;
+  overflow: visible;
 }
 .hero-studio .kartu-id .badan {
   position: relative;
@@ -208,32 +239,12 @@
   font-size: 10px;
   font-weight: 600;
 }
-.hero-studio .ct-map a:focus-visible .kartu-id {
-  animation: hero-ayun 1.6s ease-in-out;
-}
 .hero-studio .ct-map a:focus-visible .badan {
   transform: rotateY(180deg);
 }
 @media (hover: hover) {
-  .hero-studio .ct-map a:hover .kartu-id {
-    animation: hero-ayun 1.6s ease-in-out;
-  }
-  .hero-studio .ct-map a:hover .badan {
+  .hero-studio .ct-map a:hover .kartu-id:not(.dipegang) .badan {
     transform: rotateY(180deg);
-  }
-}
-@keyframes hero-ayun {
-  20% {
-    rotate: 7deg;
-  }
-  45% {
-    rotate: -5deg;
-  }
-  68% {
-    rotate: 3deg;
-  }
-  86% {
-    rotate: -1deg;
   }
 }
 .hero-studio .ct-map.tukar .sampul,
@@ -262,27 +273,44 @@
 }
 @media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   .hero-studio .ct > * {
-    font-size: 16px;
+    font-size: 19px; /* diperkecil zoom di bawah, tampil sekitar 13px */
   }
   .hero-studio .ct-map {
     align-items: flex-end;
     bottom: 16px;
-    gap: 26px;
+    right: 22px;
+    justify-content: space-between;
   }
   .hero-studio .ct-map > :first-child {
-    zoom: 0.9;
+    zoom: 0.68;
+    /* lebih tinggi dari map, jadi talinya tidak melintang panjang di atas jas */
+    margin-bottom: 84px;
+  }
+  .hero-studio .kartu-id {
+    padding-top: 78px;
+  }
+  .hero-studio .map .sampul {
+    font-size: 21px;
   }
   .hero-studio .ct-map > :nth-child(2) {
-    zoom: 0.86;
+    zoom: 0.64;
+  }
+  .hero-studio .asli .gantung {
+    will-change: transform;
+  }
+  /* talinya lewat di depan lengkungan merah, jadi merahnya lebih tua */
+  .hero-studio .tali-id > path {
+    stroke: #991b1b;
+  }
+  .hero-studio .tali-id svg path,
+  .hero-studio .tali-balik > path {
+    stroke: #6b0f0f;
   }
 }
 
 @media (max-width: 359px) {
-  .hero-studio .ct-map {
-    gap: 18px;
-  }
   .hero-studio .ct-map > :nth-child(n) {
-    zoom: 0.78;
+    zoom: 0.6;
   }
 }
 /* tablet berdiri: susunannya seperti HP, tapi ruangnya lebih besar */
@@ -291,8 +319,9 @@
     --atas: 72px;
   }
   .hero-studio .ct {
-    left: 48px;
+    right: auto;
     bottom: 36px;
+    gap: 60px;
     scale: 1.4;
     transform-origin: 0 100%;
   }
