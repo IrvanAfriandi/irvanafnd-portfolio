@@ -11,6 +11,10 @@
   opacity: 0 !important;
   transition: none !important;
 }
+/* huruf di dalam tombol atau pil yang belum diketik (huruf.js) */
+::highlight(kb-belum) {
+  color: transparent;
+}
 .kb-gerak {
   transition: none !important;
 }
@@ -18,7 +22,7 @@
 .belum-disentuh .kb-tunggu {
   opacity: 1 !important;
 }
-.belum-disentuh :is(.exp-card, .karya-slide-container) {
+.belum-disentuh .exp-gantung {
   visibility: visible !important;
 }
 /* layar setinggi ini hanya dipakai mesin pencari, jadi bagian yang jauh tidak perlu diistirahatkan */
@@ -34,10 +38,6 @@
 .kb-kotak {
   position: absolute;
   border: 1.5px solid #dc2626;
-  transition: opacity 0.26s;
-}
-.kb-kotak.pergi {
-  opacity: 0;
 }
 .kb-kotak u {
   position: absolute;
@@ -63,8 +63,34 @@
   left: 100%;
   top: 100%;
 }
+/* di atas latar merah atau gelap */
+.kb-kotak.terang {
+  border-color: #fff;
+}
+/* garis tegak tempat huruf berikutnya diketik */
+.kb-karet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+}
 .kb-cat {
   position: absolute;
-  transition: opacity 0.18s;
   overflow: hidden;
+}
+/* label kursor pembawa skill lebih kecil, supaya tidak menutupi skill di bawahnya */
+.kb-lapis .cur.pembawa b {
+  top: 17px;
+  margin-left: 11px;
+  padding: 1px 7px;
+  font-size: 11px;
+}
+.kb-lapis .cur.pembawa.naik b {
+  top: -17px;
+}
+@media (max-width: 767px) {
+  .kb-lapis .cur:not(.pembawa) b {
+    padding: 2px 9px;
+    font-size: 12px;
+  }
 }

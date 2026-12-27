@@ -1,5 +1,16 @@
 // Pengatur hero: memutar intro sekali per kunjungan, lalu menyalakan kursor hidup selama hero terlihat.
-import { NAMA_HTML, KURSOR_USIL, acak, buatAlat, buatTamu, modeHp, usil } from './alat';
+import {
+  NAMA_HTML,
+  KURSOR_USIL,
+  acak,
+  buatAlat,
+  buatTamu,
+  IRVAN,
+  kabur,
+  KURSOR_AI,
+  modeHp,
+  usil,
+} from './alat';
 import { buatOrnamen } from './ornamen';
 import { buatCoretan } from './coretan';
 import { buatCoretTamu } from './coretTamu';
@@ -72,8 +83,10 @@ export function mulaiHero(H) {
   const tamu = (A, ...siapa) => {
     const sibuk = new Set([...H.querySelectorAll('.cur[data-siapa]')].map((e) => e.dataset.siapa));
     let q = siapa.slice(0, 3);
-    if (sibuk.has(q[0])) {
-      const bebas = KURSOR_USIL.filter((x) => !sibuk.has(x[0]));
+    // separuh tugas diambil alih kursor AI, kecuali bagian Irvan
+    const ai = q[0] !== IRVAN[0] && Math.random() < 0.5;
+    if (ai || sibuk.has(q[0])) {
+      const bebas = (ai ? KURSOR_AI : KURSOR_USIL).filter((x) => !sibuk.has(x[0]));
       if (bebas.length) q = bebas[Math.floor(Math.random() * bebas.length)];
     }
     const o = buatTamu(A, H, ...q, ...siapa.slice(3));
@@ -149,8 +162,7 @@ export function mulaiHero(H) {
     H.querySelectorAll('.hd:not(.tetap)').forEach((e) => {
       e.classList.remove('hd');
       delete e.dataset.siapa;
-      e.classList.add('pergi');
-      setTimeout(() => e.remove(), 450);
+      kabur(e, H);
     });
   };
 
@@ -231,7 +243,7 @@ export function mulaiHero(H) {
     H.querySelectorAll('.lay').forEach((e) => e.style.removeProperty('clip-path'));
     H.querySelectorAll('.orn .on').forEach((e) => e.classList.remove('on'));
     H.querySelector('.build .ro').classList.remove('ada');
-    H.querySelectorAll('.build .ct').forEach((e) => {
+    H.querySelectorAll('.build .ct > *').forEach((e) => {
       e.removeAttribute('style');
       e.classList.remove('seret');
     });

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import SectionBackdrop from './SectionBackdrop';
 import '../styles/section-header.css';
-import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
 import { bangun } from './gulir/bangun';
 import { pasangUsil } from './usil/usil';
 import { usilKontak } from './usil/keusilan';
@@ -52,21 +51,14 @@ export default function ContactSection() {
       seret(kartu[i], {
         geser: (r) => [x < 0 ? -(r.x + r.w * 0.6) : section.clientWidth - r.x - r.w * 0.3, y],
         putar,
-        lama: 820 + i * 60,
       });
     const lepas = bangun(section, [
-      {
-        siapa: IRVAN,
-        dari: 'kiri',
-        langkah: [
-          judul(header),
-          ketik(header.querySelector('.section-subtitle'), { lama: 700 }),
-        ],
-      },
-      { siapa: IRVAN, dari: 'kiri', langkah: [bawa(0, -1, 60, -9)] },
-      { siapa: REACT, dari: 'kanan', langkah: [bawa(1, 1, -70, 8)] },
-      { siapa: LARAVEL, dari: 'kiri', langkah: [bawa(2, -1, 130, 7)] },
-      { siapa: POWER_BI, dari: 'kanan', langkah: [bawa(3, 1, 110, -8)] },
+      judul(header),
+      ketik(header.querySelector('.section-subtitle'), { tim: 2 }),
+      bawa(0, -1, 60, -9),
+      bawa(1, 1, -70, 8),
+      bawa(2, -1, 130, 7),
+      bawa(3, 1, 110, -8),
     ]);
     const lepasUsil = pasangUsil(section, usilKontak(section));
     return () => {

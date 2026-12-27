@@ -1,20 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useCallback, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { scrollToY } from '../utils/scrollToSection';
-import { IRVAN, LARAVEL, PHP, REACT, panah } from './hero/alat';
-import { bangun } from './gulir/bangun';
 import { pasangUsil } from './usil/usil';
 import { usilProyek } from './usil/keusilan';
-import { judul, sapu, seret } from './gulir/cara';
-
-gsap.registerPlugin(ScrollTrigger);
+import { buatLembar } from './karya/lembar';
+import './karya/proyek.css';
 
 export const SLIDE_DATA = [
   {
     "name": "Edukasi Gizi Anak SD",
     "img": "/img/game-edukasi-gizi-makanan.webp",
+    "imgHp": "/img/projects-hp/game-edukasi-gizi-makanan.webp",
     "link": "https://github.com/IrvanAfriandi/game-edukasi-gizi-makanan",
     "category": "EdTech / Edukasi",
     "description": "Media belajar gizi interaktif dengan materi dan permainan susun menu untuk siswa sekolah dasar.",
@@ -123,6 +118,7 @@ export const SLIDE_DATA = [
   {
     "name": "Aplikasi Data Karyawan",
     "img": "/img/sim-karyawan-hanjuan-engineering.webp",
+    "imgHp": "/img/projects-hp/sim-karyawan-hanjuan-engineering.webp",
     "link": "https://github.com/IrvanAfriandi/SIM-Karyawan-hanjuan-engineering",
     "category": "Kepegawaian",
     "description": "Aplikasi pengelolaan karyawan, absensi, dan pengajuan cuti dengan akses admin dan karyawan.",
@@ -211,6 +207,7 @@ export const SLIDE_DATA = [
   {
     "name": "HyperCare",
     "img": "/img/sistem-diagnosis-gangguan-kehamilan.webp",
+    "imgHp": "/img/projects-hp/sistem-diagnosis-gangguan-kehamilan.webp",
     "link": "https://github.com/IrvanAfriandi/sistem-pakar-diagnosis-penyakit-hipertensi-pada-ibu-hamil",
     "category": "Sistem Pakar Kesehatan",
     "description": "Sistem pakar untuk membantu diagnosis hipertensi pada ibu hamil.",
@@ -299,6 +296,7 @@ export const SLIDE_DATA = [
   {
     "name": "Sistem Informasi Logistik KPU Kabupaten Cirebon",
     "img": "/img/sistem-logistik-kpu-kabupaten-cirebon.webp",
+    "imgHp": "/img/projects-hp/sistem-logistik-kpu-kabupaten-cirebon.webp",
     "link": "https://github.com/IrvanAfriandi/sistem-logistik-kpu-kabupaten-cirebon",
     "category": "Logistik Pemilu",
     "description": "Pengelolaan logistik pemilu, dari surat suara dan perlengkapan hingga packing dan distribusi.",
@@ -382,6 +380,7 @@ export const SLIDE_DATA = [
   {
     "name": "Sistem Penilaian Isian Singkat Otomatis",
     "img": "/img/sistem-penilaian-otomatis.webp",
+    "imgHp": "/img/projects-hp/sistem-penilaian-otomatis.webp",
     "link": "https://github.com/IrvanAfriandi/sistem-penilaian-otomatis-isian-singkat",
     "category": "Pendidikan",
     "description": "Kelola ujian dan nilai jawaban isian singkat dengan bantuan AI.",
@@ -477,22 +476,10 @@ export const SLIDE_DATA = [
   }
 ];
 
-const TOTAL = SLIDE_DATA.length;
-let autoSlideInterval = null;
 let savedScrollY = 0;
 
-// Di laptop kelima proyek digeser oleh scroll; di HP dan mode animasi dimatikan pakai panah atau geseran jari.
-const SEMAT = '(min-width: 1025px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)';
-const AWAL = 0.05; // bagian awal dan akhir gulir yang dipakai untuk diam di proyek pertama dan terakhir
-const jepit = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-// kemajuan gulir (0..1) jadi posisi proyek (0..4), dengan jeda di tiap proyek supaya sempat dibaca
-const keProyek = (g) => {
-  const n = jepit((g - AWAL) / (1 - 2 * AWAL)) * (TOTAL - 1),
-    i = Math.min(TOTAL - 2, Math.floor(n)),
-    f = jepit((n - i - 0.24) / 0.52);
-  return i + f * f * (3 - 2 * f);
-};
-const WARNA_KURSOR = { Laravel: LARAVEL, React: REACT, PHP };
+// Di laptop hero disematkan, jadi body tidak boleh digeser saat jendela Lihat Detail terbuka
+const LAPTOP = '(min-width: 1025px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)';
 
 const isGithub = (link) => typeof link === 'string' && link.includes('github.com');
 
@@ -508,11 +495,7 @@ const sembunyikanNavbar = (ya) => {
 
 export default function Karya() {
   const sectionRef = useRef(null);
-  const sliderRef = useRef(null);
-  const pinRef = useRef(null);
-  const geserRef = useRef(() => {});
   const modalRef = useRef(null);
-  const autoSlideResumeTimer = useRef(null);
 
   const [modalProject, setModalProject] = useState(null);
   const [galleryIdx, setGalleryIdx] = useState(0);
@@ -524,10 +507,8 @@ export default function Karya() {
     savedScrollY = window.scrollY;
     setModalProject(project);
     setGalleryIdx(0);
-    clearInterval(autoSlideInterval);
-    if (autoSlideResumeTimer.current) clearTimeout(autoSlideResumeTimer.current);
-    // Di laptop cukup kunci gulirnya: body tidak boleh digeser karena hero dan Projects sedang disematkan
-    if (matchMedia(SEMAT).matches) {
+    // Di laptop cukup kunci gulirnya: body tidak boleh digeser karena hero sedang disematkan
+    if (matchMedia(LAPTOP).matches) {
       document.documentElement.style.overflow = 'hidden';
       sembunyikanNavbar(true);
       return;
@@ -561,9 +542,8 @@ export default function Karya() {
     document.body.classList.remove('karya-modal-open');
     // Restore scroll position after styles are restored
     requestAnimationFrame(() => {
-      window.scrollTo(0, savedScrollY);
+      window.scrollTo({ top: savedScrollY, behavior: 'instant' });
     });
-    scheduleAutoSlideResume();
   }, []);
 
   // Keyboard navigation for photo lightbox
@@ -592,308 +572,24 @@ export default function Karya() {
     return () => window.removeEventListener('keydown', handleKey);
   }, [photoLightbox, modalProject]);
 
-  const createSlide = (content, className) => {
-    if (!content) return document.createElement('div');
-    const div = document.createElement('div');
-    div.className = `karya-slide-container ${className}`;
-    div.style.cssText =
-      'left: 50%; top: 53%; width: min(46%, 720px); height: clamp(460px, 52svh, 490px)';
-    div.dataset.projectName = content.name;
-    const tagsHtml = content.tags ? content.tags.map(t => `<span class="karya-card-tag">${t}</span>`).join('') : '';
-    const categoryHtml = content.category ? `<span class="karya-card-category">${content.category}</span>` : '';
-
-    div.innerHTML = `
-      <div class="karya-slide-img">
-        <img src="${content.img}" alt="${content.name}" loading="lazy" decoding="async">
-        <div class="karya-card-gradient"></div>
-        <div class="karya-card-top-info">${categoryHtml}</div>
-        <div class="karya-card-bottom-info">
-          <p class="karya-card-description">${content.description || ''}</p>
-          <div class="karya-card-tags">${tagsHtml}</div>
-          <div class="karya-card-actions">
-            <button class="karya-card-detail-btn" data-project="${content.name}" aria-label="Lihat detail ${content.name}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <span>Lihat Detail</span>
-            </button>
-            <a class="karya-card-link-badge" href="${content.link}" target="_blank" rel="noopener noreferrer" aria-label="${isGithub(content.link) ? `Buka repository GitHub ${content.name}` : `Kunjungi ${content.name}`}">
-              <span>${isGithub(content.link) ? 'GitHub' : 'Visit'}</span>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
-    return div;
-  };
-
-  const startAutoSlide = () => {
-    clearInterval(autoSlideInterval);
-    // geser otomatis baru mulai setelah kartu pertama selesai dipasang kursor
-    if (!sliderRef.current || sliderRef.current.querySelector('.active.kb-tunggu, .active.kb-gerak')) return;
-    if (matchMedia(SEMAT).matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    autoSlideInterval = setInterval(() => {
-      if (!document.hidden && !sliderRef.current?.querySelector('.active.kb-tunggu')) geserRef.current(1);
-    }, 5000);
-  };
-
-  const scheduleAutoSlideResume = () => {
-    if (autoSlideResumeTimer.current) clearTimeout(autoSlideResumeTimer.current);
-    autoSlideResumeTimer.current = setTimeout(startAutoSlide, 1000);
-  };
-
-  // useLayoutEffect: ruang gulirnya harus sudah ada sebelum bagian di bawahnya mengukur posisi
   useLayoutEffect(() => {
     const section = sectionRef.current,
-      slider = sliderRef.current;
-    const slides = SLIDE_DATA.map((d) => createSlide(d, ''));
-    slider.append(...slides);
-
-    // dua kursor yang memegang proyek saat berpindah
-    const pegang = document.createElement('div');
-    pegang.className = 'kb-lapis karya-pegang';
-    pegang.setAttribute('aria-hidden', 'true');
-    pegang.innerHTML = '<div class="cur hd"></div><div class="cur hd"></div>';
-    slider.append(pegang);
-    const kursor = [...pegang.children];
-
-    // p = posisi sekarang (boleh pecahan), rx/ry = kemiringan kartu mengikuti mouse
-    const s = { p: 0, rx: 0, ry: 0 };
-    let aktifLalu = -1,
-      labelLalu = '',
-      gulir = null;
-    const jarak = (i) => {
-      const d = (((i - s.p) % TOTAL) + TOTAL) % TOTAL;
-      return d > TOTAL / 2 ? d - TOTAL : d;
-    };
-    const gambarSlide = () => {
-      const lebar = slider.clientWidth,
-        hp = lebar <= 1024,
-        langkah = lebar * (hp ? 0.96 : 0.4);
-      let maju = null;
-      slides.forEach((el, i) => {
-        const d = jarak(i),
-          a = Math.abs(d),
-          skala = hp ? 1 - Math.min(1, a) * 0.1 : 1 - Math.min(1, a) * 0.48;
-        el.style.transform = `translate(-50%, -50%) translateX(${d * langkah}px) scale(${skala})${
-          a < 0.02 ? ` perspective(1000px) rotateX(${s.rx}deg) rotateY(${s.ry}deg)` : ''
-        }`;
-        el.style.opacity = jepit((1.75 - a) / 0.6) * (1 - 0.15 * Math.min(1, a));
-        el.style.visibility = a > 1.75 ? 'hidden' : '';
-        el.style.filter = `brightness(${1 - 0.2 * Math.min(1, a)})`;
-        el.style.zIndex = Math.round(20 - a * 8);
-        const kelas = a < 0.5 ? 'active' : hp ? '' : d < 0 ? 'prev' : 'next';
-        if (el.dataset.posisi !== kelas) {
-          el.dataset.posisi = kelas;
-          el.classList.remove('active', 'prev', 'next');
-          if (kelas) el.classList.add(kelas);
-          el.inert = kelas !== 'active';
-        }
-        if (d > 0 && d < 1) maju = { el, i, d };
-      });
-      const aktifKini = ((Math.round(s.p) % TOTAL) + TOTAL) % TOTAL;
-      if (aktifKini !== aktifLalu) {
-        aktifLalu = aktifKini;
-        setActiveSlideIdx(aktifKini);
-      }
-      if (maju && maju.d > 0.02 && maju.d < 0.98) {
-        // dinamai dari dua teknologi pertama proyek itu
-        const nama = SLIDE_DATA[maju.i].tags.slice(0, 2);
-        if (nama.join() !== labelLalu) {
-          labelLalu = nama.join();
-          kursor.forEach((k, i) => {
-            k.innerHTML = panah(...(WARNA_KURSOR[nama[i]] || [nama[i], '#fff', '#b91c1c']));
-          });
-        }
-        const el = maju.el,
-          skala = 1 - maju.d * 0.48,
-          x = el.offsetLeft + maju.d * langkah;
-        kursor.forEach((k, i) => {
-          k.style.transform = `translate(${x + el.offsetWidth * (i ? 0.32 : -0.36) * skala}px, ${el.offsetTop + el.offsetHeight * (i ? -0.12 : 0.16) * skala}px)`;
-          k.style.opacity = jepit(Math.min(maju.d, 1 - maju.d) / 0.12);
-        });
-      } else kursor.forEach((k) => (k.style.opacity = 0));
-    };
-
-    // pindah ke proyek ke-i: lewat posisi gulir di laptop, langsung digeser di HP
-    const keSlide = (i) => {
-      if (gulir) {
-        const n = ((i % TOTAL) + TOTAL) % TOTAL,
-          g = AWAL + (1 - 2 * AWAL) * (n / (TOTAL - 1));
-        scrollToY(gulir.start + (gulir.end - gulir.start) * g);
-        return;
-      }
-      gsap.to(s, { p: i, duration: 0.7, ease: 'power2.inOut', overwrite: true, onUpdate: gambarSlide });
-      startAutoSlide();
-    };
-    geserRef.current = (arah, tujuan) => {
-      if (slider.querySelector('.active.kb-tunggu, .active.kb-gerak')) return;
-      const kini = Math.round(s.p);
-      if (tujuan === undefined) return keSlide(kini + arah);
-      const posisi = ((kini % TOTAL) + TOTAL) % TOTAL;
-      keSlide(kini + tujuan - posisi);
-    };
-
-    const mm = gsap.matchMedia();
-    mm.add(SEMAT, () => {
-      section.classList.add('karya-semat');
-      section.dataset.geser = '0';
-      clearInterval(autoSlideInterval);
-      s.p = 0;
-      gambarSlide();
-      const maju = { g: 0 };
-      const tw = gsap.to(maju, {
-        g: 1,
-        ease: 'none',
-        onUpdate: () => {
-          s.p = keProyek(maju.g);
-          gambarSlide();
-        },
-        scrollTrigger: {
-          trigger: pinRef.current,
-          pin: pinRef.current,
-          start: 'top top',
-          end: () => '+=' + innerHeight * 2.3,
-          scrub: 0.3,
-          anticipatePin: 1,
-          refreshPriority: 0,
-        },
-      });
-      gulir = tw.scrollTrigger;
-      return () => {
-        gulir = null;
-        section.classList.remove('karya-semat');
-        delete section.dataset.geser;
-        s.p = Math.round(s.p);
-        gambarSlide();
-        startAutoSlide();
-      };
-    });
-    ScrollTrigger.sort();
-    gambarSlide();
-
-    const lebar = innerWidth > 1024, // kartu samping hanya terlihat di laptop
-      kartuUtama = seret(slides[0], {
-        geser: (r) => [section.clientWidth - r.x - r.w * 0.2, 90],
-        putar: 7,
-        lama: 900,
-      }),
-      pasangUtama = kartuUtama.akhir;
-    // di HP kartu yang terlihat bisa yang mana saja, jadi targetnya selalu kartu yang sedang aktif
-    if (!lebar)
-      Object.defineProperty(kartuUtama, 'target', { get: () => [slides[Math.max(0, aktifLalu)]] });
-    kartuUtama.akhir = function () {
-      pasangUtama.call(this);
-      scheduleAutoSlideResume();
-    };
-    const lepas = bangun(section, [
-      { siapa: IRVAN, dari: 'kiri', langkah: [judul(section.querySelector('.karya-section-header'))] },
-      {
-        siapa: LARAVEL,
-        dari: 'kanan',
-        langkah: [
-          kartuUtama,
-        ],
-      },
-      {
-        siapa: REACT,
-        dari: 'kiri',
-        langkah: [
-          lebar && seret(slides[TOTAL - 1], { geser: (r) => [-(r.x + r.w), 60], putar: -8 }),
-          sapu(section.querySelectorAll('.karya-bottom-controls')),
-        ],
-      },
-      {
-        siapa: IRVAN,
-        dari: 'kanan',
-        langkah: [lebar && seret(slides[1], { geser: () => [420, -60], putar: 8, lama: 820 })],
-      },
-    ]);
-
-    const lepasUsil = pasangUsil(section, usilProyek(section));
-
-    scheduleAutoSlideResume();
-
-    // kartu di tengah sedikit miring mengikuti mouse
-    const miring = (rx, ry, duration) =>
-      gsap.to(s, { rx, ry, duration, ease: 'power2.out', overwrite: 'auto', onUpdate: gambarSlide });
-    const handleMouseMove = (e) => {
-      const r = slider.querySelector('.karya-slide-container.active')?.getBoundingClientRect();
-      if (!r) return;
-      miring((e.clientY - r.top - r.height / 2) / 40, (r.left + r.width / 2 - e.clientX) / 40, 0.4);
-    };
-    const handleMouseLeave = () => miring(0, 0, 0.6);
-
-    const handleClickSlide = (e) => {
-      const detailBtn = e.target.closest('.karya-card-detail-btn');
-      if (detailBtn) {
-        const project = SLIDE_DATA.find((p) => p.name === detailBtn.dataset.project);
-        if (project) openModal(project);
-      }
-    };
-    // kartu samping dibuat inert, jadi kliknya dihitung dari posisi mouse
-    const handleClickSamping = (e) => {
-      if (e.target.closest('.karya-slide-container, button, a')) return;
-      const kena = slides.find((el) => {
-        const r = el.getBoundingClientRect();
-        return (
-          /prev|next/.test(el.dataset.posisi) &&
-          el.style.visibility !== 'hidden' &&
-          e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom
-        );
-      });
-      if (kena) geserRef.current(kena.dataset.posisi === 'next' ? 1 : -1);
-    };
+      lepasLembar = buatLembar(section, setActiveSlideIdx, (i) => openModal(SLIDE_DATA[i])),
+      lepasUsil = pasangUsil(section, usilProyek(section));
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') closeModal();
     };
-
-    // Mobile swipe gestures
-    let touchStartX = 0;
-    let touchStartY = 0;
-    const handleTouchStart = (e) => {
-      touchStartX = e.changedTouches[0].clientX;
-      touchStartY = e.changedTouches[0].clientY;
-    };
-    const handleTouchEnd = (e) => {
-      const diffX = e.changedTouches[0].clientX - touchStartX;
-      const diffY = e.changedTouches[0].clientY - touchStartY;
-      if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) geserRef.current(diffX < 0 ? 1 : -1);
-    };
-
-    const putus = new AbortController(),
-      opsi = { signal: putus.signal, passive: true };
-    slider.addEventListener('mousemove', handleMouseMove, opsi);
-    slider.addEventListener('mouseleave', handleMouseLeave, opsi);
-    slider.addEventListener('click', handleClickSlide, opsi);
-    slider.addEventListener('click', handleClickSamping, opsi);
-    slider.addEventListener('touchstart', handleTouchStart, opsi);
-    slider.addEventListener('touchend', handleTouchEnd, opsi);
-    window.addEventListener('resize', gambarSlide, opsi);
-    window.addEventListener('keydown', handleKeyDown, opsi);
-
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      putus.abort();
+      window.removeEventListener('keydown', handleKeyDown);
       lepasUsil();
-      lepas();
-      mm.revert();
-      gsap.killTweensOf(s);
-      clearInterval(autoSlideInterval);
-      clearTimeout(autoSlideResumeTimer.current);
-      pegang.remove();
-      slides.forEach((el) => el.remove());
+      lepasLembar();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openModal, closeModal]);
+  }, [closeModal, openModal]);
 
   return (
-    <section id="project" ref={sectionRef} className="karya-section relative py-16 sm:py-24">
-      {/* Animated Background Elements */}
-      <div className="karya-bg-orb karya-bg-orb-1" aria-hidden="true" />
-      <div className="karya-bg-orb karya-bg-orb-2" aria-hidden="true" />
-      <div className="karya-bg-orb karya-bg-orb-3" aria-hidden="true" />
-      <div className="karya-bg-grid" aria-hidden="true" />
-
+    <section id="project" ref={sectionRef} className="karya-section relative" data-geser="0">
       <style>{`
         /* Prevent background scroll when modal is open */
         body.karya-modal-open {
@@ -919,670 +615,6 @@ export default function Karya() {
           bottom: 0 !important;
           overflow-y: auto !important;
           overscroll-behavior: contain;
-        }
-
-
-        /* Animated Background Orbs */
-        .karya-bg-orb {
-          position: absolute;
-          border-radius: 50%;
-          filter: blur(80px);
-          pointer-events: none;
-          z-index: 0;
-        }
-        .karya-bg-orb-1 {
-          top: 10%;
-          left: -5%;
-          width: 400px;
-          height: 400px;
-          background: radial-gradient(circle, rgba(220, 38, 38, 0.12), transparent 70%);
-          animation: karyaOrbFloat1 15s ease-in-out infinite;
-        }
-        .karya-bg-orb-2 {
-          bottom: 20%;
-          right: -8%;
-          width: 350px;
-          height: 350px;
-          background: radial-gradient(circle, rgba(168, 85, 247, 0.08), transparent 70%);
-          animation: karyaOrbFloat2 18s ease-in-out infinite reverse;
-        }
-        .karya-bg-orb-3 {
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          width: 500px;
-          height: 500px;
-          background: radial-gradient(circle, rgba(220, 38, 38, 0.06), transparent 60%);
-          animation: karyaOrbPulse 12s ease-in-out infinite;
-        }
-
-        @keyframes karyaOrbFloat1 {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(30px, -20px) scale(1.05); }
-          66% { transform: translate(-20px, 30px) scale(0.95); }
-        }
-        @keyframes karyaOrbFloat2 {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          40% { transform: translate(-40px, 20px) scale(1.08); }
-          70% { transform: translate(20px, -30px) scale(0.92); }
-        }
-        @keyframes karyaOrbPulse {
-          0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
-          50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
-        }
-
-        /* Subtle Grid Pattern */
-        .karya-bg-grid {
-          position: absolute;
-          inset: 0;
-          background-image:
-            linear-gradient(rgba(220, 38, 38, 0.03) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(220, 38, 38, 0.03) 1px, transparent 1px);
-          background-size: 60px 60px;
-          z-index: 0;
-          pointer-events: none;
-        }
-
-        .karya-slider {
-          position: relative;
-          width: 100%;
-          max-width: 100%;
-          min-height: 660px;
-          height: clamp(660px, 82svh, 780px);
-          overflow: hidden;
-          background: none;
-          font-family: 'Manrope', sans-serif;
-          margin: 0;
-          padding: 0;
-          z-index: 1;
-        }
-
-        /* Unified Header */
-        .karya-section-header {
-          text-align: center;
-          max-width: 55rem;
-          margin: 0 auto 2rem;
-          position: relative;
-          z-index: 2;
-        }
-
-        /* Card Slides */
-        .karya-slide-container {
-          position: absolute;
-          width: min(46%, 720px);
-          height: clamp(460px, 52svh, 490px);
-          top: 53%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          background: #dedbd5;
-          border-radius: 14px;
-          overflow: hidden;
-          cursor: pointer;
-          border: 1px solid rgba(255, 255, 255, 0.16);
-          box-shadow:
-            0 24px 48px -18px rgba(46, 39, 31, 0.35),
-            0 0 24px rgba(220, 38, 38, 0.06),
-            inset 0 1px 2px rgba(255, 255, 255, 0.3);
-          transition: border-color 0.4s ease, box-shadow 0.4s ease, filter 0.4s ease;
-          will-change: transform;
-          transform-style: preserve-3d;
-          backface-visibility: hidden;
-        }
-
-        /* KILAPAN SHINE GLOSSY SEPERTI KACA SAAT HOVER */
-        .karya-slide-container::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: -130%;
-          width: 75%;
-          height: 100%;
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.22),
-            transparent
-          );
-          transform: skewX(-25deg);
-          transition: left 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-          z-index: 15;
-          pointer-events: none;
-        }
-        .karya-slide-container:hover::before {
-          left: 160%;
-        }
-        .karya-slide-container:hover {
-          border-color: rgba(220, 38, 38, 0.7);
-          box-shadow:
-            0 40px 80px -15px rgba(0, 0, 0, 0.98),
-            0 0 50px rgba(220, 38, 38, 0.4),
-            inset 0 0 0 1px rgba(220, 38, 38, 0.25),
-            inset 0 1px 2px rgba(255, 255, 255, 0.4);
-        }
-
-        .karya-slide-img {
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          background: #0c0c12;
-          overflow: hidden;
-        }
-        .karya-slide-img img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transform: scale(1.02);
-          transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
-          filter: brightness(0.9) contrast(1.03);
-          will-change: transform;
-        }
-        .karya-slide-container:hover .karya-slide-img img {
-          transform: scale(1.08);
-          filter: brightness(1.0) contrast(1.06);
-        }
-
-        .karya-card-gradient {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, rgba(5, 7, 10, 0.12) 0%, rgba(5, 7, 10, 0) 42%, rgba(5, 7, 10, 0.8) 100%);
-          pointer-events: none;
-        }
-
-        .karya-card-top-info {
-          position: absolute;
-          top: 1.2rem;
-          left: 1.2rem;
-          z-index: 10;
-        }
-        .karya-card-category {
-          display: inline-block;
-          padding: 0.35rem 0.85rem;
-          border-radius: 20px;
-          background: rgba(0, 0, 0, 0.55);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
-          font-size: 0.7rem;
-          font-weight: 500;
-          letter-spacing: 0.04em;
-          color: #fee2e2;
-          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .karya-slide-container:hover .karya-card-category {
-          background: rgba(220, 38, 38, 0.75);
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
-        }
-
-        .karya-card-bottom-info {
-          position: absolute;
-          bottom: 1.25rem;
-          left: 1.35rem;
-          right: 1.35rem;
-          z-index: 10;
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) auto;
-          align-items: flex-end;
-          gap: 0.6rem;
-        }
-        .karya-card-description {
-          grid-column: 1 / -1;
-          margin: 0 0 0.35rem;
-          max-width: 46rem;
-          color: rgba(255, 255, 255, 0.88);
-          font-size: clamp(0.72rem, 1vw, 0.92rem);
-          line-height: 1.45;
-          text-wrap: balance;
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-          overflow: hidden;
-        }
-        .karya-slide-container.prev .karya-card-description,
-        .karya-slide-container.next .karya-card-description {
-          display: none;
-        }
-        .karya-card-tags {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.35rem;
-        }
-        .karya-card-tag {
-          font-size: 0.65rem;
-          font-weight: 500;
-          padding: 0.2rem 0.55rem;
-          border-radius: 8px;
-          background: rgba(255, 255, 255, 0.12);
-          backdrop-filter: blur(8px);
-          color: #d1d5db;
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .karya-slide-container:hover .karya-card-tag {
-          background: rgba(255, 255, 255, 0.22);
-          color: #ffffff;
-          transform: translateY(-2px);
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-        }
-        .karya-slide-container:hover .karya-card-tag:nth-child(1) { transition-delay: 0.02s; }
-        .karya-slide-container:hover .karya-card-tag:nth-child(2) { transition-delay: 0.05s; }
-        .karya-slide-container:hover .karya-card-tag:nth-child(3) { transition-delay: 0.08s; }
-
-        /* ACTIONS ROW */
-        .karya-card-actions {
-          grid-column: 1 / -1;
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          flex-wrap: wrap;
-        }
-        .karya-slide-container.prev .karya-card-actions,
-        .karya-slide-container.next .karya-card-actions {
-          display: none;
-        }
-
-        /* DETAIL BUTTON */
-        .karya-card-detail-btn {
-          display: flex;
-          align-items: center;
-          gap: 0.35rem;
-          padding: 0.4rem 0.9rem;
-          border-radius: 7px;
-          background: rgba(255, 255, 255, 0.15);
-          backdrop-filter: blur(10px);
-          color: #ffffff;
-          font-size: 0.7rem;
-          font-weight: 600;
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          white-space: nowrap;
-          cursor: pointer;
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-          font-family: 'Manrope', sans-serif;
-        }
-        .karya-card-detail-btn:hover {
-          background: rgba(255, 255, 255, 0.28);
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        }
-        .karya-card-detail-btn:active {
-          transform: translateY(0);
-        }
-        .karya-card-detail-btn svg {
-          transition: transform 0.3s ease;
-        }
-        .karya-card-detail-btn:hover svg {
-          transform: scale(1.15);
-        }
-
-        /* VISIT BADGE */
-        .karya-card-link-badge {
-          display: flex;
-          align-items: center;
-          gap: 0.35rem;
-          padding: 0.4rem 0.8rem;
-          border-radius: 7px;
-          background: #c83d32;
-          color: #ffffff;
-          font-size: 0.7rem;
-          font-weight: 600;
-          backdrop-filter: blur(8px);
-          border: 1px solid rgba(255, 255, 255, 0.25);
-          box-shadow: 0 6px 14px rgba(126, 44, 35, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-          white-space: nowrap;
-          text-decoration: none;
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .karya-card-link-badge:hover {
-          background: linear-gradient(135deg, #dc2626, #b91c1c);
-          transform: translateY(-2px);
-          box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
-        }
-        .karya-card-link-badge:active {
-          transform: translateY(0);
-        }
-        .karya-card-link-badge svg {
-          transition: transform 0.3s ease;
-        }
-        .karya-card-link-badge:hover svg {
-          transform: translate(2px, -2px);
-        }
-
-        .karya-slide-container.prev {
-          left: 10%;
-          transform: translate(-50%, -50%) scale(0.52);
-          opacity: 1;
-          filter: brightness(0.8);
-          z-index: 10;
-          clip-path: none;
-          box-shadow: 
-            0 20px 38px rgba(46, 39, 31, 0.25),
-            0 0 24px rgba(220, 38, 38, 0.1),
-            inset 0 1px 1px rgba(255, 255, 255, 0.25);
-        }
-        .karya-slide-container.active {
-          left: 50%;
-          width: 46%;
-          height: 56%;
-          top: 48%;
-          transform: translate(-50%, -50%) scale(1);
-          opacity: 1;
-          filter: brightness(1);
-          z-index: 20;
-          clip-path: none;
-        }
-        .karya-slide-container.next {
-          left: 90%;
-          transform: translate(-50%, -50%) scale(0.52);
-          opacity: 1;
-          filter: brightness(0.8);
-          z-index: 10;
-          clip-path: none;
-          box-shadow: 
-            0 20px 38px rgba(46, 39, 31, 0.25),
-            0 0 24px rgba(220, 38, 38, 0.1),
-            inset 0 1px 1px rgba(255, 255, 255, 0.25);
-        }
-        .karya-slide-container.prev:hover {
-          filter: brightness(1);
-          border-color: rgba(220, 38, 38, 0.8);
-          transform: translate(-50%, -50%) scale(0.62);
-          box-shadow: 
-            0 35px 70px rgba(0, 0, 0, 0.95),
-            0 0 45px rgba(220, 38, 38, 0.45),
-            inset 0 0 0 1px rgba(220, 38, 38, 0.3);
-        }
-        .karya-slide-container.next:hover {
-          filter: brightness(1);
-          border-color: rgba(220, 38, 38, 0.8);
-          transform: translate(-50%, -50%) scale(0.62);
-          box-shadow: 
-            0 35px 70px rgba(0, 0, 0, 0.95),
-            0 0 45px rgba(220, 38, 38, 0.45),
-            inset 0 0 0 1px rgba(220, 38, 38, 0.3);
-        }
-
-        .karya-slider-preview {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          z-index: 0;
-          display: none;
-          overflow: hidden;
-          filter: blur(12px) brightness(1) saturate(0.75);
-          pointer-events: none;
-        }
-        .karya-slider-preview img {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          animation: karyaSlowScale 30s infinite alternate ease-in-out;
-        }
-        @keyframes karyaSlowScale {
-          0% { transform: scale(1) translateX(0%); }
-          100% { transform: scale(1.18) translateX(1.5%); }
-        }
-
-        .karya-ambient-glow {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          width: 100%;
-          height: 50%;
-          display: none;
-          pointer-events: none;
-          z-index: 1;
-        }
-
-        /* BOTTOM CONTROLS PILL BAR */
-        .karya-bottom-controls {
-          position: absolute;
-          bottom: clamp(1.25rem, 3vh, 2rem);
-          top: auto;
-          left: 50%;
-          transform: translateX(-50%);
-          z-index: 35;
-          display: flex;
-          align-items: center;
-          gap: 0.85rem;
-          padding: 0.35rem 0.55rem;
-          background: rgba(255, 255, 255, 0.84);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border-radius: 40px;
-          border: 1px solid rgba(61, 52, 42, 0.14);
-          box-shadow:
-            0 12px 32px -4px rgba(83, 64, 40, 0.18),
-            0 2px 8px rgba(0, 0, 0, 0.04),
-            inset 0 1px 1px rgba(255, 255, 255, 0.7);
-        }
-
-        .karya-nav-arrow {
-          position: relative;
-          top: auto;
-          left: auto;
-          right: auto;
-          transform: none;
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.92);
-          border: 1px solid rgba(61, 52, 42, 0.12);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #3d342a;
-          cursor: pointer;
-          transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-          box-shadow: 0 3px 10px rgba(83, 64, 40, 0.08);
-          padding: 0;
-          appearance: none;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .karya-nav-arrow:focus-visible {
-          outline: 3px solid #ffb07c;
-          outline-offset: 3px;
-        }
-        .karya-nav-arrow:hover {
-          background: linear-gradient(135deg, #dc2626, #b91c1c);
-          border-color: rgba(220, 38, 38, 0.5);
-          color: #ffffff;
-          transform: scale(1.08);
-          box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35), 0 0 20px rgba(220, 38, 38, 0.2);
-        }
-        .karya-nav-arrow:hover svg {
-          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-        }
-        .karya-nav-arrow:active {
-          transform: scale(0.94);
-        }
-
-        .karya-control-dots {
-          display: flex;
-          align-items: center;
-          gap: 0.45rem;
-          padding: 0 0.35rem;
-        }
-        .karya-control-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: rgba(61, 52, 42, 0.25);
-          border: none;
-          cursor: pointer;
-          padding: 0;
-          transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .karya-control-dot:hover {
-          background: rgba(220, 38, 38, 0.6);
-          transform: scale(1.25);
-        }
-        .karya-control-dot.active {
-          width: 22px;
-          height: 8px;
-          border-radius: 6px;
-          background: linear-gradient(90deg, #dc2626, #ef4444);
-          box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
-          animation: karyaDotPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes karyaDotPulse {
-          0%, 100% { box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4); }
-          50% { box-shadow: 0 2px 16px rgba(220, 38, 38, 0.6); }
-        }
-
-        .karya-footer {
-          position: absolute;
-          right: 2.5rem;
-          bottom: 2.2rem;
-          z-index: 35;
-          display: flex;
-          align-items: center;
-          gap: 0.4rem;
-          font-size: 0.72rem;
-          font-weight: 500;
-          color: rgba(61, 52, 42, 0.62);
-          pointer-events: none;
-          letter-spacing: 0.03em;
-        }
-        .karya-footer span.icon {
-        }
-
-        /* mode laptop: satu layar penuh, kelima proyek digeser oleh scroll */
-        .karya-semat {
-          padding-top: 0 !important;
-          padding-bottom: 0 !important;
-        }
-        .karya-semat .karya-pin {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          height: 100vh;
-          height: 100svh;
-          padding-top: 92px;
-          box-sizing: border-box;
-        }
-        .karya-semat .karya-section-header {
-          margin-bottom: 0;
-        }
-        .karya-semat .karya-slider {
-          flex: 1;
-          min-height: 0;
-          height: auto;
-          background: none;
-          overflow-x: clip;
-          overflow-y: visible;
-        }
-        .karya-semat .karya-slide-container {
-          top: calc(50% - 34px) !important;
-          height: min(490px, 100% - 124px) !important;
-        }
-        .karya-pegang {
-          overflow: visible;
-          z-index: 34;
-        }
-
-        /* MEDIA QUERY UNTUK MOBILE & TABLET (LEBAR ≤ 1024px) */
-        @media (max-width: 1024px) {
-          .karya-slider {
-            min-height: 420px;
-            height: clamp(420px, 70svh, 580px);
-          }
-          .karya-slide-container {
-            width: min(88%, 380px) !important;
-            height: clamp(260px, 45svh, 340px) !important;
-            top: 48% !important;
-            border-radius: 12px;
-          }
-          .karya-slide-container.active {
-            width: min(88%, 380px) !important;
-            height: clamp(260px, 45svh, 340px) !important;
-            top: 48% !important;
-          }
-          .karya-card-description {
-            -webkit-line-clamp: 2;
-            font-size: 0.68rem;
-          }
-          .karya-card-bottom-info {
-            bottom: 0.8rem;
-            left: 1rem;
-            right: 1rem;
-            gap: 0.4rem;
-          }
-          .karya-card-tags {
-            gap: 0.25rem;
-          }
-          .karya-card-tag {
-            font-size: 0.58rem;
-            padding: 0.15rem 0.4rem;
-          }
-          .karya-card-actions {
-            gap: 0.3rem;
-          }
-          .karya-card-detail-btn,
-          .karya-card-link-badge {
-            padding: 0.3rem 0.6rem;
-            font-size: 0.6rem;
-          }
-          .karya-card-detail-btn svg,
-          .karya-card-link-badge svg {
-            width: 10px;
-            height: 10px;
-          }
-          .karya-card-category {
-            font-size: 0.6rem;
-            padding: 0.25rem 0.6rem;
-          }
-          .karya-card-top-info {
-            top: 0.8rem;
-            left: 0.8rem;
-          }
-          .karya-bottom-controls {
-            bottom: 0.8rem;
-            padding: 0.25rem 0.4rem;
-            gap: 0.5rem;
-          }
-          .karya-nav-arrow {
-            width: 32px;
-            height: 32px;
-          }
-          .karya-nav-arrow svg {
-            width: 14px;
-            height: 14px;
-          }
-          .karya-control-dot {
-            width: 6px;
-            height: 6px;
-          }
-          .karya-control-dot.active {
-            width: 16px;
-            height: 6px;
-          }
-          .karya-bg-orb {
-            display: none;
-          }
-          .karya-bg-grid {
-            opacity: 0.5;
-          }
-          .karya-footer {
-            display: none;
-          }
-        }
-
-        /* Mobile performance - disable heavy animations */
-        @media (prefers-reduced-motion: reduce) {
-          .karya-bg-orb,
-          .karya-control-dot.active,
-          @keyframes karyaOrbFloat1,
-          @keyframes karyaOrbFloat2,
-          @keyframes karyaOrbPulse {
-            animation: none !important;
-          }
         }
 
         /* MODAL STYLES */
@@ -1966,77 +998,108 @@ export default function Karya() {
         }
       `}</style>
 
-      <div ref={pinRef} className="karya-pin">
-      {/* Section Header */}
-      <div className="section-header karya-section-header px-4">
-        <div className="section-label visible">
-          <span className="section-line" />
-          <span>Featured Projects</span>
-          <span className="section-line" />
-        </div>
+      {/* lembar judul, potongannya, dan kursornya digambar karya/lembar.js */}
+      <div className="pr-gerbang">
+        <div className="pr-panggung">
+          <div className="pr-judul" aria-hidden="true" />
 
-        <h2 className="section-title visible">
-          My <span>Projects</span>
-        </h2>
-      </div>
-
-      {/* isi tombol Lihat Detail, supaya terbaca Google tanpa diklik */}
-      <div hidden>
-        {SLIDE_DATA.map((p) => (
-          <article key={p.name}>
-            <h3>{p.name}</h3>
-            <p>{p.detail?.fullDescription || p.description}</p>
-            <ul>
-              {p.detail?.highlights?.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </div>
-
-      {/* Main Slider Area */}
-      <div ref={sliderRef} className="karya-slider" role="region" aria-label="Project Showcase Slider">
-        <div className="karya-ambient-glow" aria-hidden="true" />
-
-        {/* Bottom Pill Navigation Bar */}
-        <div className="karya-bottom-controls">
-          <button
-            onClick={() => geserRef.current(-1)}
-            className="karya-nav-arrow karya-prev-arrow"
-            aria-label="Slide sebelumnya"
-            type="button"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-
-          <div className="karya-control-dots">
-            {SLIDE_DATA.map((item, i) => (
-              <button
-                key={item.name}
-                type="button"
-                className={`karya-control-dot ${i === activeSlideIdx ? 'active' : ''}`}
-                onClick={() => geserRef.current(0, i)}
-                aria-label={`Pindah ke slide ${item.name}`}
-              />
+          <ol className="pr-jalur">
+            {SLIDE_DATA.map((p, i) => (
+              <li key={p.name} className={i === activeSlideIdx ? 'pj-baris pj-buka' : 'pj-baris'}>
+                <div className="pr-gadget">
+                  <div className="pr-merah" />
+                  <span className="pr-bayang pc" />
+                  <button type="button" className="pr-pc" aria-label={`Lihat detail ${p.name}`}>
+                    <span className="pr-kaca">
+                      <span className="pr-bilah">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span className="pr-isi">
+                        <img src={p.img} alt="" width="1920" height="870" draggable="false" decoding="async" />
+                      </span>
+                    </span>
+                  </button>
+                  {/* proyek tanpa tangkapan layar HP cukup tampil di PC */}
+                  {p.imgHp && (
+                    <>
+                      <span className="pr-bayang hp" />
+                      <button type="button" className="pr-hp" aria-label={`Tampilkan versi HP ${p.name}`}>
+                        <span className="pr-isi">
+                          <img src={p.imgHp} alt="" width="520" height="1125" draggable="false" decoding="async" />
+                        </span>
+                      </button>
+                    </>
+                  )}
+                </div>
+                <div className="pj-teks">
+                  <div>
+                    <div className="pj-kepala">
+                      <p className="pj-kategori">{p.category}</p>
+                      <h3 className="pj-nama">{p.name}</h3>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="pj-uraian">{p.description}</p>
+                    <div className="pj-bawah">
+                      <ul className="pj-tag">
+                        {p.tags.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                      <div className="pj-aksi">
+                        <button type="button" className="pj-detail" onClick={() => openModal(p)}>
+                          Lihat Detail
+                        </button>
+                        <a className="pj-tautan" href={p.link} target="_blank" rel="noopener noreferrer">
+                          {isGithub(p.link) ? 'GitHub' : 'Visit'}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  {/* isi tombol Lihat Detail, supaya terbaca Google tanpa diklik */}
+                  <div hidden>
+                    <p>{p.detail?.fullDescription || p.description}</p>
+                    <ul>
+                      {p.detail?.highlights?.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </li>
             ))}
+          </ol>
+
+          <div className="pr-kepala">
+            <h2>
+              <small>Featured Projects</small>
+              <span className="pr-nama">
+                My <em>Projects</em>
+              </span>
+            </h2>
+            <div className="pr-pager" role="group" aria-label="Ganti proyek">
+              <span className="pr-hitung" aria-live="polite">
+                <b>1</b> / {SLIDE_DATA.length}
+              </span>
+              <span className="pr-garis" aria-hidden="true">
+                <i style={{ width: `${100 / SLIDE_DATA.length}%` }} />
+              </span>
+              <button type="button" aria-label="Proyek sebelumnya">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14.5 6.5 9 12l5.5 5.5" />
+                </svg>
+              </button>
+              <button type="button" aria-label="Proyek berikutnya">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9.5 6.5 15 12l-5.5 5.5" />
+                </svg>
+              </button>
+            </div>
           </div>
-
-          <button
-            onClick={() => geserRef.current(1)}
-            className="karya-nav-arrow karya-next-arrow"
-            aria-label="Slide berikutnya"
-            type="button"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
+          <div className="kb-lapis pr-kursor" aria-hidden="true" />
         </div>
-      </div>
-
       </div>
 
       {/* Project Detail Modal */}

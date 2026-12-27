@@ -14,10 +14,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.usil-pudar {
-  opacity: 0;
-  transition: opacity 0.24s;
-}
 .kb-lapis .bug {
   pointer-events: auto;
 }

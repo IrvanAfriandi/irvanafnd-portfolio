@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { SLIDE_DATA } from './Karya';
 import { rawExperiences } from './ProfessionalBackgroundSection';
 import '../styles/section-header.css';
-import { IRVAN, LARAVEL, POWER_BI, REACT, tirai } from './hero/alat';
+import { CHATGPT, CLAUDE, IRVAN, REACT, tirai } from './hero/alat';
 import { bangun } from './gulir/bangun';
-import { ketik, deretAngka, sapu, tarikBaris } from './gulir/cara';
+import { angka, bawaSatuSatu, ketik, komponen } from './gulir/cara';
 import { buatLanyard } from './about/lanyard';
 import DaftarSkill from './about/DaftarSkill';
 import BalikKartu from './about/BalikKartu';
@@ -21,50 +21,55 @@ const PROFILE_PHOTO = '/img/profil-about.webp';
 const SKILL_CATEGORIES = [
   {
     title: 'Microsoft Platform',
+    icon: 'fab fa-microsoft',
     skills: [
-      { name: 'Power Apps', fa: 'fas fa-mobile-screen' },
-      { name: 'Power BI', fa: 'fas fa-chart-column' },
-      { name: 'Power Automate', fa: 'fas fa-arrows-rotate' },
-      { name: 'Excel', fa: 'fas fa-table-cells' },
-      { name: 'Power Query', fa: 'fas fa-filter' },
-      { name: 'DAX', fa: 'fas fa-calculator' },
+      { name: 'Power Apps', fa: 'fas fa-mobile-screen', color: '#742774' },
+      { name: 'Power BI', fa: 'fas fa-chart-column', color: '#c79100' },
+      { name: 'Power Automate', fa: 'fas fa-arrows-rotate', color: '#0066ff' },
+      { name: 'Excel', fa: 'fas fa-table-cells', color: '#217346' },
+      { name: 'Power Query', fa: 'fas fa-filter', color: '#1f6f8b' },
+      { name: 'DAX', fa: 'fas fa-calculator', color: '#1f4e79' },
     ],
   },
   {
     title: 'Frontend',
+    icon: 'fas fa-display',
     skills: [
-      { name: 'React', fa: 'fab fa-react' },
-      { name: 'JavaScript', fa: 'fab fa-js' },
-      { name: 'HTML', fa: 'fab fa-html5' },
-      { name: 'CSS', fa: 'fab fa-css3-alt' },
-      { name: 'Tailwind', fa: 'fas fa-wind' },
-      { name: 'Bootstrap', fa: 'fab fa-bootstrap' },
-      { name: 'GSAP', fa: 'fas fa-bolt' },
+      { name: 'React', fa: 'fab fa-react', color: '#0891b2' },
+      { name: 'JavaScript', fa: 'fab fa-js', color: '#b8960c' },
+      { name: 'HTML', fa: 'fab fa-html5', color: '#e44d26' },
+      { name: 'CSS', fa: 'fab fa-css3-alt', color: '#264de4' },
+      { name: 'Tailwind', fa: 'fas fa-wind', color: '#0ea5e9' },
+      { name: 'Bootstrap', fa: 'fab fa-bootstrap', color: '#7952b3' },
+      { name: 'GSAP', fa: 'fas fa-bolt', color: '#4d7c0f' },
     ],
   },
   {
     title: 'Backend',
+    icon: 'fas fa-server',
     skills: [
-      { name: 'Laravel', fa: 'fab fa-laravel' },
-      { name: 'PHP', fa: 'fab fa-php' },
-      { name: 'Python', fa: 'fab fa-python' },
+      { name: 'Laravel', fa: 'fab fa-laravel', color: '#ff2d20' },
+      { name: 'PHP', fa: 'fab fa-php', color: '#6b77ad' },
+      { name: 'Python', fa: 'fab fa-python', color: '#3776ab' },
     ],
   },
   {
     title: 'Database',
+    icon: 'fas fa-database',
     skills: [
-      { name: 'MySQL', fa: 'fas fa-database' },
-      { name: 'PostgreSQL', fa: 'fas fa-database' },
-      { name: 'Supabase', fa: 'fas fa-bolt-lightning' },
+      { name: 'MySQL', fa: 'fas fa-database', color: '#00758f' },
+      { name: 'PostgreSQL', fa: 'fas fa-database', color: '#336791' },
+      { name: 'Supabase', fa: 'fas fa-bolt-lightning', color: '#15803d' },
     ],
   },
   {
     title: 'Tools',
+    icon: 'fas fa-screwdriver-wrench',
     skills: [
-      { name: 'VS Code', fa: 'fas fa-code' },
-      { name: 'Git', fa: 'fab fa-git-alt' },
-      { name: 'GitHub', fa: 'fab fa-github' },
-      { name: 'Figma', fa: 'fab fa-figma' },
+      { name: 'VS Code', fa: 'fas fa-code', color: '#007acc' },
+      { name: 'Git', fa: 'fab fa-git-alt', color: '#f05032' },
+      { name: 'GitHub', fa: 'fab fa-github', color: '#000000' },
+      { name: 'Figma', fa: 'fab fa-figma', color: '#f24e1e' },
     ],
   },
 ];
@@ -115,7 +120,7 @@ async function cobaTarik(k, alat, kartu, lanyard) {
     };
   // tunggu sampai tirai hero selesai terangkat
   for (let i = 0; i < 30 && tirai.singkap; i++) await k.diam(150);
-  await k.datang(x, y, 420);
+  await k.datang(x, y);
   // kartunya ikut layar saat digulir, kursornya tidak: jangan sampai kartunya terseret jauh
   const y0 = scrollY,
     bergeser = () => Math.abs(scrollY - y0) > 6;
@@ -123,9 +128,8 @@ async function cobaTarik(k, alat, kartu, lanyard) {
   k.kata('bisa ditarik');
   try {
     kirim(lanyard.pegang);
-    await k.ayun(x + Math.min(90, r.w * 0.22), y + 46, 720, 0.08, () =>
-      bergeser() ? lanyard.lepas() : kirim(lanyard.seret),
-    );
+    await k.ayun(x + Math.min(90, r.w * 0.22), y + 46, 0.08, () =>
+      bergeser() ? lanyard.lepas() : kirim(lanyard.seret));
     await k.diam(160);
   } finally {
     lanyard.lepas();
@@ -153,45 +157,32 @@ export default function AboutSection() {
           satu('.about-lanyard').getBoundingClientRect().top,
       }),
       // kartunya sendiri tidak dibuat di sini: ia sudah menggantung di balik tirai hero
-      sosial = sapu(section.querySelectorAll('.about-profile-socials a'));
+      sosial = [...section.querySelectorAll('.about-profile-socials a')].map((a) => komponen(a)),
+      [pertama, ...lainnya] = sosial;
     const lepas = bangun(section, [
       {
+        ...pertama,
         siapa: IRVAN,
-        dari: 'kiri',
-        langkah: [
-          {
-            ...sosial,
-            // setelah kartunya jadi, satu kursor menariknya sebentar: tanda bahwa kartu ini bisa ditarik
-            async main(ks, alat) {
-              await sosial.main.call(this, ks, alat);
-              await cobaTarik(ks[0], alat, satu('.about-profile-card'), lanyard);
-            },
-          },
-        ],
+        // setelah ketiga ikonnya jadi, kursor ini menarik kartunya sebentar: tanda bahwa kartu ini bisa ditarik
+        async main(ks, alat) {
+          await pertama.main.call(this, ks, alat);
+          for (let i = 0; i < 40 && section.querySelector('.about-profile-socials .kb-tunggu'); i++)
+            await ks[0].diam(100);
+          await ks[0].diam(500);
+          await cobaTarik(ks[0], alat, satu('.about-profile-card'), lanyard);
+        },
       },
-      {
-        siapa: REACT,
-        dari: 'kanan',
-        langkah: [ketik(satu('.about-pembuka'), { tim: 2 }), ketik(satu('.about-bio'), { tim: 3 })],
-      },
-      {
-        siapa: POWER_BI,
-        dari: 'kanan',
-        langkah: [
-          deretAngka(
-            statsRef.current.map((el) => el.parentElement),
-            statsRef.current.map((el, i) => ({ el, nilai: STATS[i].value, akhiran: STATS[i].suffix })),
-          ),
-        ],
-      },
-      {
-        siapa: LARAVEL,
-        dari: 'kanan',
-        langkah: [
-          // tiap kursor menarik satu garis, dan isi barisnya muncul mengikutinya
-          tarikBaris(section.querySelectorAll('.skill-baris')),
-        ],
-      },
+      lainnya,
+      ketik(satu('.about-pembuka'), { siapa: REACT }),
+      ketik(satu('.about-bio'), { siapa: CHATGPT, tim: 2 }),
+      statsRef.current.map((el, i) =>
+        angka(el.parentElement, { el, nilai: STATS[i].value, akhiran: STATS[i].suffix }),
+      ),
+      ketik(satu('.skill-judul'), { siapa: CLAUDE }),
+      // tiap skill dibawa kursornya sendiri
+      [...section.querySelectorAll('.skill-baris')].map((b) =>
+        bawaSatuSatu(b.querySelector('h4'), b.querySelectorAll('li'), { batas: b }),
+      ),
     ]);
 
     const lepasUsil = pasangUsil(section, usilAbout(section, lanyard));

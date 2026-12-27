@@ -13,6 +13,7 @@ import { buatDebu } from './debu';
 import { URUTAN_SKILL } from './ikonSkill';
 import { letakAkhir } from '../about/tepiTirai';
 import { buatKain } from './kain';
+import { buatBantuGulir } from '../../utils/bantuGulir';
 import { pasangMendarat } from './mendarat';
 import { buatNavbarTurun } from './navbarTurun';
 
@@ -62,6 +63,7 @@ export function buatTransisi(bagian, studio) {
     LANYARD = about.querySelector('.lanyard-kartu'),
     KOTAK = cari('.kb-kotak'),
     UKURAN = KOTAK.querySelector('em'),
+    ANGKA = UKURAN.appendChild(document.createTextNode('')), // diganti isinya saja, supaya halaman tidak ditata ulang
     KURSOR = [...BK.querySelectorAll('.cur')];
   [IRVAN, REACT].forEach((n, i) => {
     KURSOR[i].innerHTML = panah(...n);
@@ -75,19 +77,21 @@ export function buatTransisi(bagian, studio) {
   // tulisan skill dari daftar yang sama dengan About, dibagi rata ke tiap baris
   const isiBaris = (jumlah) => {
     // di HP hanya sepotong yang sempat lewat, jadi barisnya pendek supaya ringan
+    // dan cukup satu salinan
     const n = Math.ceil(URUTAN_SKILL.length / jumlah),
       ambil = g.hp ? 3 : n;
     BARIS.innerHTML = Array.from({ length: jumlah }, (_, i) => {
       const isi = URUTAN_SKILL.slice(i * n, i * n + ambil)
         .map((s) => `<span>${s}</span><svg viewBox="-1 -1 2 2"><path d="${BINTANG}"/></svg>`)
         .join('');
-      return `<div>${isi}${isi}</div>`;
+      return `<div>${isi}${g.hp ? '' : isi}</div>`;
     }).join('');
   };
   let g,
     tertutup = false,
     pintu = false,
     lewat = false,
+    tampakLalu,
     navbar;
 
   const ukurAdegan = () => {
@@ -253,7 +257,7 @@ export function buatTransisi(bagian, studio) {
         miring = (n ? 10 : -10) * Math.sin(Math.PI * bawa);
       if (i === n || !g.hp)
         b.el.style.transform = bawa ? `translate(${dx / b.f}px,${dy / b.f}px) rotate(${miring}deg)` : '';
-      let kx = campur(campur(x + arah * 190, x, datang), px, jemput),
+      let kx = campur(campur(i ? g.w + 40 : -170, x, datang), px, jemput),
         ky = campur(campur(t + 130, t, datang), py, jemput) - Math.sin(Math.PI * jemput) * 40;
       if (bawa) [kx, ky] = [px + dx, py + dy];
       // sesudah barangnya keluar: datang lagi dari bawah untuk memegang tepi tirai, lalu naik bersamanya
@@ -263,7 +267,6 @@ export function buatTransisi(bagian, studio) {
           campur(g.h + 40, kain.genggam, gandeng) - 110 * halus(antara(p, 0.92, TERBUKA)),
         ];
       KURSOR[i].style.transform = `translate(${kx}px,${ky}px)`;
-      KURSOR[i].style.opacity = datang;
       KURSOR[i].classList.toggle(
         'klik',
         (p > JEMPUT[1] && p < BAWA[0] + 0.008) || (p > GANDENG[1] && p < TERBUKA - 0.06),
@@ -287,14 +290,17 @@ export function buatTransisi(bagian, studio) {
   const gambarBaris = (p) => {
     const masuk = 1 - (1 - antara(p, TULISAN[0], TULISAN[0] + 0.12)) ** 3,
       jalan = antara(p, ...TULISAN),
-      pudar = 1 - halus(antara(p, 0.42, 0.52));
+      pudar = 1 - halus(antara(p, 0.42, 0.52)),
+      // sebelum gilirannya hampir tak terlihat, tapi sudah digambar peramban jadi tidak tersendat saat muncul
+      tampak = p > 0.52 ? 0 : Math.max(0.01, pudar * antara(p, MERAH_PENUH, MERAH_PENUH + 0.04));
+    if (p > 0.52 && tampakLalu === 0) return;
+    tampakLalu = tampak;
     g.baris.forEach((b) => {
-      const awal = b.arah < 0 ? 0 : -(b.lebar / 2),
+      const awal = b.arah < 0 ? 0 : g.hp ? g.w - b.lebar : -(b.lebar / 2),
         x = awal + b.arah * jalan * Math.min(g.w * 0.3, b.lebar * 0.3) - b.arah * (1 - masuk) * (g.w + 60);
       b.el.style.transform = `translateX(${x}px)`;
+      b.el.style.opacity = tampak;
     });
-    // sebelum gilirannya hampir tak terlihat, tapi sudah digambar peramban jadi tidak tersendat saat muncul
-    BARIS.style.opacity = Math.max(0.01, pudar * antara(p, MERAH_PENUH, MERAH_PENUH + 0.04));
   };
   const gambarTirai = (p) => {
     const { q, ...letak } = letakTirai(p),
@@ -336,7 +342,10 @@ export function buatTransisi(bagian, studio) {
       if (tutup) ukurKalauBerubah();
       BK.style.visibility = tutup ? 'visible' : '';
       saklar('tertutup', tutup);
-      if (!tutup) studio.style.boxShadow = '';
+      if (!tutup) {
+        studio.style.boxShadow = '';
+        KOTAK.style.visibility = 'hidden'; // punya visibility sendiri, jadi tidak ikut tersembunyi bersama BK
+      }
       H.dispatchEvent(new CustomEvent('tertutup', { detail: tutup }));
     }
     tirai.tutup = p < 0.84;
@@ -345,6 +354,9 @@ export function buatTransisi(bagian, studio) {
     if (singkap && !tirai.singkap && p < 0.84)
       LANYARD.dispatchEvent(new CustomEvent('dorong', { detail: 2.2 }));
     tirai.singkap = singkap;
+    // kartu di hero dan isi About yang sedang tidak terlihat berhenti dulu
+    tirai.kartuHero = p < (g.hp ? BAWA[1] : MERAH_PENUH);
+    saklar('di-balik', p < TIRAI[0], about);
     if (pintu !== p >= MERAH_PENUH) saklar('pintu', (pintu = !pintu));
     if (lewat !== p >= TERBUKA) {
       lewat = !lewat;
@@ -365,10 +377,13 @@ export function buatTransisi(bagian, studio) {
       lebar = g.w - l - r,
       jari = (lebar / 2) * (1 - halus(jepit((q - 0.45) / 0.55)));
     if (!pintu) MERAH.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round ${jari}px ${jari}px 0 0)`;
-    const tinggi = Math.min(g.h, g.h - b) - t;
-    KOTAK.style.cssText = `left:${l}px;top:${t}px;width:${lebar}px;height:${tinggi}px;opacity:${antara(p, 0, 0.03) * (1 - antara(p, MERAH_PENUH - 0.025, MERAH_PENUH + 0.01))}`;
-    UKURAN.style.top = `${Math.max(-32, 10 - t)}px`; // di atas kotak, jadi tidak menutupi wajah
-    UKURAN.textContent = `${Math.round(lebar)} × ${Math.round(tinggi)}`;
+    if (pintu) KOTAK.style.visibility = 'hidden';
+    else {
+      const tinggi = Math.min(g.h, g.h - b) - t;
+      KOTAK.style.cssText = `left:${l}px;top:${t}px;width:${lebar}px;height:${tinggi}px;visibility:visible`;
+      UKURAN.style.top = `${Math.max(-32, 10 - t)}px`; // di atas kotak, jadi tidak menutupi wajah
+      ANGKA.data = `${Math.round(lebar)} × ${Math.round(tinggi)}`;
+    }
     // bawah foto ikut turun supaya potongan jasnya tidak menggantung
     ORANG.style.transform = `translateY(${Math.max(0, g.bawah) * q}px)`;
     MERAH.querySelector('.ro').style.opacity = 1 - antara(p, MERAH_PENUH, MERAH_PENUH + 0.05);
@@ -379,7 +394,7 @@ export function buatTransisi(bagian, studio) {
     gambarKaki(l, lebar, p);
     if (!pintu) {
       ORANG.style.opacity = 1;
-      BARIS.style.opacity = 0.01;
+      gambarBaris(0);
       JUDUL.style.opacity = 0;
       debu.gambar(0);
       return;
@@ -395,6 +410,7 @@ export function buatTransisi(bagian, studio) {
   };
 
   const jarak = () => Math.round(studio.clientHeight * PANJANG);
+  HTML.classList.add('punya-about');
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     let p = 0,
@@ -404,6 +420,7 @@ export function buatTransisi(bagian, studio) {
     // jadi di HP tidak bergetar mengikuti jari. Ujung adegan dan awal About adalah titik gulir yang sama.
     const awalAbout = () => bagian.offsetTop + jarak();
     studio.classList.add('berjalan');
+    bagian.classList.add('ruang-transisi');
     about.awal = awalAbout;
     about.jarak = jarak;
     navbar = buatNavbarTurun();
@@ -428,6 +445,7 @@ export function buatTransisi(bagian, studio) {
     pengamat.observe(about.querySelector('.section-title'));
     addEventListener('scroll', baca, { passive: true });
     addEventListener('load', ukurUlang);
+    FOTO.addEventListener('load', ukurUlang); // debunya disusun dari foto ini, yang di HP sering baru selesai belakangan
     document.fonts?.ready.then(() => studio.classList.contains('berjalan') && ukurUlang());
     // adegannya mengejar posisi gulir dengan mulus, dan tidak pernah lebih cepat dari TERCEPAT
     const kejar = (waktu) => {
@@ -454,14 +472,32 @@ export function buatTransisi(bagian, studio) {
     };
     gsap.ticker.add(kejar);
     const lepasMendarat = pasangMendarat({ letak: awalAbout, siap: () => p > 0.97 });
+    // berhenti di tengah adegan: diteruskan searah gulirannya sampai hero atau About-nya utuh
+    const bantu = buatBantuGulir({
+      letak: () => (scrollY - bagian.offsetTop) / studio.clientHeight,
+      layar: () => studio.clientHeight,
+      saatMulai: () => HTML.classList.remove('berhenti-di-about'),
+      tuju: (t, arah, sudahMundur) => {
+        const ujung = jarak() / studio.clientHeight;
+        if (t < 0.004 || t > ujung - 0.004) return (bantu.utuh(), null);
+        // tersenggol sedikit dari hero atau dari awal About: dikembalikan
+        const tersenggol = arah > 0 ? t < 0.05 : t > ujung - 0.05;
+        if (tersenggol && sudahMundur) return null;
+        return arah > 0 !== tersenggol ? ujung : 0;
+      },
+    });
     return () => {
+      bantu.buang();
       lepasMendarat();
       gsap.ticker.remove(kejar);
       pengamat.disconnect();
       removeEventListener('scroll', baca);
       removeEventListener('load', ukurUlang);
+      FOTO.removeEventListener('load', ukurUlang);
       gambar(0);
       studio.classList.remove('berjalan');
+      bagian.classList.remove('ruang-transisi');
+      about.classList.remove('di-balik');
       HTML.classList.remove('nav-dirakit');
       navbar.lepas();
       delete about.awal;
@@ -478,5 +514,8 @@ export function buatTransisi(bagian, studio) {
       HTML.classList.remove('nav-di-hero');
     };
   });
-  return () => mm.revert();
+  return () => {
+    mm.revert();
+    HTML.classList.remove('punya-about');
+  };
 }

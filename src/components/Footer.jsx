@@ -2,11 +2,10 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { scrollToSection } from '../utils/scrollToSection';
-import { IRVAN, LARAVEL, POWER_BI, REACT } from './hero/alat';
 import { bangun } from './gulir/bangun';
 import { pasangUsil } from './usil/usil';
 import { usilFooter } from './usil/keusilan';
-import { bingkai, sapu } from './gulir/cara';
+import { ketik, komponen } from './gulir/cara';
 import './Footer.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,7 +25,6 @@ const SOCIAL_LINKS = [
 
 export default function Footer() {
   const footerRef = useRef(null);
-  const gridRef = useRef(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -42,18 +40,12 @@ export default function Footer() {
       });
     }, footerRef);
 
-    const kursor = [IRVAN, REACT, LARAVEL];
+    // satu tulisan satu kursor, satu ikon atau tautan satu kursor
+    const semua = (q) => [...footerRef.current.querySelectorAll(q)];
     const lepas = bangun(footerRef.current, [
-      ...[...gridRef.current.children].map((kolom, i) => ({
-        siapa: kursor[i % 3],
-        dari: i ? 'kanan' : 'kiri',
-        langkah: [bingkai(kolom, { datang: 260 })],
-      })),
-      {
-        siapa: POWER_BI,
-        dari: 'kanan',
-        langkah: [sapu(footerRef.current.querySelectorAll('.footer-copy, .footer-top-btn'))],
-      },
+      semua('.footer-avatar, .footer-socials a, .footer-links a, .footer-contact li').map((e) => komponen(e)),
+      semua('.footer-brand h3, .footer-brand > p, .footer-col h4, .footer-copy').map((e) => ketik(e)),
+      komponen(semua('.footer-top-btn')),
     ]);
 
     const lepasUsil = pasangUsil(footerRef.current, usilFooter(footerRef.current));
@@ -85,7 +77,7 @@ export default function Footer() {
       <div className="footer-bg-orb footer-bg-orb--2" />
 
       <div className="footer-inner">
-        <div ref={gridRef} className="footer-grid">
+        <div className="footer-grid">
           <div className="footer-brand">
             <div className="footer-brand-header">
               {/* ========== DIUBAH ========== */}

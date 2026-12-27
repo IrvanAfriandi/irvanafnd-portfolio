@@ -48,7 +48,7 @@ export function buatKejadian(hero) {
         l = o === a ? b : a,
         p = o === a ? P : Q;
       o.kata(s);
-      await Promise.all([o.ayun(p[0] + acak(-14, 14), p[1] + acak(-9, 9), 260), l.diam(260)]);
+      await Promise.all([o.ayun(p[0] + acak(-14, 14), p[1] + acak(-9, 9)), l.diam(260)]);
       o.el.classList.add('klik');
       NM.style.color = c;
       await Promise.all([a.diam(Math.max(150, 460 - i * 60)), b.diam(Math.max(150, 460 - i * 60))]);
@@ -56,7 +56,7 @@ export function buatKejadian(hero) {
     }
     const ir = tamu(A, ...GITHUB, w * 0.6, -40);
     ir.kata('udah, udah');
-    await Promise.all([ir.datang(k.x + k.w * 0.55, k.y + k.h * 0.3, 620), a.diam(700), b.diam(700)]);
+    await Promise.all([ir.datang(k.x + k.w * 0.55, k.y + k.h * 0.3), a.diam(700), b.diam(700)]);
     await ir.klik();
     NM.innerHTML = NAMA_HTML.replace('<span>', '<span style="color:#dc2626">');
     NM.style.color = '';
@@ -96,7 +96,7 @@ export function buatKejadian(hero) {
       NM.style.fontFamily = f;
       NM.querySelectorAll('span').forEach((e) => (e.style.fontSize = f.includes('Mono') ? '.74em' : ''));
       o.kata(t);
-      await o.ayun(o.ax + acak(18, 34), o.ay + acak(-6, 6), 420);
+      await o.ayun(o.ax + acak(18, 34), o.ay + acak(-6, 6));
       await o.diam(f ? 820 : 700);
     }
     NM.classList.remove('seret');
@@ -121,7 +121,7 @@ export function buatKejadian(hero) {
     o.kata('atau setengah');
     await o.diam(950);
     NM.classList.remove('seret');
-    await o.datang(b.x + b.w * 0.8, b.y + b.h * (hero.G.hp ? 0.12 : 0.75), 480);
+    await o.datang(b.x + b.w * 0.8, b.y + b.h * (hero.G.hp ? 0.12 : 0.75));
     await o.klik();
     BT[0].parentNode.classList.add('tukar');
     o.kata('tombolnya ditukar');
@@ -186,7 +186,7 @@ export function buatKejadian(hero) {
   // kursor mengejar bug: bug sempat kabur sekali, lalu tertangkap. kalau pengunjung lebih dulu, kursornya berterima kasih
   const kejar = async (A, g, o, kx, ky) => {
     o.kata('eh, ada bug');
-    await o.datang(g.x - 2, g.y - 2, 820);
+    await o.datang(g.x - 2, g.y - 2);
     if (!g.kena) {
       await Promise.all([
         g.jalan(kx, ky, 420),
@@ -197,7 +197,7 @@ export function buatKejadian(hero) {
       ]);
     }
     if (!g.kena) {
-      await o.datang(g.x - 2, g.y - 2, 430);
+      await o.datang(g.x - 2, g.y - 2);
       await o.klik();
       g.tangkap('kursor');
     }
@@ -258,7 +258,7 @@ export function buatKejadian(hero) {
     q.putar = null;
     q.va = 1500;
     o.kata('wuiih');
-    await o.ayun(x + (hero.G.hp ? 26 : -64), y + 58, 420, 0.2);
+    await o.ayun(x + (hero.G.hp ? 26 : -64), y + 58, 0.2);
     await o.diam(1500);
     await o.pulang(w * 0.5, -60);
   };
@@ -280,26 +280,26 @@ export function buatKejadian(hero) {
     await a.klik();
     a.kata('tangkap!');
     const ik = () => pegang(q, a, -4, -4);
-    await a.ayun(x - 46, y - 22, 360, 0.1, ik);
+    await a.ayun(x - 46, y - 22, 0.1, ik);
     await a.diam(130, ik);
-    await a.ayun(x + 30, y - 36, 150, -0.1, ik);
+    await a.ayun(x + 30, y - 36, -0.1, ik);
     const x0 = a.x - 4,
       y0 = a.y - 4;
     await Promise.all([
       A.anim(760, (p) => {
         q.pegang = gambar(x0 + (T[0] - x0) * p, y0 + (T[1] - y0) * p * p - 70 * 4 * p * (1 - p) * 0.6);
       }),
-      a.ayun(x + 70, y - 14, 300, 0.1),
+      a.ayun(x + 70, y - 14, 0.1),
       b.diam(760),
     ]);
     b.kata('dapet!');
     const ib = () => pegang(q, b, -6, -6);
-    await b.ayun(T[0] + 12, T[1] + 24, 150, 0, ib);
-    await b.ayun(T[0] + 6, T[1] + 6, 260, 0, ib);
+    await b.ayun(T[0] + 12, T[1] + 24, 0, ib);
+    await b.ayun(T[0] + 6, T[1] + 6, 0, ib);
     await b.diam(420, ib);
     b.kata('nih, balikin');
     await Promise.all([
-      b.ayun(x + 6, y + 6, 720, -0.14, ib),
+      b.ayun(x + 6, y + 6, -0.14, ib),
       (async () => {
         await a.diam(200);
         a.kata('mantap');
@@ -322,9 +322,9 @@ export function buatKejadian(hero) {
     const ik = () => {
       hero.G.tarik = Math.max(0, (x + 3 - o.x) / hero.G.k);
     };
-    await o.ayun(x + 3 - m * hero.G.k * 0.72, y + 4, 520, 0.04, ik);
+    await o.ayun(x + 3 - m * hero.G.k * 0.72, y + 4, 0.04, ik);
     await o.diam(180, ik);
-    await o.ayun(x + 3 - m * hero.G.k, y, 420, 0, ik);
+    await o.ayun(x + 3 - m * hero.G.k, y, 0, ik);
     await o.diam(260, ik);
     hero.G.tarik = null;
     o.kata('boing!');
@@ -333,7 +333,7 @@ export function buatKejadian(hero) {
       q.vx += (i % 2 ? -1 : 1) * 60;
       if (q.jenis === 'b') q.va += 420;
     });
-    await o.ayun(o.ax - 10, o.ay + 14, 240, 0.2);
+    await o.ayun(o.ax - 10, o.ay + 14, 0.2);
     await o.diam(1100);
     await o.pulang(w * 0.4, t + 60);
   };
@@ -349,12 +349,12 @@ export function buatKejadian(hero) {
     await a.klik();
     hr.classList.add('balik');
     a.kata('kebalik, hehe');
-    await a.ayun(z.x + z.w * 1.1, z.y + z.h * 0.86, 520, 0.12);
+    await a.ayun(z.x + z.w * 1.1, z.y + z.h * 0.86, 0.12);
     await a.diam(700);
     const b = tamu(A, ...GITHUB, w * 0.3, -40);
     b.kata('siapa nih yang balik?');
     await Promise.all([
-      b.datang(z.x + z.w * 0.55, z.y + z.h * 0.45, 700),
+      b.datang(z.x + z.w * 0.55, z.y + z.h * 0.45),
       (async () => {
         await a.diam(350);
         a.kata('bukan aku');
@@ -377,16 +377,16 @@ export function buatKejadian(hero) {
       turun = hero.G.hp ? 14 : 30,
       ikut = (o) => () => (e.style.rotate = `${Math.atan2(o.y - y, k.w) * 57.3}deg`),
       a = tamu(A, ...TAILWIND, w * 0.35, -40);
-    await a.datang(x, y, 620);
+    await a.datang(x, y);
     await a.klik();
     a.kata('miringin dikit');
-    await a.ayun(x - 3, y + turun, 620, 0.04, ikut(a));
+    await a.ayun(x - 3, y + turun, 0.04, ikut(a));
     a.kata('lebih nyeni');
     await a.diam(900);
     const b = tamu(A, ...JAVASCRIPT, -90, k.y + 20);
     b.kata('eh, lurusin');
     await Promise.all([
-      b.datang(x - 3, y + turun, 760),
+      b.datang(x - 3, y + turun),
       (async () => {
         await a.diam(520);
         a.kata('yaah');
@@ -394,7 +394,7 @@ export function buatKejadian(hero) {
       })(),
     ]);
     await b.klik();
-    await b.ayun(x, y, 560, -0.04, ikut(b));
+    await b.ayun(x, y, -0.04, ikut(b));
     e.style.rotate = '';
     b.kata('rapi');
     await b.diam(650);

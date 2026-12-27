@@ -1,6 +1,6 @@
 // Lingkaran di bilah atas hero: satu untuk tiap kursor, menyala selama kursor itu ada di hero.
 // Kursor yang belum punya lingkaran menempati lingkaran yang sedang menganggur.
-import { IRVAN, JAVASCRIPT, KURSOR_USIL, LARAVEL, POWER_BI, REACT, modeHp } from './alat';
+import { IRVAN, JAVASCRIPT, KURSOR_USIL, LARAVEL, CLAUDE, REACT, modeHp } from './alat';
 
 const SEMUA = [IRVAN, ...KURSOR_USIL];
 const singkat = (n) =>
@@ -10,7 +10,7 @@ export function buatBilah(studio, opsi) {
   const H = studio.querySelector('.hs'),
     TIM = studio.querySelector('.bilah-tim'),
     STATUS = studio.querySelector('.bilah-status'),
-    awal = [IRVAN, REACT, LARAVEL, POWER_BI, JAVASCRIPT].slice(0, modeHp() ? 3 : 5);
+    awal = [IRVAN, REACT, LARAVEL, CLAUDE, JAVASCRIPT].slice(0, modeHp() ? 3 : 5);
   const isi = (el, [nama, bg, warna]) => {
     el.dataset.nama = nama;
     el.textContent = singkat(nama);

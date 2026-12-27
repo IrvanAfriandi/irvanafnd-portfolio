@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import SectionBackdrop from './SectionBackdrop';
-import { IRVAN, LARAVEL, REACT } from './hero/alat';
 import { bangun } from './gulir/bangun';
 import { pasangUsil } from './usil/usil';
 import { usilSertifikat } from './usil/keusilan';
-import { judul, sapu, tebar } from './gulir/cara';
+import { judul, komponen, tebar } from './gulir/cara';
 import './ProfessionalBackgroundSection.css';
 
 // Import Swiper React components
@@ -186,19 +185,9 @@ export default function RelatedExperience() {
         const timer2 = setTimeout(refreshGSAP, 1500);
 
         const lepas = bangun(headerEl.closest('section'), [
-            { siapa: IRVAN, dari: 'kiri', langkah: [judul(headerEl)] },
-            {
-                siapa: LARAVEL,
-                dari: 'bawah',
-                langkah: [
-                    tebar(sliderEl.querySelectorAll('.cert-card'), { batas: sliderEl }),
-                ],
-            },
-            {
-                siapa: REACT,
-                dari: 'kanan',
-                langkah: [sapu(sliderEl.querySelectorAll('.swiper-pagination'))],
-            },
+            judul(headerEl),
+            tebar(sliderEl.querySelectorAll('.cert-card'), { batas: sliderEl }),
+            komponen(sliderEl.querySelectorAll('.swiper-pagination')),
         ]);
 
         const bagian = headerEl.closest('section'),

@@ -1,7 +1,7 @@
 // Kursor usil di luar hero. Satu keusilan per waktu di seluruh halaman, dan hanya saat pengunjung berhenti menggulir.
 // Aturannya: hanya hiasan yang diusili. Angka, tanggal, nama perusahaan, dan isi teks tidak pernah diubah,
 // dan semua perubahan dicatat lewat ubah() supaya selalu bisa dikembalikan begitu keusilannya terhenti.
-import { antar, buatAlat, buatTamu, tirai, usil } from '../hero/alat';
+import { antar, buatAlat, buatTamu, kabur, tirai, usil } from '../hero/alat';
 import { sedangMelompat } from '../../utils/scrollToSection';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -34,7 +34,7 @@ const adaJendela = () =>
   document.documentElement.style.overflow === 'hidden';
 // tombol atau tautan yang sedang ditunjuk pengunjung tidak boleh bergerak
 const ditunjuk = (e) => {
-  const t = e.closest('a, button') || (e.matches('.karya-slide-container, .cert-card') ? e : null);
+  const t = e.closest('a, button') || (e.matches('.cert-card') ? e : null);
   if (!t) return false;
   if (t.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return true;
   if (!mouse) return false;
@@ -127,7 +127,7 @@ function buatPanggung(section) {
     gambari: async (o, gs, ms) => {
       const T = gs.reduce((a, g) => a + g.L, 0);
       for (const g of gs) {
-        await o.ayun(...u.ujung(g, 0), g === gs[0] ? 560 : 170, 0.1);
+        await o.ayun(...u.ujung(g, 0), 0.1);
         g.e.style.visibility = '';
         await A.anim(Math.max(140, (ms * g.L) / T), (q) => {
           const z = q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2,
@@ -145,7 +145,7 @@ function buatPanggung(section) {
     hapusi: async (o, gs, ms) => {
       const T = gs.reduce((a, g) => a + g.L, 0);
       for (const g of [...gs].reverse()) {
-        await o.ayun(...u.ujung(g, g.L), 170, 0.06);
+        await o.ayun(...u.ujung(g, g.L), 0.06);
         g.e.style.fillOpacity = 0;
         await A.anim(Math.max(110, (ms * g.L) / T), (q) => {
           const z = 1 - q,
@@ -181,12 +181,9 @@ function buatPanggung(section) {
         requestAnimationFrame(() => requestAnimationFrame(() => e.classList.remove('usil-gerak')));
       });
       catatan.clear();
-      lapis.querySelectorAll('.cur').forEach((e) => e.classList.add('pergi'));
-      barang.forEach((e) => {
-        e.classList.add('usil-pudar');
-        setTimeout(() => e.remove(), 260);
-      });
-      setTimeout(() => lapis.remove(), 460);
+      const pergi = [...lapis.querySelectorAll('.cur')].map((e) => kabur(e, lapis));
+      barang.forEach((e) => e.remove());
+      setTimeout(() => lapis.remove(), Math.max(0, ...pergi) + 80);
     },
   };
   return u;

@@ -38,6 +38,8 @@ void main() {
   gl_FragColor = mix(texture2D(gambar, uv + gl_PointCoord * butir), vec4(1.), putih);
 }`;
 
+import { buatDebuRingan } from './debuRingan';
+
 // titik-titik (piksel kanvas) yang mengisi tulisan judul, diurutkan dari kiri ke kanan
 function titikJudul(el, d) {
   const gaya = getComputedStyle(el),
@@ -75,17 +77,22 @@ function titikJudul(el, d) {
 }
 
 export function buatDebu(kanvas) {
+  // cadangan tanpa WebGL (debuRingan.js); kanvas yang pernah dipakai WebGL tidak bisa dipakai lagi untuk cara lain
+  const cadangan = kanvas.cloneNode();
+  kanvas.after(cadangan);
   let gl,
     U,
     uk,
     kunci = '',
-    lambat = false,
+    terakhir, // isi ukur() yang terakhir, untuk disusun ulang
+    kasar = 1, // butirnya dibesarkan (jadi lebih sedikit) kalau perangkatnya kewalahan
     lama = 0,
     n = 0,
-    akhir = 0;
+    dihitung = false;
   const siapkan = () => {
     if (gl !== undefined) return;
     gl = kanvas.getContext('webgl', { premultipliedAlpha: true, antialias: false }) || null;
+    if (gl?.isContextLost()) gl = null;
     if (!gl) return;
     const P = gl.createProgram();
     [
@@ -122,22 +129,34 @@ export function buatDebu(kanvas) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   };
-  kanvas.addEventListener('webglcontextlost', () => {
+  // HP mengambil kembali memori grafis saat pengunjung pindah aplikasi; debunya disusun ulang begitu ia kembali
+  kanvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
     gl = null;
+    susunUlang(false);
   });
+  kanvas.addEventListener('webglcontextrestored', () => susunUlang());
+  const susunUlang = (cobaLagi = true) => {
+    if (!gl && cobaLagi) gl = undefined;
+    kunci = '';
+    if (terakhir) ukur(...terakhir);
+  };
 
   // img: fotonya, kotak: letaknya di panggung (px CSS), w dan h: ukuran panggung, judul: tulisan yang disusun butirannya
   const ukur = (img, kotak, w, h, hp, judul) => {
-    const d = Math.min(devicePixelRatio || 1, hp ? 1.5 : 2),
+    // fotonya belum termuat: transisi.js mengukur lagi begitu sudah
+    if (!img.complete || !img.naturalWidth || !kotak.h) return;
+    terakhir = [img, kotak, w, h, hp, judul];
+    siapkan();
+    const d = gl ? Math.min(devicePixelRatio || 1, hp ? 1.5 : 2) : 1,
       baru = [img.currentSrc, w, h, d, kotak.x, kotak.y, kotak.w, judul.offsetLeft, judul.offsetTop].map(
         (v) => (v.toFixed ? v.toFixed(1) : v),
       );
-    if (!img.complete || !img.naturalWidth || lambat || kunci === baru.join()) return;
-    siapkan();
-    const tuju = gl ? titikJudul(judul, d) : [];
+    if (kunci === baru.join()) return;
+    const tuju = titikJudul(judul, d);
     if (!tuju.length) return;
     kunci = baru.join();
-    const sel = Math.round((hp ? 4 : 3) * d),
+    const sel = Math.round((hp ? 4 : 3) * d * kasar),
       x0 = Math.max(0, Math.floor(kotak.x * d)),
       y0 = Math.max(0, Math.floor(kotak.y * d)),
       x1 = Math.min(w * d, (kotak.x + kotak.w) * d),
@@ -150,7 +169,8 @@ export function buatDebu(kanvas) {
     const g = c.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high';
     g.drawImage(img, kotak.x * d - x0, kotak.y * d - y0, kotak.w * d, kotak.h * d);
-    const px = g.getImageData(0, 0, c.width, c.height).data,
+    const foto = g.getImageData(0, 0, c.width, c.height),
+      px = foto.data,
       butir = [];
     // hanya sel yang ada fotonya yang jadi butir
     const ada = (x, y) => {
@@ -169,6 +189,13 @@ export function buatDebu(kanvas) {
         .sort((a, b) => a[0] - b[0])
         .map((b) => b[1]),
       isi = urut.flatMap((b, i) => [...b, ...tuju[Math.floor((i / urut.length) * tuju.length)]]);
+    const akhir = Math.max(1.6, 1.9 * d) * Math.sqrt(kasar);
+    if (!gl) {
+      cadangan.width = Math.round(w * d);
+      cadangan.height = Math.round(h * d);
+      uk = { gambar: buatDebuRingan(cadangan, { isi: new Float32Array(isi), foto, x0, y0, sel, akhir }) };
+      return;
+    }
     kanvas.width = Math.round(w * d);
     kanvas.height = Math.round(h * d);
     gl.viewport(0, 0, kanvas.width, kanvas.height);
@@ -180,27 +207,40 @@ export function buatDebu(kanvas) {
     gl.uniform2f(U.foto, c.width, c.height);
     gl.uniform2f(U.butir, sel / c.width, sel / c.height);
     gl.uniform1f(U.sel, sel);
-    gl.uniform1f(U.akhir, Math.max(1.6, 1.9 * d));
+    gl.uniform1f(U.akhir, akhir);
     uk = { jumlah: urut.length };
   };
 
-  // Mengembalikan false kalau debunya tidak bisa dipakai; pemanggil cukup memudarkan fotonya.
+  // Mengembalikan false kalau fotonya sendiri belum termuat.
   const gambar = (t) => {
     const jalan = t > 0 && t < 1;
-    kanvas.style.visibility = jalan && gl && uk && !lambat ? 'visible' : 'hidden';
+    kanvas.style.visibility = jalan && uk && !uk.gambar ? 'visible' : 'hidden';
+    cadangan.style.visibility = jalan && uk?.gambar ? 'visible' : 'hidden';
     if (!jalan) {
-      // perangkat yang tersendat memakai versi memudar mulai putaran berikutnya
-      if (n > 20 && lama / n > 45) lambat = true;
+      if (n > 20 && lama / n > 34 && kasar < 2) {
+        kasar *= 1.4;
+        susunUlang();
+      }
       lama = n = 0;
-      return !!(gl && uk) && !lambat;
+      return !!uk;
     }
-    if (!gl || !uk || lambat) return false;
-    const kini = performance.now(),
-      beda = kini - akhir;
-    akhir = kini;
-    if (beda < 200) {
-      lama += beda;
-      n++;
+    if (!uk) return false;
+    // lama satu frame sesudah menggambar; jeda antar guliran jari tidak ikut dihitung
+    if (!dihitung) {
+      dihitung = true;
+      const mulai = performance.now();
+      requestAnimationFrame(() => {
+        dihitung = false;
+        const ms = performance.now() - mulai;
+        if (ms < 200) {
+          lama += ms;
+          n++;
+        }
+      });
+    }
+    if (uk.gambar) {
+      uk.gambar(t);
+      return true;
     }
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(U.t, t);

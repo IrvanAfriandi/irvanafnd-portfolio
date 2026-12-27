@@ -92,7 +92,11 @@ export function buatTaliJatuh(TALI, wadah) {
       Object.assign(titik[N], kait);
       // tidak lagi tertarik ke dua sisi: kedua helainya merapat
       titik.forEach((q) => (q.g = campur(q.g, 2.5, 1 - Math.exp(-dt * 5))));
-      lukis(titik);
+      // letak di antara dua hitungan terakhir, supaya geraknya rata di layar 90, 120, atau 144 Hz
+      const a = sisa / LANGKAH;
+      lukis(
+        titik.map((q, i) => (i < N ? { x: q.lx + (q.x - q.lx) * a, y: q.ly + (q.y - q.ly) * a, g: q.g } : q)),
+      );
     },
     /** Kebalikannya saat digulir naik: talinya terulur lagi dari kartu sampai ke gantungannya. c: 0..1 */
     kaitkan(c) {

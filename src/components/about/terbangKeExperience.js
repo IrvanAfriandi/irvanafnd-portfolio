@@ -1,9 +1,10 @@
 // Perpindahan About ke Experience, digerakkan gulir (naik = mundur):
 // tali yang sudah menegang (about/taliTegang.js) lepas dari gantungannya, lalu kartu dan talinya jatuh dan kartunya ditangkap dua
 // kursor. Bagian itu berjalan dengan waktunya sendiri (taliJatuh.js). Sesudah tertangkap, tali di balik kartu terbentang dan
-// melebar jadi pita raksasa, lalu kartunya berbalik, membesar, dan mendarat menjadi kartu pertama mengikuti gulir.
+// melebar jadi pita raksasa, lalu kartunya berbalik dan mendarat menjadi lencana pengalaman pertama mengikuti gulir.
 import { IRVAN, POWER_BI, antar, modeHp, panah } from '../hero/alat';
 import { pasangMendarat } from '../hero/mendarat';
+import { buatPita } from './pita';
 import { buatTaliJatuh } from './taliJatuh';
 import { titikLepas } from './taliTegang';
 
@@ -14,7 +15,6 @@ const campur = (a, b, q) => a + (b - a) * q;
 const TERTANGKAP = 0.15, // sesudah talinya lepas kartunya selalu sampai ke tangan kursor, walau gulirannya berhenti
   JATUH = 0.36, // detik kartunya jatuh bebas sebelum tertangkap
   MENGAIT = 0.45; // detik talinya terkait lagi saat digulir naik
-const ULANG = 'WORK EXPERIENCE  •  '.repeat(16);
 
 export function mulaiKeExperience(ruang) {
   const about = document.getElementById('biodata'),
@@ -22,7 +22,7 @@ export function mulaiKeExperience(ruang) {
     tali = about?.querySelector('.about-lanyard'),
     kartu = tali?.querySelector('.lanyard-kartu'),
     asal = kartu?.querySelector('.about-profile-card'),
-    tujuan = exp?.querySelector('.exp-card');
+    tujuan = exp?.querySelector('.exp-gantung');
   if (!tujuan || !asal || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   ruang.classList.add('jalan');
   antar.p = 0;
@@ -30,21 +30,12 @@ export function mulaiKeExperience(ruang) {
   const lapis = document.createElement('div');
   lapis.className = 'ke-exp kb-lapis';
   lapis.setAttribute('aria-hidden', 'true');
-  // pitanya dua potong, supaya bagian akhirnya melintas di atas bagian awalnya
-  const potong = (n) =>
-    `<g><mask id="ke-exp-topeng${n}" maskUnits="userSpaceOnUse" x="-300" y="-300" width="6000" height="6000"><path stroke="#fff"/></mask><path class="blk"/><path class="dpn"/><path class="alas" id="ke-exp-jalur${n}"/><g mask="url(#ke-exp-topeng${n})"><text><textPath href="#ke-exp-jalur${n}">${ULANG}</textPath></text></g></g>`;
-  lapis.innerHTML = `<svg class="ke-exp-pita"><g class="jatuh"></g><path class="tutup gelap"/>${potong(1)}${potong(2)}<path class="tutup"/></svg>
+  lapis.innerHTML = `<svg class="ke-exp-pita"><g class="jatuh"></g></svg><canvas class="ke-exp-pita"></canvas>
     <div class="ke-exp-kartu"><div class="muka"></div><div class="balik"><b>Work<br>Experience</b></div></div>
     <div class="cur hd">${panah(...IRVAN)}</div><div class="cur hd">${panah(...POWER_BI)}</div>`;
-  const POTONG = [...lapis.querySelectorAll('.ke-exp-pita > g:not(.jatuh)')].map((g) => ({
-      garis: g.querySelectorAll('path:not(.alas)'),
-      alas: g.querySelector('.alas'),
-      teks: g.querySelector('text'),
-      huruf: g.querySelector('textPath'),
-      L: 1,
-    })),
-    TUTUP = lapis.querySelectorAll('.tutup'),
+  const PITA = buatPita(lapis.querySelector('canvas')),
     TALI = tali.querySelector('.lanyard-tali'),
+    TALI_EXP = exp.querySelector('.exp-tali'),
     JEPITAN = tali.querySelector('.lanyard-jepit'),
     JATUHAN = lapis.querySelector('.jatuh'),
     taliJatuh = buatTaliJatuh(TALI, JATUHAN),
@@ -73,23 +64,17 @@ export function mulaiKeExperience(ruang) {
       h = innerHeight,
       a = tali.getBoundingClientRect(),
       ax = a.left + a.width / 2,
-      kotak = tujuan.parentElement.getBoundingClientRect(),
-      ujung = kotak.left > 50 ? kotak.left - 28 : 0,
-      awalan = `M${ax} -90C${ax} ${h * 0.45} ${w * 0.12} ${h * 0.98} ${w * 0.45} ${h * 0.82}S${w * 1.06} ${h * 0.62} ${w * 0.84} ${h * 0.26}`,
-      lanjutan = `C${w * 0.62} ${-h * 0.1} ${w * 0.4} ${h * 0.06} ${w * 0.3} ${h * 0.48}S${ujung} ${h * 0.8} ${ujung} ${h * 1.2}`,
-      // potongan pertama diteruskan sedikit melewati sambungan, jadi lintasannya memakai seluruh garis
-      jalur = [awalan + lanjutan, `M${w * 0.84} ${h * 0.26}${lanjutan}`];
-    POTONG.forEach((g, i) => {
-      g.garis.forEach((e) => e.setAttribute('d', jalur[i]));
-      g.teks.style.fontSize = `${tebal * 0.46}px`;
-      g.teks.setAttribute('dy', tebal * 0.16);
-      g.L = g.garis[0].getTotalLength();
-    });
-    // hurufnya hanya mengikuti potongannya sendiri
-    POTONG[0].alas.setAttribute('d', awalan);
-    POTONG[1].alas.setAttribute('d', jalur[1]);
-    panjang = POTONG[0].L;
-    POTONG[0].L -= POTONG[1].L;
+      k = tujuan.getBoundingClientRect(),
+      // pitanya berakhir di tempat tali Experience mulai turun (experience/tali.js)
+      ujung = modeHp() ? 0 : k.left + k.width / 2,
+      lengkung = [
+        [ax, -90, ax, h * 0.45, w * 0.12, h * 0.98, w * 0.45, h * 0.82],
+        [w * 0.78, h * 0.66, w * 1.06, h * 0.62, w * 0.84, h * 0.26],
+        [w * 0.62, -h * 0.1, w * 0.4, h * 0.06, w * 0.3, h * 0.48],
+        [w * 0.2, h * 0.9, ujung, h * 0.8, ujung, h * 1.2],
+      ].flat();
+    // bagian akhirnya melintas di atas bagian awalnya
+    panjang = PITA.ukur(w, h, tebal, lengkung, 2);
     const m = asal.cloneNode(true);
     m.querySelectorAll('.kb-tunggu').forEach((e) => e.classList.remove('kb-tunggu'));
     m.querySelectorAll('[itemprop]').forEach((e) => e.removeAttribute('itemprop'));
@@ -130,9 +115,8 @@ export function mulaiKeExperience(ruang) {
       jalan = (mulai && p < 1) || tahan;
     antar.p = p;
     antar.jalan = !!mulai && p < 1;
-    exp.classList.toggle('exp-mendarat', p > 0.9);
     kartu.style.visibility = TALI.style.visibility = mulai ? 'hidden' : '';
-    tujuan.style.visibility = p < 0.9 ? 'hidden' : '';
+    tujuan.style.visibility = TALI_EXP.style.visibility = p < 0.9 ? 'hidden' : '';
     pasang(jalan);
     lalu = jalan ? 1 : 0;
     if (!jalan) return;
@@ -142,11 +126,11 @@ export function mulaiKeExperience(ruang) {
       r = tali.getBoundingClientRect(),
       hp = modeHp();
 
-    const m = new DOMMatrix(getComputedStyle(kartu).transform),
-      lw = asal.offsetWidth,
+    const lw = asal.offsetWidth,
       lh = asal.offsetHeight,
       // menempel di lanyard aslinya selama belum jauh; sesudah talinya lepas, kartunya tidak lagi ikut halaman
       lekat = adegan || langsung ? 0 : 1 - antara(p, 0, 0.1),
+      m = lekat ? new DOMMatrix(getComputedStyle(kartu).transform) : { a: 1, b: 0 },
       asli = kartu.getBoundingClientRect(),
       ax = campur(r.left + r.width / 2, asli.left + asli.width / 2, lekat),
       tengah = r.top + kartu.offsetTop + lh / 2,
@@ -166,50 +150,21 @@ export function mulaiKeExperience(ruang) {
       balik = 180 * halus(antara(p, 0.26, 0.56)),
       lebar = campur(lw, k.width, halus(antara(p, 0.56, 0.95))),
       tinggi = campur(lh, k.height, halus(antara(p, 0.56, 0.95))),
-      putih = halus(antara(p, 0.7, 0.9)),
       { x, y, putar } = kartuJatuh(x0, y0, putar0, asli, sudut0);
     // pitanya mulai dari balik kartu, tempat talinya terkulai; di HP dari atas layar
     const pangkal = hp ? Math.max(0, r.top + kartu.offsetTop + 90) : Math.max(0, y),
       pita = campur(13, tebal, halus(antara(p, 0.06, 0.32))),
       kepala = campur(pangkal, panjang, halus(antara(p, 0.05, 0.62))),
       ekor = campur(hp ? pangkal * 0.62 : pangkal, panjang, halus(antara(p, hp ? 0.42 : 0.2, 0.96)));
-    POTONG.forEach((g, i) => {
-      // sedikit dilebihkan di sambungan, supaya tidak ada celah
-      const awal = i ? POTONG[0].L : 0,
-        a = Math.max(0, ekor - awal),
-        b = Math.max(0, kepala - awal);
-      g.teks.style.opacity = antara(p, 0.18, 0.28);
-      g.garis.forEach((e) => {
-        e.style.strokeWidth = pita;
-        // bayangan potongan kedua mulai sedikit lebih jauh, supaya tidak menggaris di sambungan
-        const blk = e.classList.contains('blk'),
-          m = i && blk ? Math.max(a, 18) : a,
-          n = i ? b : Math.min(b, g.L + (blk ? 24 : 3));
-        e.style.strokeDasharray = `0 ${m} ${Math.max(0, n - m)} ${panjang * 2}`;
-        e.style.visibility = n - m > 0.5 ? '' : 'hidden';
-      });
-      g.huruf.setAttribute('startOffset', campur(-1100, -80, p) - awal);
-    });
-    // kedua ujung pitanya membulat rapi: setengah lingkaran yang menghadap keluar
-    const ujung = (di, arah) => {
-      if (di < 1 || di > panjang - 1) return '';
-      const a = POTONG[0].garis[0].getPointAtLength(di),
-        b = POTONG[0].garis[0].getPointAtLength(di - arah * 3),
-        d = Math.hypot(a.x - b.x, a.y - b.y) || 1,
-        j = pita / 2,
-        [ux, uy] = [(a.x - b.x) / d, (a.y - b.y) / d],
-        [x, y] = [a.x - ux, a.y - uy];
-      return `M${x + uy * j} ${y - ux * j}A${j} ${j} 0 0 1 ${x - uy * j} ${y + ux * j}Z`;
-    };
-    const tutup = kepala - ekor > 1 ? ujung(ekor, -1) + ujung(kepala, 1) : '';
-    TUTUP.forEach((e) => e.setAttribute('d', tutup));
+    PITA.gambar({ ekor, kepala, pita, awalTeks: campur(-1100, -80, p) });
 
     KARTU.style.transform = `translate(${x}px,${y}px) rotate(${putar}deg) rotateY(${balik}deg)`;
-    BALIK.style.width = `${lebar}px`;
-    BALIK.style.height = `${tinggi}px`;
-    BALIK.style.backgroundColor = `color-mix(in srgb, #fff ${putih * 100}%, #dc2626)`;
-    JUDUL.style.fontSize = `${Math.min(64, lebar * 0.16)}px`;
-    JUDUL.style.opacity = 1 - antara(p, 0.66, 0.8);
+    if (balik >= 90) {
+      BALIK.style.width = `${Math.round(lebar)}px`;
+      BALIK.style.height = `${Math.round(tinggi)}px`;
+      JUDUL.style.transform = `scale(${(Math.min(64, lebar * 0.16) / 64).toFixed(3)})`;
+      JUDUL.style.opacity = 1 - antara(p, 0.66, 0.8);
+    }
     MUKA.style.visibility = balik < 90 ? '' : 'hidden';
     BALIK.style.visibility = balik < 90 ? 'hidden' : '';
     KARTU.style.opacity = tunggu ? 1 : 1 - antara(p, 0.9, 1);
@@ -218,15 +173,15 @@ export function mulaiKeExperience(ruang) {
     const cos = Math.abs(Math.cos((balik * Math.PI) / 180)),
       g = (putar * Math.PI) / 180,
       datang = adegan ? halus(antara(adegan.t, 0, JATUH)) : 1,
-      ada = (adegan ? datang : antara(p, 0.02, 0.1)) * (1 - antara(p, 0.88, 0.97));
+      // 0 = memegang kartu, 1 = di luar tepi layar
+      menjauh = adegan ? 1 - datang : 1 - halus(antara(p, 0, 0.1)) + halus(antara(p, 0.86, 0.98));
     KURSOR.forEach((c, i) => {
-      // datang dari samping, sampai tepat saat kartunya tertangkap
-      const jauh = (1 - datang) * (i ? 260 : -260),
-        ox = (i ? 0.36 : -0.4) * lebar * cos + jauh,
-        oy = (i ? 0.4 : -0.36) * tinggi - Math.abs(jauh) * 0.4,
-        tx = Math.min(w - (w < 768 ? 96 : 130), x + ox * Math.cos(g) - oy * Math.sin(g));
-      c.style.transform = `translate(${tx}px,${Math.min(h - 50, y + ox * Math.sin(g) + oy * Math.cos(g))}px)`;
-      c.style.opacity = ada;
+      // datang dari tepi layar, sampai tepat saat kartunya tertangkap, dan pergi lewat tepi yang sama
+      const ox = (i ? 0.36 : -0.4) * lebar * cos,
+        oy = (i ? 0.4 : -0.36) * tinggi,
+        tx = Math.min(w - (w < 768 ? 96 : 130), x + ox * Math.cos(g) - oy * Math.sin(g)),
+        ty = Math.min(h - 50, y + ox * Math.sin(g) + oy * Math.cos(g));
+      c.style.transform = `translate(${campur(tx, i ? w + 40 : -170, menjauh)}px,${ty - menjauh * 90}px)`;
     });
   };
 
@@ -284,8 +239,33 @@ export function mulaiKeExperience(ruang) {
     return { x: letak.x, y: letak.y, putar: letak.putar };
   };
 
+  // Berjalan secepat layarnya (60, 90, 120, atau 144 kali per detik). Kalau perangkatnya tidak terkejar, detail pitanya diturunkan.
+  let periode = 1000 / 60,
+    telat = 0;
+  const pantau = (ms) => {
+    if (ms <= 0 || ms > 200) return;
+    if (ms < periode) periode += (ms - periode) * 0.15;
+    telat = Math.max(0, telat + (ms > Math.max(periode, 6.5) * 1.6 ? 1 : -0.4));
+    if (telat < 10) return;
+    telat = 0;
+    PITA.ringankan();
+  };
+  // Gulirannya berhenti padahal kartunya sudah hampir sampai: kartunya mendarat sendiri, tidak menggantung menunggu digulir lagi
+  const HAMPIR = 0.6,
+    DIAM = 220; // milidetik
+  let gulirLalu = 0,
+    arah = 1,
+    y0 = scrollY,
+    mendarat = false;
+  const saatGulir = () => {
+    arah = scrollY === y0 ? arah : Math.sign(scrollY - y0);
+    y0 = scrollY;
+    gulirLalu = performance.now();
+    bangunkan();
+  };
   const putarFrame = (kini) => {
     raf = 0;
+    if (waktu && lalu) pantau(kini - waktu);
     const dt = Math.min(0.05, waktu ? (kini - waktu) / 1000 : 1 / 60);
     // Experience masih jauh di bawah: belum ada yang perlu digambar
     if (p === 0 && !lalu && exp.getBoundingClientRect().top > innerHeight * 1.5) {
@@ -294,9 +274,12 @@ export function mulaiKeExperience(ruang) {
     }
     waktu = kini;
     const m = maju(),
-      hp = modeHp(),
-      // di HP kartunya datang dari atas layar mengikuti jari, jadi tidak menutupi skill yang masih dibaca
-      t = m > 0.004 ? Math.max(m, hp ? 0 : TERTANGKAP) : 0;
+      hp = modeHp();
+    if (arah > 0 && m > HAMPIR && performance.now() - gulirLalu > DIAM) mendarat = true;
+    // digulir naik sedikit belum membuatnya terbang lagi
+    else if (m < 0.45) mendarat = false;
+    // di HP kartunya datang dari atas layar mengikuti jari, jadi tidak menutupi skill yang masih dibaca
+    const t = mendarat && m > 0.004 ? 1 : m > 0.004 ? Math.max(m, hp ? 0 : TERTANGKAP) : 0;
     if (t && p === 0 && !hp && !adegan && terkait === 1) {
       const y = kartu.getBoundingClientRect().top;
       // hanya kalau talinya memang sedang terlihat, bukan sesudah lompatan menu
@@ -338,7 +321,7 @@ export function mulaiKeExperience(ruang) {
   const bangunkan = () => {
     raf ||= requestAnimationFrame(putarFrame);
   };
-  addEventListener('scroll', bangunkan, { passive: true });
+  addEventListener('scroll', saatGulir, { passive: true });
   addEventListener('resize', bangunkan);
   bangunkan();
   const lepasMendarat = pasangMendarat({
@@ -347,13 +330,12 @@ export function mulaiKeExperience(ruang) {
   });
   return () => {
     lepasMendarat();
-    removeEventListener('scroll', bangunkan);
+    removeEventListener('scroll', saatGulir);
     removeEventListener('resize', bangunkan);
     cancelAnimationFrame(raf);
     lapis.remove();
     ruang.classList.remove('jalan');
-    exp.classList.remove('exp-mendarat');
-    kartu.style.visibility = TALI.style.visibility = tujuan.style.visibility = '';
+    kartu.style.visibility = TALI.style.visibility = tujuan.style.visibility = TALI_EXP.style.visibility = '';
     Object.assign(antar, { p: 1, jalan: false });
   };
 }

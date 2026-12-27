@@ -1,6 +1,6 @@
 // Kartu yang bergantung pada tali lanyard, dipakai kartu profil About dan kartu About Me di hero (hero/lanyardHero.js): bisa ditarik mouse, jari, atau kursor tim, lalu mengayun balik.
 // Talinya rangkaian titik; kartunya batang kaku dari penjepit (P) ke badan kartu (Q). Hitungannya berhenti saat kartu di luar layar.
-import { modeHp, tirai, usil } from '../hero/alat';
+import { antar, modeHp, tirai, usil } from '../hero/alat';
 
 const RUAS = 8;
 const LANGKAH = 1 / 120,
@@ -127,9 +127,15 @@ export function buatLanyard(akar, opsi = {}) {
     Q.y += (dy * t) / b;
   };
 
-  const lengkung = (geser) => helai(titik, geser);
+  // letak di antara dua hitungan terakhir, supaya geraknya rata di layar 90, 120, atau 144 Hz
   const gambar = () => {
-    const sudut = Math.atan2(P.x - Q.x, Q.y - P.y);
+    const a = jepit(sisa / LANGKAH, 0, 1),
+      letak = (t) => ({ x: t.lx + (t.x - t.lx) * a, y: t.ly + (t.y - t.ly) * a }),
+      T = titik.map(letak),
+      lengkung = (geser) => helai(T, geser),
+      P = T[RUAS],
+      q = letak(Q);
+    const sudut = Math.atan2(P.x - q.x, q.y - P.y);
     KARTU.style.transform = `translate(${(P.x - pusat.x).toFixed(2)}px,${(P.y - pusat.y).toFixed(2)}px) rotate(${sudut.toFixed(4)}rad)`;
     BELAKANG.setAttribute('d', lengkung(bukaan));
     opsi.balik?.setAttribute('d', lengkung(bukaan));
@@ -143,6 +149,16 @@ export function buatLanyard(akar, opsi = {}) {
     gerakLalu = 0;
   const putar = (t) => {
     raf = 0;
+    // sedang digantikan kartu yang terbang ke Experience, atau tidak terlihat di balik transisi hero: tidak perlu dihitung
+    if (
+      diHero
+        ? !tirai.kartuHero && !pegangan
+        : (antar.jalan && antar.p > 0.12) || (tirai.tutup && !tirai.singkap)
+    ) {
+      lalu = t;
+      if (tampak) raf = requestAnimationFrame(putar);
+      return;
+    }
     if (hemat && !pegangan && gerakLalu < 0.12 && (lewati = !lewati)) {
       raf = requestAnimationFrame(putar);
       return;
@@ -151,8 +167,6 @@ export function buatLanyard(akar, opsi = {}) {
     lalu = t;
     let gerak = 0;
     berangin = !tenang && !usil.mati && boleh();
-    // masih tertutup hero: tidak perlu dihitung
-    if (!diHero && tirai.tutup && !tirai.singkap) sisa = 0;
     while (sisa >= LANGKAH) {
       maju();
       sisa -= LANGKAH;

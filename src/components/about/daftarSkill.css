@@ -1,7 +1,6 @@
-/* Tech stack di About: baris per kelompok yang dipisah garis tangan (DaftarSkill.jsx).
-   Tulisan dan ikonnya gelap; merah hanya di judul dan pada skill yang sedang disentuh. */
+/* Tech stack di About: nama kelompok di kiri, pil skill dengan logo berwarna di kanan (DaftarSkill.jsx) */
 .skill-judul {
-  margin: 0 0 0.9rem;
+  margin: 0 0 1.4rem;
   color: #1d252c;
   font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
@@ -18,93 +17,80 @@
   list-style: none;
 }
 .skill-daftar {
+  display: grid;
+  gap: 1.15rem;
   color: #1d252c;
+  container-type: inline-size;
 }
 .skill-baris {
-  position: relative;
   display: grid;
-  gap: 0.35rem;
-  padding: 1.15rem 0 1.25rem;
-}
-.skill-garis {
-  position: absolute;
-  top: -5px;
-  left: 0;
-  width: 100%;
-  height: 10px;
-}
-.skill-garis path {
-  fill: none;
-  stroke: #1d252c;
-  stroke-opacity: 0.4;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+  gap: 0.6rem;
 }
 .skill-baris h4 {
+  display: flex;
+  width: max-content;
   margin: 0;
-  color: #53606a;
-  font-size: 1rem;
-  font-weight: 700;
+  align-items: center;
+  gap: 0.55rem;
+  color: #1d252c;
+  font-size: 1.02rem;
+  font-weight: 600;
   line-height: 1.5;
+  white-space: nowrap;
 }
-/* skill mengalir mengikuti panjang namanya; balance membagi rata, jadi tidak ada yang tertinggal sendirian */
+.skill-baris h4 i {
+  width: 1.3rem;
+  color: #dc2626;
+  text-align: center;
+}
 .skill-baris ul {
-  margin-right: -1.6rem;
-  text-wrap: balance;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
 }
 .skill-baris li {
   display: inline-flex;
-  margin-right: 1.6rem;
+  padding: 0.42rem 0.95rem 0.42rem 0.65rem;
   align-items: center;
-  gap: 0.55rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1.75;
-  vertical-align: top;
-  letter-spacing: -0.015em;
+  gap: 0.5rem;
+  border: 1px solid rgba(45, 55, 65, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
   white-space: nowrap;
-  transition: color 0.2s;
+  transition:
+    transform 0.25s,
+    border-color 0.25s,
+    box-shadow 0.25s;
 }
 .skill-baris li i {
-  color: #53606a;
+  min-width: 1.3rem;
+  color: var(--warna);
   font-size: 1.15rem;
-  transition:
-    color 0.2s,
-    transform 0.35s cubic-bezier(0.3, 2.2, 0.5, 1);
+  text-align: center;
 }
-@media (min-width: 1024px) {
-  .skill-baris li {
-    font-size: 1.35rem;
-  }
-  .skill-baris li i {
-    font-size: 1.25rem;
-  }
-}
-@media (min-width: 1280px) {
+/* diukur dari lebar kolomnya, bukan lebar layar */
+@container (min-width: 34rem) {
   .skill-baris {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    align-items: center;
     gap: 1rem;
   }
-  .skill-baris h4 {
-    padding-top: 0.35rem;
-  }
 }
-
 @media (hover: hover) {
-  .skill-baris li:hover,
-  .skill-baris li:hover i {
-    color: #dc2626;
-  }
-  .skill-baris li:hover i {
-    transform: translateY(-3px) rotate(-10deg) scale(1.18);
+  .skill-baris li:hover {
+    border-color: var(--warna);
+    box-shadow: 0 4px 14px rgba(29, 37, 44, 0.1);
+    transform: translateY(-2px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skill-baris li i {
+  .skill-baris li {
     transition: none;
   }
-  .skill-baris li:hover i {
+  .skill-baris li:hover {
     transform: none;
   }
 }

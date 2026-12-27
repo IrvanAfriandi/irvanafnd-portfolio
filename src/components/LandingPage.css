@@ -8,17 +8,17 @@
   }
 }
 /* ruang gulir transisi hero ke About: hero diam di layar, About sudah menunggu di baliknya pada posisi mendaratnya */
-#beranda:has(.berjalan) {
+#beranda.ruang-transisi {
   --jarak: calc(var(--tinggi-hero) * 1.5);
   height: calc(var(--tinggi-hero) + var(--jarak));
   margin-bottom: calc(120px - var(--tinggi-hero) - var(--jarak));
 }
-#beranda:has(.berjalan) + .about-ruang::after {
+#beranda.ruang-transisi + .about-ruang::after {
   content: '';
   display: block;
   height: calc(var(--tinggi-hero) * 1.5);
 }
-#beranda:has(.berjalan) + .about-ruang #biodata {
+#beranda.ruang-transisi + .about-ruang #biodata {
   position: sticky;
   top: 120px;
 }
@@ -234,16 +234,11 @@
 }
 .hero-studio .build .ro {
   opacity: 0;
-  translate: -14px 0;
-  transition:
-    opacity 0.3s,
-    translate 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .hero-studio .build .ro.ada {
   opacity: 1;
-  translate: 0;
 }
-.hero-studio .build .ct {
+.hero-studio .build .ct > * {
   opacity: 0;
 }
 .hero-studio .seret:not(.judul):not(.nm),
@@ -282,7 +277,7 @@
 .hero-studio .gd {
   border: 0 dashed #dc262659;
   opacity: 0;
-  transition: opacity 0.3s 0.15s;
+  transition: opacity 0s 0.15s;
 }
 .hero-studio .ada .gd {
   opacity: 1;
@@ -290,9 +285,7 @@
 .hero-studio .pl2 {
   border: 1.5px solid var(--red);
   clip-path: inset(-8px 100% 100% -8px);
-  transition:
-    clip-path 0.34s cubic-bezier(0.3, 0, 0.2, 1),
-    opacity 0.12s;
+  transition: clip-path 0.34s cubic-bezier(0.3, 0, 0.2, 1);
 }
 .hero-studio .ada .pl2 {
   clip-path: inset(-8px -8px -34px -8px);
@@ -487,7 +480,6 @@
   z-index: 3;
   border: 1.5px solid var(--red);
   pointer-events: none;
-  transition: opacity 0.2s;
 }
 .hero-studio .sel::before,
 .hero-studio .sel::after {
@@ -506,6 +498,14 @@
   right: -5px;
   bottom: -5px;
 }
+.hero-studio .sel .karet {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--ink);
+}
 /* kursor */
 .hero-studio .tikus {
   position: absolute;
@@ -514,7 +514,6 @@
   z-index: 8;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.18s;
   will-change: transform;
 }
 .hero-studio .tikus.ada {
@@ -572,29 +571,20 @@
   box-shadow: 0 2px 8px #0003;
   transform-origin: left top;
   transition:
-    opacity 0.2s,
     translate 0.3s ease,
     top 0.3s ease,
     scale 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
 :is(.hero-studio, .kb-lapis) .cur.baru b {
-  opacity: 0;
-  scale: 0.2;
+  scale: 0;
 }
-:is(.hero-studio, .kb-lapis) .cur.ciut {
-  opacity: 0;
-  transition: opacity 0.16s 0.16s;
+:is(.hero-studio, .kb-lapis) .cur.ciut svg {
+  scale: 0;
+  transition: scale 0.16s 0.16s;
 }
 :is(.hero-studio, .kb-lapis) .cur.ciut b {
-  opacity: 0;
   scale: 0;
-  transition:
-    opacity 0.2s,
-    scale 0.26s cubic-bezier(0.5, -0.6, 0.7, 0.4);
-}
-:is(.hero-studio, .kb-lapis) .cur.pergi {
-  opacity: 0;
-  transition: opacity 0.2s 0.22s;
+  transition: scale 0.26s cubic-bezier(0.5, -0.6, 0.7, 0.4);
 }
 :is(.hero-studio, .kb-lapis) .cur.klik svg {
   scale: 0.8;
@@ -676,7 +666,6 @@
 :is(.hero-studio, .kb-lapis) .bug.pergi,
 .hero-studio .lunas.pergi {
   opacity: 0;
-  transition: opacity 0.3s;
 }
 .hero-studio .lunas {
   position: absolute;
@@ -805,7 +794,7 @@
 }
 .hero-studio .intro .ttk.on circle {
   opacity: 1;
-  transition: opacity 0.16s calc(var(--i) * 18ms);
+  transition: opacity 0s calc(var(--i) * 18ms);
 }
 /* kotak seleksi, label "Kamu", dan petunjuk putar ulang (hero/kanvas.js dan hero/ulang.js) */
 .hero-studio .pilih {
@@ -816,7 +805,6 @@
   border: 1.5px solid var(--red);
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.14s;
 }
 .hero-studio .pilih.ada {
   opacity: 1;
@@ -1093,6 +1081,9 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.hero-studio .bk .kb-kotak {
+  contain: layout;
+}
 /* merah sudah penuh: hero di belakangnya disembunyikan, jadi About terlihat begitu tirainya naik */
 .hero-studio.berjalan {
   position: sticky;
@@ -1229,7 +1220,7 @@
 .about-ruang {
   position: relative;
 }
-:is(.titik-awal, .titik-mendarat) {
+.titik-mendarat {
   position: absolute;
   top: calc(var(--tinggi-hero) * 1.5);
   left: 0;
@@ -1239,17 +1230,17 @@
   scroll-margin-top: 20px;
 }
 /* position: sticky dan scroll-snap hanya jalan kalau html sendiri tidak punya overflow; body tetap memotong yang melebar */
-html:has(.about-ruang) {
+html.punya-about {
   overflow: visible;
 }
-.titik-awal {
-  top: 0;
-}
 html.berhenti-di-about {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
 }
-.berhenti-di-about .titik-awal,
 .berhenti-di-about .titik-mendarat {
   scroll-snap-align: start;
   scroll-snap-stop: always;
+}
+/* About masih tertutup hero: hiasannya tidak perlu berputar */
+.di-balik .about-avatar-ring {
+  animation-play-state: paused;
 }

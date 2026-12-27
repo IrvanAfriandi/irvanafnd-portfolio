@@ -39,10 +39,10 @@ export function buatFoto(hero) {
           y = atas + p * (tinggi - atas);
         daftar.forEach((e) => (e.style.clipPath = `inset(0 0 ${Math.max(0, tinggi - y)}px 0)`));
       };
-    await o.datang(x, buka ? atas : dasar, 720);
+    await o.datang(x, buka ? atas : dasar);
     await o.klik();
     ikut();
-    await o.ayun(x, buka ? dasar : atas, 1100, buka ? 0.05 : -0.05, ikut);
+    await o.ayun(x, buka ? dasar : atas, buka ? 0.05 : -0.05, ikut);
   };
   const batas = (y) => (hero.G.hp ? (y * 1.617 + 301) * hero.G.k : y * hero.G.k); // y memakai piksel gambar laptop
   const gantiJas = async (A) => {

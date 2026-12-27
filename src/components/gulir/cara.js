@@ -1,6 +1,9 @@
 // Kumpulan cara membuat elemen. Tiap fungsi menghasilkan satu "langkah" untuk ./bangun.js.
-// Satu langkah selalu digarap satu tim (`tim` = jumlah kursor), dan `ks` adalah kursor-kursor tim itu.
+// Satu langkah = satu komponen (tombol, pil, ikon, gambar) atau satu teks, dan selalu digarap satu kursor sampai selesai.
+// Hanya teks yang panjang yang boleh digarap beberapa kursor (`tim`). `ks` adalah kursor-kursor yang mengerjakannya.
+import { KURSOR_AI, lamaGerak, lamaKetik, layarDi, luarLayar, panah } from '../hero/alat';
 import { setelahDisentuh } from '../../utils/sentuhanPertama';
+import { tahanHuruf } from './huruf';
 
 const daftarEl = (e) => (e ? (e instanceof Element ? [e] : [...e]) : []);
 const jepit = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -12,9 +15,9 @@ const NS = 'http://www.w3.org/2000/svg';
 let nomor = 0;
 
 // kotak seleksi merah ala aplikasi desain
-const kotak = (alat) => {
+const kotak = (alat, terang = false) => {
   const e = document.createElement('div');
-  e.className = 'kb-kotak';
+  e.className = terang ? 'kb-kotak terang' : 'kb-kotak';
   e.innerHTML = '<u></u><u></u><u></u><u></u>';
   e.style.visibility = 'hidden'; // sampai diatur pertama kali
   alat.tambah(e);
@@ -23,8 +26,7 @@ const kotak = (alat) => {
       e.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(0, w)}px;height:${Math.max(0, h)}px`;
     },
     lepas() {
-      e.classList.add('pergi');
-      setTimeout(() => e.remove(), 300);
+      e.remove();
     },
   };
 };
@@ -40,60 +42,68 @@ const bareng = async (ks, tugas) => {
     }),
   );
 };
-const klikSemua = (ks) => Promise.all(ks.map((k) => k.klik()));
 
-// Dua kursor menarik pojok yang berlawanan; elemennya terbuka mengikuti kotak di antara keduanya.
-const bukaKotak = (e, K, r, [a, b], sudut = '0px') => {
-  const x0 = jepit(a.x - r.x, 0, r.w),
-    y0 = jepit(a.y - r.y, 0, r.h),
-    x1 = jepit(b.x - r.x, x0, r.w),
-    y1 = jepit(b.y - r.y, y0, r.h);
-  K.atur(r.x + x0, r.y + y0, x1 - x0, y1 - y0);
-  e.style.clipPath = `inset(${y0}px ${r.w - x1}px ${r.h - y1}px ${x0}px round ${sudut})`;
+// berhenti di (x, y) dengan label di sisi yang kosong
+const tunggu = (k, alat, x, y, lk) => {
+  alat.sisihkan(k, x, y);
+  return k.ayun(x, y, lk);
 };
 
-async function hapusBingkai(ks, alat) {
+// Komponen utuh: kursornya menarik kotaknya dari pojok ke pojok, lalu mengetik tulisannya di dalam kotak itu.
+const bukaKotak = (e, K, r, k, sudut = '0px') => {
+  const w = jepit(k.x - r.x, 0, r.w),
+    h = jepit(k.y - r.y, 0, r.h);
+  K.atur(r.x, r.y, w, h);
+  e.style.clipPath = `inset(0 ${r.w - w}px ${r.h - h}px 0 round ${sudut})`;
+};
+export async function hapusBingkai([k], alat) {
   const e = this.target[0],
     r = alat.ukur(e),
-    K = kotak(alat),
-    cx = r.x + r.w / 2,
-    cy = r.y + r.h / 2,
-    lama = jepit((r.w + r.h) * 0.45, 260, 480);
+    K = kotak(alat);
   K.atur(r.x, r.y, r.w, r.h);
-  await bareng(ks.slice(0, 2), (k, i) => k.ayun(r.x + i * r.w, r.y + i * r.h, 200, 0.08));
-  await bareng(ks.slice(0, 2), (k) => k.ayun(cx, cy, lama, 0.05, () => bukaKotak(e, K, r, ks)));
+  await k.ayun(r.x + r.w, r.y + r.h, 0.08);
+  await k.ayun(r.x, r.y, 0.04, () => bukaKotak(e, K, r, k));
 }
-
-export const bingkai = (el, opsi = {}) => ({
-  target: daftarEl(el),
-  tim: 2,
-  hapus: hapusBingkai,
-  ...opsi,
-  async main(ks, alat) {
-    const e = this.target[0],
-      r = alat.ukur(e),
-      sudut = getComputedStyle(e).borderTopLeftRadius,
-      cx = r.x + r.w / 2,
-      cy = r.y + r.h / 2,
-      dua = ks.slice(0, 2);
-    await bareng(dua, (k, i) =>
-      k.datang(cx + (i ? 1 : -1) * r.w * 0.17, cy + (i ? 1 : -1) * r.h * 0.17, opsi.datang || 460),
-    );
-    await klikSemua(dua);
-    const K = kotak(alat),
-      buka = () => bukaKotak(e, K, r, ks, sudut);
-    muncul(e);
-    buka();
-    const lama = jepit((r.w + r.h) * 0.75, 420, 820);
-    await bareng(dua, (k, i) =>
-      k.ayun(i ? r.x + r.w + 2 : r.x - 2, i ? r.y + r.h + 2 : r.y - 2, lama + i * 60, 0.05, buka),
-    );
-    e.style.removeProperty('clip-path');
-    K.atur(r.x, r.y, r.w, r.h);
-    K.lepas();
-    if (opsi.lalu) await opsi.lalu(ks, alat);
-  },
-});
+export const komponen = (el, opsi = {}) => {
+  let huruf;
+  const lepas = () => huruf?.lepas();
+  return {
+    target: daftarEl(el),
+    kecil: true,
+    siapkan: lepas,
+    akhir: lepas,
+    ...opsi,
+    async main([k], alat) {
+      const e = this.target[0],
+        r = alat.ukur(e),
+        sudut = getComputedStyle(e).borderTopLeftRadius;
+      await k.datang(r.x, r.y);
+      await k.klik();
+      const K = kotak(alat),
+        buka = () => bukaKotak(e, K, r, k, sudut);
+      huruf = tahanHuruf(e);
+      huruf.ketik(0);
+      buka();
+      muncul(e);
+      await k.ayun(r.x + r.w, r.y + r.h, 0.05, buka);
+      e.style.removeProperty('clip-path');
+      K.atur(r.x, r.y, r.w, r.h);
+      if (huruf.jumlah) {
+        await tunggu(k, alat, r.x + r.w + 4, r.y + r.h + 3);
+        await alat.A.anim(lamaKetik(huruf.jumlah), huruf.ketik, true);
+      }
+      K.lepas();
+      lepas();
+    },
+    async hapus(ks, alat) {
+      huruf = tahanHuruf(this.target[0]);
+      const r = alat.ukur(this.target[0]);
+      await tunggu(ks[0], alat, r.x + r.w + 4, r.y + r.h + 3, 0.08);
+      if (huruf.jumlah) await alat.A.anim(lamaKetik(huruf.jumlah), (q) => huruf.ketik(1 - q), true);
+      await hapusBingkai.call(this, ks, alat);
+    },
+  };
+};
 
 const barisTeks = (e) => {
   const R = document.createRange(),
@@ -134,19 +144,51 @@ const bagiBaris = (baris, n) => {
   );
 };
 
-// Menghapus teks dari huruf terakhir, seperti menahan tombol backspace.
+// batas kotak teks: sedikit lebih besar dari tulisannya
+const batasTeks = (r, baris) => {
+  const x0 = Math.min(...baris.map((q) => q.x0)) - 9,
+    x1 = Math.max(...baris.map((q) => q.x1)) + 9,
+    y0 = baris[0].y - 5,
+    y1 = Math.max(...baris.map((q) => q.y + q.h)) + 5;
+  return { x: r.x + x0, y: r.y + y0, w: x1 - x0, h: y1 - y0 };
+};
+// tulisan terang berarti latarnya merah atau gelap, jadi kotaknya putih
+const tulisanTerang = (warna) => {
+  const [m, h, b] = warna.match(/[\d.]+/g).map(Number);
+  return m * 0.3 + h * 0.6 + b * 0.1 > 170;
+};
+const karet = (alat, warna) => {
+  const e = document.createElement('i');
+  e.className = 'kb-karet';
+  e.style.background = warna;
+  e.style.visibility = 'hidden';
+  alat.tambah(e);
+  return {
+    atur(x, y, h) {
+      e.style.visibility = '';
+      e.style.height = `${h}px`;
+      e.style.transform = `translate(${x}px,${y}px)`;
+    },
+    lepas: () => e.remove(),
+  };
+};
+
+// Menghapus teks dari huruf terakhir, seperti menahan tombol backspace, lalu kotaknya ikut dibuang.
 async function hapusTeks(ks, alat) {
   const e = this.target[0],
     r = alat.ukur(e),
     { baris } = barisTeks(e);
   if (!baris.length) return;
   const maju = baris.map((q) => q.x1 + 12),
-    bagian = bagiBaris(baris, ks.length);
+    bagian = bagiBaris(baris, ks.length),
+    K = kotak(alat, tulisanTerang(getComputedStyle(e).color)),
+    z = batasTeks(r, baris);
+  K.atur(z.x, z.y, z.w, z.h);
   await bareng(ks.slice(0, bagian.length), async (k, i) => {
     for (const q of bagian[i].reverse()) {
       const y = r.y + q.y + q.h * 0.7;
-      await k.ayun(r.x + q.x1, y, 170, 0.08);
-      await k.ayun(r.x + q.x0, y, jepit((q.x1 - q.x0) * 0.8, 160, 340), 0, () => {
+      await k.ayun(r.x + q.x1, y, 0.08);
+      await k.ayun(r.x + q.x0, y, 0, () => {
         maju[q.no] = k.x - r.x;
         bukaTeks(e, baris, maju);
       });
@@ -154,97 +196,84 @@ async function hapusTeks(ks, alat) {
       bukaTeks(e, baris, maju);
     }
   });
+  K.lepas();
 }
 
-// Menulis teks; kalau barisnya banyak, tiap kursor mengetik bagiannya sendiri pada waktu yang sama.
+// Menulis teks seperti di aplikasi desain: kursor pertama menarik kotak teksnya, lalu isinya diketik di dalam kotak itu.
+// Selama mengetik kursornya menunggu di tepi bawah kotak supaya tidak menutupi hurufnya. Kalau barisnya banyak,
+// tiap kursor mengetik bagiannya sendiri pada waktu yang sama.
+const tulisDiKotak = async (ks, e, alat) => {
+  const r = alat.ukur(e),
+    { baris } = barisTeks(e);
+  if (!baris.length) return muncul(e);
+  const maju = baris.map(() => -99),
+    bagian = bagiBaris(baris, ks.length),
+    warna = getComputedStyle(e).color,
+    z = batasTeks(r, baris),
+    K = kotak(alat, tulisanTerang(warna));
+  let siap = false;
+  await bareng(ks.slice(0, bagian.length), async (k, i) => {
+    const C = karet(alat, warna);
+    if (!i) {
+      await k.datang(z.x, z.y);
+      await k.klik();
+      await k.ayun(z.x + z.w, z.y + z.h, 0.04, () => K.atur(z.x, z.y, k.x - z.x, k.y - z.y));
+      K.atur(z.x, z.y, z.w, z.h);
+      bukaTeks(e, baris, maju);
+      if (e.classList.contains('kb-tunggu')) muncul(e);
+      siap = true;
+      await tunggu(k, alat, z.x + z.w + 6, z.y + z.h + 5);
+    } else {
+      await tunggu(k, alat, z.x + z.w * (i > 1 ? 0.55 : 0.1), z.y + z.h + 5, 0.1);
+      while (!siap) await k.diam(50);
+    }
+    for (const [n, q] of bagian[i].entries()) {
+      const huruf = Math.max(6, q.h * 0.42);
+      C.atur(r.x + q.x0, r.y + q.y, q.h);
+      await k.diam(n ? 30 : 80);
+      await alat.A.anim(
+        lamaKetik((q.x1 - q.x0) / huruf),
+        (m) => {
+          maju[q.no] = Math.ceil(((q.x1 - q.x0) * m) / huruf) * huruf + q.x0;
+          bukaTeks(e, baris, maju);
+          C.atur(r.x + Math.min(maju[q.no], q.x1 + 2), r.y + q.y, q.h);
+        },
+        true,
+      );
+      maju[q.no] = q.x1 + 12;
+      bukaTeks(e, baris, maju);
+    }
+    C.lepas();
+  });
+  e.style.removeProperty('clip-path');
+  K.lepas();
+};
 export const ketik = (el, opsi = {}) => ({
   target: daftarEl(el),
-  tim: 2,
   hapus: hapusTeks,
   ...opsi,
-  async main(ks, alat) {
-    const e = this.target[0],
-      r = alat.ukur(e),
-      { baris } = barisTeks(e);
-    if (!baris.length) return;
-    const maju = baris.map(() => -99),
-      bagian = bagiBaris(baris, ks.length),
-      laju = opsi.laju || 1.15; // milidetik per piksel
-    let mulai = false;
-    await bareng(ks.slice(0, bagian.length), async (k, i) => {
-      for (const [n, q] of bagian[i].entries()) {
-        const y = r.y + q.y + q.h * 0.7;
-        if (n) await k.ayun(r.x + q.x0, y, 200, 0.08);
-        else {
-          await k.datang(r.x + q.x0, y, 460 + i * 60);
-          await k.klik();
-          if (!mulai) {
-            mulai = true;
-            bukaTeks(e, baris, maju);
-            muncul(e);
-          }
-        }
-        const huruf = Math.max(6, q.h * 0.42);
-        await k.ayun(r.x + q.x1 + 6, y, jepit((q.x1 - q.x0) * laju, 220, 620), 0, () => {
-          maju[q.no] = Math.ceil((k.x - r.x - q.x0) / huruf) * huruf + q.x0;
-          bukaTeks(e, baris, maju);
-        });
-        maju[q.no] = q.x1 + 12;
-        bukaTeks(e, baris, maju);
-      }
-    });
-    e.style.removeProperty('clip-path');
+  main(ks, alat) {
+    return tulisDiKotak(ks, this.target[0], alat);
   },
 });
 
-// Judul bagian: satu kursor menulis, kursor kedua memasang kotak seleksi lalu mewarnai kata terakhir.
+// Kepala bagian: satu kursor menulis judulnya lalu mewarnai kata terakhirnya, kursor lain menulis label kecil di atasnya.
 export const judul = (header, opsi = {}) => {
   const j = header?.querySelector('.section-title, .we-title'),
     label = header?.querySelector('.section-label, .we-label'),
-    kata = j?.querySelector('span'),
-    tulis = ketik(j, { laju: 1.9 });
-  return {
-    target: [j, label].filter(Boolean),
-    tim: 2,
-    ...opsi,
-    async hapus(ks, alat) {
-      label?.animate({ opacity: [1, 0] }, { duration: 420, fill: 'forwards' });
-      const r = alat.ukur(kata || j),
-        K = kotak(alat);
-      await bareng(ks.slice(0, 2), async (k, i) => {
-        if (!i) return hapusTeks.call({ target: [j] }, [k], alat);
-        await k.ayun(r.x - 7, r.y + r.h + 2, 170, 0.1);
-        await k.ayun(r.x + r.w + 7, r.y - 2, 260, 0.05, () =>
-          K.atur(r.x - 7, k.y, k.x - r.x + 7, r.y + r.h + 2 - k.y),
-        );
-      });
-    },
-    siapkan() {
-      j?.classList.add('kb-polos');
-      label?.getAnimations().forEach((a) => a.cancel());
-    },
-    akhir: () => j?.classList.remove('kb-polos'),
-    async main(ks, alat) {
-      if (label) {
-        muncul(label);
-        label.animate({ opacity: [0, 1] }, { duration: 420 });
-      }
-      const r = kata && alat.ukur(kata);
-      let K,
-        jadi = false;
-      await bareng(ks.slice(0, 2), async (k, i) => {
-        if (!i) {
-          await tulis.main.call({ target: [j] }, [k], alat);
-          jadi = true;
-          return;
-        }
+    kata = j?.querySelector('span');
+  return [
+    ketik(j, {
+      ...opsi,
+      siapkan: () => j?.classList.add('kb-polos'),
+      akhir: () => j?.classList.remove('kb-polos'),
+      async main([k], alat) {
+        const r = kata && alat.ukur(kata);
+        await tulisDiKotak([k], j, alat);
         if (!kata) return;
-        // teman satunya sudah menunggu di ujung kata, lalu menarik kotak seleksi begitu tulisannya jadi
-        await k.datang(r.x + r.w + 26, r.y + r.h + 12, 620);
-        while (!jadi) await k.diam(60);
-        await k.ayun(r.x + r.w + 7, r.y + r.h + 2, 130);
-        K = kotak(alat);
-        await k.ayun(r.x - 7, r.y - 2, 320, 0.06, () =>
+        await tunggu(k, alat, r.x + r.w + 7, r.y + r.h + 2, 0.1);
+        const K = kotak(alat);
+        await k.ayun(r.x - 7, r.y - 2, 0.06, () =>
           K.atur(k.x, k.y, r.x + r.w + 7 - k.x, r.y + r.h + 2 - k.y),
         );
         await k.klik();
@@ -252,235 +281,228 @@ export const judul = (header, opsi = {}) => {
         kata.animate({ scale: [0.94, 1.05, 1] }, { duration: 340, easing: 'ease-out' });
         await k.diam(160);
         K.lepas();
-      });
-    },
-  };
+      },
+    }),
+    ketik(label, {
+      ...opsi,
+      siapkan: () => label?.getAnimations().forEach((a) => a.cancel()),
+    }),
+  ];
 };
 
-// Membawa elemen bersama-sama: tiap kursor memegang sisi yang berbeda.
-export const seret = (el, { geser = () => [-400, 60], putar = 0, lama = 860, ...opsi } = {}) => {
-  // titik pegangan relatif terhadap pojok kiri atas elemen
-  const pegangan = (r, n) =>
-    n < 2
-      ? [[r.w * 0.4, r.h * 0.5]]
-      : [
-          [r.w * 0.12, r.h * 0.62],
-          [r.w * 0.86, r.h * 0.4],
-        ];
+// Geseran yang cukup jauh sampai elemennya benar-benar di luar layar, ke arah yang diminta.
+const sampaiLuar = (r, [dx, dy], { bawah, w }) =>
+  Math.abs(dx) < r.w * 0.3 && dy > 0
+    ? [dx, Math.max(dy, bawah - r.y + 40)]
+    : [dx < 0 ? Math.min(dx, -(r.x + r.w + 40)) : Math.max(dx, w - r.x + 40), dy];
+
+// Membawa elemen dari luar layar ke tempatnya.
+export const seret = (el, { geser = () => [-400, 60], putar = 0, ...opsi } = {}) => {
+  const pegangan = (r) => [r.w * 0.4, r.h * 0.5]; // relatif terhadap pojok kiri atas elemen
   return {
     target: daftarEl(el),
-    tim: 2,
     ...opsi,
-    async hapus(ks, alat) {
+    async hapus([k], alat) {
       const e = this.target[0],
         r = alat.ukur(e),
-        dua = ks.slice(0, 2),
-        P = pegangan(r, dua.length),
-        arah = Math.sign(geser(r)[0]) || 1;
-      await bareng(dua, (k, i) => k.ayun(r.x + P[i][0], r.y + P[i][1], 220, 0.08));
-      await bareng(dua, (k, i) =>
-        k.ayun(r.x + P[i][0] + arah * 240, r.y + P[i][1] + 100, 480, 0.06, (q) => {
-          if (i) return;
-          e.style.translate = `${k.x - r.x - P[0][0]}px ${k.y - r.y - P[0][1]}px`;
-          e.style.rotate = `${putar * q}deg`;
-          e.style.opacity = 1 - q * q * q;
-        }),
-      );
+        P = pegangan(r),
+        [dx, dy] = sampaiLuar(r, geser(r), layarDi(alat.lapis));
+      await k.ayun(r.x + P[0], r.y + P[1], 0.08);
+      await k.ayun(r.x + P[0] + dx, r.y + P[1] + dy, 0.06, (q) => {
+        e.style.translate = `${k.x - r.x - P[0]}px ${k.y - r.y - P[1]}px`;
+        e.style.rotate = `${putar * q}deg`;
+      });
     },
     akhir() {
       if (this.z !== undefined) this.target[0].style.zIndex = this.z;
     },
-    mulai(ukur, i, n) {
+    mulai(ukur) {
       const r = ukur(this.target[0]),
-        [dx, dy] = geser(r),
-        P = pegangan(r, n)[i];
-      return P && [r.x + P[0] + dx, r.y + P[1] + dy];
+        [dx, dy] = sampaiLuar(r, geser(r), ukur.layar()),
+        P = pegangan(r);
+      return [r.x + P[0] + dx, r.y + P[1] + dy];
     },
-    async main(ks, alat) {
+    async main([k], alat) {
       const e = this.target[0],
         r = alat.ukur(e),
-        dua = ks.slice(0, 2),
-        P = pegangan(r, dua.length),
-        [dx, dy] = geser(r),
-        tuju = (i, x = 0, y = 0) => [r.x + P[i][0] + x, r.y + P[i][1] + y];
-      if (dua.some((k, i) => Math.hypot(k.ax - tuju(i, dx)[0], k.ay - tuju(i, 0, dy)[1]) > 30))
-        await bareng(dua, (k, i) => k.ayun(...tuju(i, dx, dy), 460, 0.1));
+        P = pegangan(r),
+        [dx, dy] = sampaiLuar(r, geser(r), layarDi(alat.lapis)),
+        tuju = (x = 0, y = 0) => [r.x + P[0] + x, r.y + P[1] + y];
+      if (Math.hypot(k.ax - tuju(dx)[0], k.ay - tuju(0, dy)[1]) > 30) await k.ayun(...tuju(dx, dy), 0.1);
       const bawa = (q) => {
-        e.style.translate = `${dua[0].x - r.x - P[0][0]}px ${dua[0].y - r.y - P[0][1]}px`;
+        e.style.translate = `${k.x - r.x - P[0]}px ${k.y - r.y - P[1]}px`;
         e.style.rotate = `${putar * (1 - q)}deg`;
       };
       bawa(0);
       muncul(e);
       this.z = e.style.zIndex;
       e.style.zIndex = 30;
-      e.animate({ opacity: [0, 1] }, { duration: 180 });
-      // kursor pertama menentukan letak elemen, kursor kedua mengimbangi di sisi seberang
-      await bareng(dua, (k, i) => k.ayun(...tuju(i), lama, 0.07, i ? null : bawa));
+      await k.ayun(...tuju(), 0.07, bawa);
       e.style.removeProperty('translate');
       e.style.removeProperty('rotate');
-      await klikSemua(dua);
+      await k.klik();
     },
   };
 };
 
-// Elemen kecil dikelompokkan per baris, lalu disapu dari dua ujung sekaligus.
-const susunBaris = (els, alat) => {
-  const baris = [];
-  for (const e of els) {
-    const r = alat.ukur(e),
-      isi = { e, x: r.x + r.w / 2, r },
-      ada = baris.find((b) => Math.abs(b.y - (r.y + r.h / 2)) < r.h * 0.6);
-    if (ada) ada.isi.push(isi);
-    else baris.push({ y: r.y + r.h / 2, isi: [isi] });
+// Satu kelompok digarap ramai-ramai: tiap elemen kecil dibawa kursornya sendiri dari arah berbeda, semuanya bersamaan.
+// Kursor utama memasang nama kelompoknya. Kursor pembawa berlabel kecil dengan nama AI, sewarna elemen yang dibawanya.
+let giliranAi = 0;
+const namaAi = () => {
+  const tampil = new Set([...document.querySelectorAll('.cur b')].map((b) => b.textContent)),
+    bebas = KURSOR_AI.filter(([n]) => !tampil.has(n)),
+    calon = bebas.length ? bebas : KURSOR_AI;
+  return calon[giliranAi++ % calon.length][0];
+};
+// tempo kursor pembawa skill, patokan untuk lamaGerak
+const TEMPO_SKILL = { bawa: (d) => jepit(d * 1.26, 560, 840), pergi: (d) => jepit(d * 1.12, 220, 560) },
+  TEMPO_BIASA = { bawa: lamaGerak, pergi: lamaGerak };
+const pegang = (r) => [r.x + r.w * 0.82, r.y + r.h * 0.6];
+// titik asal di luar layar: kiri (kalau dekat), kanan, dan bawah bergantian
+const asal = (r, i, { bawah, w }) => {
+  const sisi = r.x < w * 0.3 ? ['kiri', 'kanan', 'bawah'] : ['kanan', 'bawah'],
+    dari = sisi[i % sisi.length],
+    miring = 30 + ((i * 37) % 80);
+  if (dari === 'bawah') return [r.x + (i % 2 ? 70 : -30), Math.max(bawah, r.y) + 110];
+  return [dari === 'kiri' ? -r.w - 40 : w + 20, r.y + miring];
+};
+const pembawa = (e, alat, x, y) => {
+  const el = alat.A.buat(
+    'cur hd pembawa',
+    panah(namaAi(), getComputedStyle(e).getPropertyValue('--warna') || '#1d252c', '#fff'),
+  );
+  alat.tambah(el);
+  // label pindah ke kiri selama ujung kanannya akan keluar layar
+  const batas = alat.lapis.clientWidth - el.querySelector('b').offsetWidth - 18;
+  return alat.A.tangan(el, x, y, (k) => el.classList.toggle('kiri', k.x > batas));
+};
+const pergi = async (k, H, tempo) => {
+  // diulang kalau halamannya sempat digulir dan ia masih terlihat
+  for (let i = 0; i < 5; i++) {
+    const [x, y] = luarLayar(H, k.ax, k.ay);
+    if (i && x === k.ax && y === k.ay) break;
+    await k.ayunBebas(x, y, tempo.pergi(Math.hypot(x - k.ax, y - k.ay)), 0.08, null, true);
   }
-  baris.forEach((b) => b.isi.sort((p, q) => p.x - q.x));
-  return baris;
+  k.el.remove();
 };
-const tigaTitik = (isi, arah) => [
-  arah > 0 ? isi[0].r.x - 8 : isi[isi.length - 1].r.x + isi[isi.length - 1].r.w + 8,
-  arah > 0 ? isi[isi.length - 1].x + 8 : isi[0].x - 8,
-];
-const sapuBaris = async (ks, b, sentuh, lama) => {
-  const n = Math.min(ks.length, b.isi.length > 1 ? 2 : 1),
-    tengah = Math.ceil(b.isi.length / n);
-  await bareng(ks.slice(0, n), async (k, i) => {
-    const isi = i ? b.isi.slice(tengah) : b.isi.slice(0, tengah),
-      arah = i ? -1 : 1,
-      [x0, x1] = tigaTitik(isi, arah);
-    await k.ayun(x0, b.y, 300, 0.1);
-    await k.ayun(x1, b.y + 4, lama + isi.length * 60, 0.02, () => {
-      for (const q of isi)
-        if (!q.kena && (k.x - q.x) * arah >= -12) {
-          q.kena = true;
-          sentuh(q.e);
-        }
+const pasangMasing = (barang, alat, jeda, tempo) => {
+  const L = layarDi(alat.lapis);
+  return barang.map(async (e, i) => {
+    await alat.A.W(120 + i * jeda);
+    const r = alat.ukur(e),
+      [x, y] = asal(r, i, L),
+      [px, py] = pegang(r),
+      c = pembawa(e, alat, x + px - r.x, y + py - r.y),
+      bawa = () => (e.style.translate = `${c.x - px}px ${c.y - py}px`);
+    bawa();
+    muncul(e);
+    const lama = tempo.bawa(Math.hypot(x - r.x, y - r.y));
+    await c.ayunBebas(px, py, lama, i % 2 ? 0.12 : -0.12, bawa, true);
+    e.style.removeProperty('translate');
+    c.el.classList.add('klik');
+    e.animate({ scale: [1, r.w > 200 ? 1.02 : 1.08, 1] }, { duration: 240, easing: 'ease-out' });
+    await c.diam(140);
+    c.el.classList.remove('klik');
+    await pergi(c, alat.lapis, tempo);
+  });
+};
+// saat digulir naik: tiap kursor mengambil lagi elemennya sendiri
+const ambilMasing = (barang, alat) => {
+  const L = layarDi(alat.lapis);
+  return barang.map(async (e, i) => {
+    await alat.A.W(i * 50);
+    const r = alat.ukur(e),
+      [x, y] = asal(r, i, L),
+      [px, py] = pegang(r),
+      c = pembawa(e, alat, ...luarLayar(alat.lapis, px, py));
+    await c.ayun(px, py, 0.08);
+    await c.ayun(x + px - r.x, y + py - r.y, 0.08, () => {
+      e.style.translate = `${c.x - px}px ${c.y - py}px`;
     });
+    c.el.remove();
   });
 };
-// Satu baris disapu dari dua ujung; kalau barisnya banyak, tiap kursor memegang barisnya sendiri.
-const sapuSemua = async (ks, baris, sentuh, lama) => {
-  if (baris.length < 2) return baris.length && sapuBaris(ks, baris[0], sentuh, lama);
-  await bareng(ks, async (k, i) => {
-    for (const b of baris.filter((_, n) => n % ks.length === i))
-      await sapuBaris([k], b, sentuh, lama);
-  });
-};
-async function hapusSapu(ks, alat) {
-  await sapuSemua(
-    ks,
-    susunBaris(this.target, alat).reverse(),
-    (e) =>
-      e.animate(
-        { opacity: [1, 0], scale: [1, 0.4] },
-        { duration: 220, easing: 'ease-in', fill: 'forwards' },
-      ),
-    200,
-  );
-  await ks[0].diam(220);
-}
-function siapkanSapu() {
-  this.target.forEach((e) =>
-    e.getAnimations().forEach((a) => a.effect.getTiming().fill === 'forwards' && a.cancel()),
-  );
-}
-export const sapu = (els, opsi = {}) => ({
-  target: daftarEl(els),
-  tim: 2,
-  hapus: hapusSapu,
-  siapkan: siapkanSapu,
-  ...opsi,
-  async main(ks, alat) {
-    await sapuSemua(
-      ks,
-      susunBaris(this.target, alat),
-      (e) => {
-        muncul(e);
-        e.animate(
-          { opacity: [0, 1, 1], scale: [0.5, 1.12, 1] },
-          { duration: 320, easing: 'ease-out' },
-        );
-      },
-      260,
-    );
-  },
-});
-
-// Baris-baris yang dipisah garis tipis: garisnya ditarik kursor dari kiri ke kanan, isinya muncul begitu dilewati.
-// Anak pertama tiap baris adalah garisnya.
-export const tarikBaris = (baris, opsi = {}) => {
-  const isi = daftarEl(baris).map((b) => [b.firstElementChild, ...b.querySelectorAll('h4, li')]);
+export const bawaSatuSatu = (nama, isi, opsi = {}) => {
+  const barang = daftarEl(isi);
+  // kursor penulis nama berdiri di samping nama kalau isinya ada di bawah nama itu (HP), selain itu di bawah nama
+  const dekatNama = (alat) => {
+    const n = alat.ukur(nama);
+    return alat.ukur(barang[0]).y > n.y + n.h * 0.8
+      ? [n.x + n.w + 12, n.y - 6]
+      : [n.x + n.w * 0.45, n.y + n.h + 2];
+  };
   return {
-    target: isi.flat(),
-    tim: 3,
-    hapus: hapusSapu,
-    siapkan: siapkanSapu,
+    target: [nama, ...barang],
+    bobot: 4,
     ...opsi,
-    async main(ks, alat) {
-      await bareng(ks, async (k, n) => {
-        for (const [garis, ...kata] of isi.filter((_, i) => i % ks.length === n)) {
-          const r = alat.ukur(garis),
-            sisa = kata.map((e) => ({ e, x: alat.ukur(e).x }));
-          const y = r.y + r.h / 2;
-          await k.ayun(r.x, y, 260, 0.08);
-          garis.style.clipPath = 'inset(0 100% 0 0)';
-          muncul(garis);
-          await k.ayun(r.x + r.w, y, 520, 0, () => {
-            garis.style.clipPath = `inset(0 ${100 - jepit((k.x - r.x) / r.w, 0, 1) * 100}% 0 0)`;
-            for (const q of sisa)
-              if (!q.kena && k.x > q.x) {
-                q.kena = true;
-                muncul(q.e);
-                q.e.animate(
-                  { opacity: [0, 1], translate: ['0 10px', '0 0'] },
-                  { duration: 260, easing: 'ease-out' },
-                );
-              }
-          });
-          garis.style.removeProperty('clip-path');
-        }
-      });
+    async main([k], alat) {
+      await Promise.all([
+        (async () => {
+          await tulisDiKotak([k], nama, alat);
+          await tunggu(k, alat, ...dekatNama(alat), 0.1);
+        })(),
+        ...pasangMasing(barang, alat, 90, TEMPO_SKILL),
+      ]);
+    },
+    async hapus(ks, alat) {
+      await Promise.all([hapusTeks.call({ target: [nama] }, ks, alat), ...ambilMasing(barang, alat)]);
     },
   };
 };
 
-// Beberapa bingkai sejenis dalam satu tugas: tiap kursor menarik satu bingkai, lalu mengisi angkanya.
-export const deretAngka = (kartu, angka, opsi = {}) => {
-  const isi = (i, q) =>
-    (angka[i].el.textContent = Math.round(angka[i].nilai * q) + angka[i].akhiran);
+// Deretan kartu: tiap kartu yang tampak dibawa kursornya sendiri; yang di luar layar sudah di tempatnya.
+export const tebar = (els, opsi = {}) => {
+  const tampak = (l, alat) => {
+    const L = alat.lapis.clientWidth;
+    return l.target.filter((e) => {
+      const r = alat.ukur(e);
+      return r.x < L - 20 && r.x + r.w > 20;
+    });
+  };
+  return {
+    target: daftarEl(els),
+    bobot: 4,
+    tanpaKursor: true, // semua kartunya dipasang para pembawa
+    ...opsi,
+    async main(_, alat) {
+      const ada = tampak(this, alat);
+      this.target.filter((e) => !ada.includes(e)).forEach(muncul);
+      await Promise.all(pasangMasing(ada, alat, 130, TEMPO_BIASA));
+    },
+    async hapus(_, alat) {
+      await Promise.all(ambilMasing(tampak(this, alat), alat));
+    },
+  };
+};
+
+// Kartu angka: kursornya menarik kotaknya, lalu memutar angkanya sampai nilainya.
+export const angka = (kartu, { el, nilai, akhiran }, opsi = {}) => {
+  const isi = (q) => (el.textContent = Math.round(nilai * q) + akhiran);
   return {
     target: daftarEl(kartu),
-    tim: 3,
-    hapus: hapusSapu,
+    hapus: hapusBingkai,
     ...opsi,
     siapkan() {
-      siapkanSapu.call(this);
       setelahDisentuh(() => {
-        if (this.target[0].classList.contains('kb-tunggu')) angka.forEach((_, i) => isi(i, 0));
+        if (this.target[0].classList.contains('kb-tunggu')) isi(0);
       });
     },
-    akhir: () => angka.forEach((_, i) => isi(i, 1)),
-    async main(ks, alat) {
-      await bareng(ks, async (k, n) => {
-        for (let i = n; i < this.target.length; i += ks.length) {
-          const e = this.target[i],
-            r = alat.ukur(e),
-            a = alat.ukur(angka[i].el),
-            K = kotak(alat);
-          await k.datang(r.x, r.y, 380 + n * 50);
-          muncul(e);
-          await k.ayun(r.x + r.w, r.y + r.h, 520, 0.05, () => {
-            const w = jepit(k.x - r.x, 0, r.w),
-              h = jepit(k.y - r.y, 0, r.h);
-            K.atur(r.x, r.y, w, h);
-            e.style.clipPath = `inset(0 ${r.w - w}px ${r.h - h}px 0)`;
-          });
-          e.style.removeProperty('clip-path');
-          K.lepas();
-          const y = a.y + a.h * 0.75;
-          await k.ayun(a.x + a.w / 2 - 34, y, 260, 0.1);
-          await k.ayun(a.x + a.w / 2 + 40, y, 440, 0, (q) => isi(i, q));
-        }
-      });
+    akhir: () => isi(1),
+    async main([k], alat) {
+      const e = this.target[0],
+        r = alat.ukur(e),
+        a = alat.ukur(el),
+        K = kotak(alat);
+      await k.datang(r.x, r.y);
+      const buka = () => bukaKotak(e, K, r, k);
+      buka();
+      muncul(e);
+      await k.ayun(r.x + r.w, r.y + r.h, 0.05, buka);
+      e.style.removeProperty('clip-path');
+      K.lepas();
+      const y = a.y + a.h * 0.75;
+      await k.ayun(a.x + a.w / 2 - 34, y, 0.1);
+      await k.ayun(a.x + a.w / 2 + 40, y, 0, isi);
     },
   };
 };
@@ -496,127 +518,84 @@ const sudutKartu = (e) => {
   return [at && ki, at && ka, ba && ka, ba && ki].map((y) => (y ? r : '0px')).join(' ');
 };
 
-// Mengecat gambar: satu kursor mengecat dari atas, satunya dari bawah, sampai bertemu di tengah.
+// Mengecat gambar: satu kursor menyapu bolak-balik dari atas ke bawah.
 export const cat = (el, { warna = '#fff', ...opsi } = {}) => ({
   target: daftarEl(el),
-  tim: 2,
   hapus: hapusBingkai,
   ...opsi,
-  async main(ks, alat) {
+  async main([k], alat) {
     const e = this.target[0],
       r = alat.ukur(e),
       sudut = sudutKartu(e),
       id = `kb-cat-${++nomor}`,
-      n = Math.min(2, ks.length),
-      t = (r.h / 4) * 1.8;
-    // tiga sapuan bolak-balik per kursor; kursor kedua mulai dari pojok kanan bawah
-    const jalan = (i) =>
-      [0, 1, 2]
-        .map((b) => {
-          const y = ((n > 1 ? r.h / 2 : r.h) / 2) * b,
-            x = b % 2 ? r.w + t * 0.15 : -t * 0.15;
-          return `${b ? 'L' : 'M'}${i ? r.w - x : x} ${i ? r.h - y : y}`;
-        })
-        .join('');
-    const s = document.createElementNS(NS, 'svg');
+      t = r.h * 0.42,
+      jalan = [0, 1, 2, 3, 4]
+        .map((b) => `${b ? 'L' : 'M'}${b % 2 ? r.w * 1.04 : -r.w * 0.04} ${(r.h / 4) * b}`)
+        .join(''),
+      s = document.createElementNS(NS, 'svg');
     s.setAttribute('class', 'kb-cat');
     s.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:${sudut}`;
-    s.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${r.w + 20}" height="${r.h + 20}"><rect x="-10" y="-10" width="${r.w + 20}" height="${r.h + 20}" fill="#fff"/>${ks
-      .slice(0, n)
-      .map(
-        (_, i) =>
-          `<path d="${jalan(i)}" fill="none" stroke="#000" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round"/>`,
-      )
-      .join(
-        '',
-      )}</mask><rect x="-2" y="-2" width="${r.w + 4}" height="${r.h + 4}" fill="${warna}" mask="url(#${id})"/>`;
+    s.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="${r.w + 20}" height="${r.h + 20}"><rect x="-10" y="-10" width="${r.w + 20}" height="${r.h + 20}" fill="#fff"/><path d="${jalan}" fill="none" stroke="#000" stroke-width="${t}" stroke-linecap="round" stroke-linejoin="round"/></mask><rect x="-2" y="-2" width="${r.w + 4}" height="${r.h + 4}" fill="${warna}" mask="url(#${id})"/>`;
     alat.tambah(s);
-    const garis = [...s.querySelectorAll('path')],
-      L = garis[0].getTotalLength();
-    garis.forEach((g) => {
-      g.style.strokeDasharray = `${L} ${L * 2}`;
-      g.style.strokeDashoffset = L + t;
-    });
+    const garis = s.querySelector('path'),
+      L = garis.getTotalLength();
+    garis.style.strokeDasharray = `${L} ${L * 2}`;
+    garis.style.strokeDashoffset = L + t;
     muncul(e);
-    await bareng(ks.slice(0, n), async (k, i) => {
-      await k.ayun(r.x + (i ? r.w - 10 : 10), r.y + (i ? r.h - 10 : 10), 460, 0.1);
-      await k.klik();
-      await alat.A.anim(1150 + i * 90, (q) => {
-        const m = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2,
-          P = garis[i].getPointAtLength(L * m);
-        garis[i].style.strokeDashoffset = L * (1 - m);
-        k.ax = r.x + jepit(P.x, 6, r.w - 6);
-        k.ay = r.y + jepit(P.y, 6, r.h - 6);
-        k.taruh(k.ax, k.ay, 0.6);
-      });
-    });
-    s.style.opacity = 0;
-    await ks[0].diam(180);
+    await k.ayun(r.x + 10, r.y + 10, 0.1);
+    await k.klik();
+    const sapuan = (q) => {
+      const m = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2,
+        P = garis.getPointAtLength(L * m);
+      garis.style.strokeDashoffset = L * (1 - m);
+      k.ax = r.x + jepit(P.x, 6, r.w - 6);
+      k.ay = r.y + jepit(P.y, 6, r.h - 6);
+      k.taruh(k.ax, k.ay, 0.6);
+    };
+    await alat.A.anim(lamaGerak(L), sapuan, true);
+    s.remove();
   },
 });
 
-// Daftar digarap bareng: satu menggambar centangnya, yang lain bergantian menyusul membuka tulisannya.
+// Satu butir daftar: kursornya menggambar centang, lalu mengetik kalimatnya di dalam kotak teks.
 export const centang = (li, opsi = {}) => ({
   target: daftarEl(li),
-  tim: 2,
-  hapus: hapusSapu,
-  siapkan: siapkanSapu,
+  hapus: hapusBingkai,
   ...opsi,
   akhir() {
-    this.target.forEach((e) => {
-      e.querySelector('path').removeAttribute('style');
-      e.lastElementChild.style.removeProperty('clip-path');
-    });
+    const e = this.target[0];
+    e.querySelector('path').removeAttribute('style');
+    e.lastElementChild.style.removeProperty('clip-path');
   },
-  async main(ks, alat) {
-    const butir = this.target.map((e) => {
-      const garis = e.querySelector('path'),
-        teks = e.lastElementChild;
-      garis.style.strokeDasharray = '1 2';
-      garis.style.strokeDashoffset = 1.2;
-      teks.style.clipPath = 'inset(0 100% 0 0)';
-      muncul(e);
-      return { garis, teks, i: alat.ukur(e.querySelector('svg')), r: alat.ukur(teks) };
+  async main([k], alat) {
+    const e = this.target[0],
+      garis = e.querySelector('path'),
+      teks = e.lastElementChild,
+      i = alat.ukur(e.querySelector('svg'));
+    garis.style.strokeDasharray = '1 2';
+    garis.style.strokeDashoffset = 1.2;
+    teks.style.clipPath = 'inset(0 100% 0 0)';
+    muncul(e);
+    await k.ayun(i.x + i.w * 0.12, i.y + i.h * 0.55, 0.12);
+    await k.ayun(i.x + i.w * 0.4, i.y + i.h * 0.85, 0, (q) => {
+      garis.style.strokeDashoffset = 1 - q * 0.35;
     });
-    const gambarCentang = async (k, { garis, i }) => {
-      await k.ayun(i.x + i.w * 0.12, i.y + i.h * 0.55, 230, 0.12);
-      await k.ayun(i.x + i.w * 0.4, i.y + i.h * 0.85, 90, 0, (q) => {
-        garis.style.strokeDashoffset = 1 - q * 0.35;
-      });
-      await k.ayun(i.x + i.w, i.y + i.h * 0.1, 140, 0, (q) => {
-        garis.style.strokeDashoffset = 0.65 - q * 0.65;
-      });
-    };
-    const bukaTulisan = async (k, { teks, r }) => {
-      await k.ayun(r.x, r.y + r.h * 0.6, 260, 0.1);
-      await k.ayun(r.x + r.w, r.y + r.h * 0.6, 520, 0.01, () => {
-        teks.style.clipPath = `inset(0 ${jepit(r.x + r.w - k.x, 0, r.w)}px 0 0)`;
-      });
-    };
-    if (ks.length < 2)
-      for (const b of butir) {
-        await gambarCentang(ks[0], b);
-        await bukaTulisan(ks[0], b);
-      }
-    else
-      await bareng(ks, async (k, n) => {
-        if (!n) for (const b of butir) await gambarCentang(k, b);
-        else
-          for (let i = n - 1; i < butir.length; i += ks.length - 1) await bukaTulisan(k, butir[i]);
-      });
+    await k.ayun(i.x + i.w, i.y + i.h * 0.1, 0, (q) => {
+      garis.style.strokeDashoffset = 0.65 - q * 0.65;
+    });
+    await tulisDiKotak([k], teks, alat);
   },
 });
 
-// Menggambar garis-garis SVG; garisnya dibagi bergiliran ke semua kursor.
+// Menggambar garis-garis SVG satu demi satu.
 export const gambar = (svg, opsi = {}) => ({
   target: daftarEl(svg),
-  tim: 2,
   hapus: hapusBingkai,
   ...opsi,
   akhir() {
     this.target[0].querySelectorAll('path').forEach((p) => p.removeAttribute('style'));
   },
-  async main(ks, alat) {
+  async main([k], alat) {
     const e = this.target[0],
       r = alat.ukur(e),
       s = r.w / e.viewBox.baseVal.width,
@@ -627,73 +606,14 @@ export const gambar = (svg, opsi = {}) => ({
       p.style.strokeDashoffset = L + 8;
     });
     muncul(e);
-    await bareng(ks, async (k, i) => {
-      for (const p of garis.filter((_, n) => n % ks.length === i)) {
-        const L = p.getTotalLength(),
-          a = p.getPointAtLength(0),
-          b = p.getPointAtLength(L);
-        await k.ayun(r.x + a.x * s, r.y + a.y * s, 220, 0.15);
-        await k.ayun(r.x + b.x * s, r.y + b.y * s, jepit(L * 6, 180, 420), 0, (q) => {
-          p.style.strokeDashoffset = L * (1 - q);
-        });
-      }
-    });
-  },
-});
-
-// Menebar kartu: kartu tengah dipasang berdua, lalu tiap kursor menarik sisanya ke sisi masing-masing.
-export const tebar = (els, opsi = {}) => ({
-  target: daftarEl(els),
-  tim: 2,
-  // kartu dikumpulkan dari dua sisi jadi satu tumpukan, lalu ditarik turun
-  async hapus(ks, alat) {
-    const L = alat.lapis.clientWidth,
-      kartu = this.target.map((e) => ({ e, r: alat.ukur(e) })),
-      y = Math.min(...kartu.map((c) => c.r.y)) + 60,
-      dua = ks.slice(0, 2);
-    await bareng(dua, (k, i) => k.ayun(L * (i ? 0.85 : 0.15), y, 260, 0.08));
-    await bareng(dua, (k, i) =>
-      k.ayun(L / 2 + (i ? 40 : -40), y + 90, 560, 0.04, (q) => {
-        if (i) return;
-        kartu.forEach(({ e, r }) => {
-          e.style.translate = `${(L / 2 - r.x - r.w / 2) * q}px ${90 * q * q}px`;
-          e.style.opacity = 1 - q * q * q;
-        });
-      }),
-    );
-  },
-  ...opsi,
-  async main(ks, alat) {
-    const L = alat.lapis.clientWidth,
-      kartu = this.target
-        .map((e) => ({ e, r: alat.ukur(e) }))
-        .map((c) => ({ ...c, cx: c.r.x + c.r.w / 2 }))
-        .sort((a, b) => Math.abs(a.cx - L / 2) - Math.abs(b.cx - L / 2)),
-      [tengah, ...sisa] = kartu,
-      tampak = sisa.filter((c) => c.r.x < L && c.r.x + c.r.w > 0),
-      dua = ks.slice(0, 2);
-    await seret(tengah.e, { geser: () => [40, 340], putar: -7, lama: 760 }).main.call(
-      { target: [tengah.e] },
-      dua,
-      alat,
-    );
-    const y = tengah.r.y + tengah.r.h * 0.45;
-    await bareng(dua, async (k, i) => {
-      const arah = i ? 1 : -1,
-        sisi = tampak.filter((c) => (c.cx - tengah.cx) * arah > 0);
-      if (!sisi.length) return;
-      await k.ayun(tengah.cx + arah * 60, y, 260, 0.1);
-      sisi.forEach((c) => {
-        c.e.style.translate = `${tengah.cx - c.cx}px 0`;
-        muncul(c.e);
+    for (const p of garis) {
+      const L = p.getTotalLength(),
+        a = p.getPointAtLength(0),
+        b = p.getPointAtLength(L);
+      await k.ayun(r.x + a.x * s, r.y + a.y * s, 0.15);
+      await k.ayun(r.x + b.x * s, r.y + b.y * s, 0, (q) => {
+        p.style.strokeDashoffset = L * (1 - q);
       });
-      const jauh = Math.min(L / 2 - 30, Math.abs(sisi[sisi.length - 1].cx - tengah.cx));
-      await k.ayun(tengah.cx + arah * jauh, y, 820 + i * 70, 0.05, (q) =>
-        sisi.forEach((c) => {
-          c.e.style.translate = `${(tengah.cx - c.cx) * (1 - q)}px 0`;
-          c.e.style.rotate = `${arah * 9 * Math.sin(Math.PI * q)}deg`;
-        }),
-      );
-    });
+    }
   },
 });

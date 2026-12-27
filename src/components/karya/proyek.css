@@ -1,0 +1,517 @@
+/* My Projects: lembar merah, potongannya, lalu layar PC dan HP (geraknya di lembar.js dan geser.js).
+   Semua ukuran (--bx, --mw, dan seterusnya) dihitung lembar.js dari ukuran layarnya. */
+.karya-section {
+  overflow: clip;
+}
+.pr-gerbang {
+  position: relative;
+}
+.pr-panggung {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: min(100svh, 1200px);
+  overflow: hidden;
+  touch-action: pan-y;
+  font-family: Manrope, system-ui, sans-serif;
+}
+
+/* ---------- lembar judul ---------- */
+.pr-judul {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.pr-potong {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #dc2626;
+  box-shadow: 0 18px 44px rgba(83, 64, 40, 0.18);
+  will-change: transform;
+}
+.pr-huruf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  white-space: pre;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pr-huruf.tinta {
+  color: #1d252c;
+}
+.pr-huruf.merah {
+  color: #dc2626;
+}
+
+/* ---------- kepala dan tombol gantinya ---------- */
+.pr-kepala {
+  position: absolute;
+  left: var(--bx);
+  top: var(--kepala-y);
+  z-index: 3;
+  display: flex;
+  width: var(--kepala-w);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.pr-kepala h2 {
+  width: fit-content;
+  margin: 0;
+  color: #1d252c;
+  font-size: calc(44px * var(--f));
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.pr-kepala h2 small {
+  display: block;
+  width: fit-content;
+  margin: 0 0 5px;
+  color: rgba(220, 38, 38, 0.9);
+  font: 400 10.4px/1.3 monospace;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+.pr-nama {
+  display: block;
+  width: fit-content;
+}
+.pr-nama em {
+  font-style: normal;
+  color: #dc2626;
+}
+.pr-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pr-hitung {
+  color: #5d6871;
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pr-hitung b {
+  color: #1d252c;
+  font-weight: 800;
+}
+.pr-garis {
+  width: 132px;
+  height: 4px;
+  margin: 0 12px 0 4px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #e4e6e9;
+}
+.pr-garis i {
+  display: block;
+  height: 4px;
+  border-radius: 9px;
+  background: #dc2626;
+  transition: translate 0.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.pr-pager button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #dc2626;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    scale 0.12s ease;
+}
+.pr-pager button:active {
+  scale: 0.92;
+}
+.pr-pager svg {
+  width: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- panel dan kedua layarnya ---------- */
+.pr-jalur {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pj-baris {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pj-baris :is(button, a, .pj-teks) {
+  pointer-events: auto;
+}
+.pr-gadget {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--bw);
+  height: var(--bh);
+  will-change: transform;
+}
+.pr-merah {
+  position: absolute;
+  inset: var(--merah) 0 0;
+  border-radius: 20px;
+  background: #dc2626;
+  box-shadow: 0 18px 44px rgba(83, 64, 40, 0.18);
+}
+.pr-pc,
+.pr-hp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  border: 0;
+  background: #1d252c;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform;
+}
+/* tepi bening: tanpa ini pinggir layar yang miring terlihat bergerigi */
+.pr-pc,
+.pr-hp {
+  outline: 4px solid transparent;
+}
+/* tebal badannya: bayangan padat yang ditumpuk ke sisi yang menjauh */
+.pr-pc {
+  --p: calc(var(--tebal, 0) * var(--s) * 1.5px);
+  --q: calc(var(--s) * 0.5px);
+  width: var(--mw);
+  height: var(--mh);
+  padding: var(--bz);
+  border-radius: var(--sudut);
+  box-shadow:
+    var(--p) var(--q) 0 #46525c,
+    calc(var(--p) * 2) calc(var(--q) * 2) 0 #46525c,
+    calc(var(--p) * 3) calc(var(--q) * 3) 0 #46525c,
+    calc(var(--p) * 4) calc(var(--q) * 4) 0 #46525c;
+}
+.pr-hp {
+  --p: calc(var(--tebal, 0) * var(--s) * 1.5px);
+  --q: calc(var(--s) * 0.5px);
+  width: var(--pw);
+  height: var(--ph);
+  padding: var(--pz);
+  border-radius: var(--sudut-hp);
+  box-shadow:
+    0 0 0 2px #fff,
+    var(--p) var(--q) 0 1px #46525c,
+    calc(var(--p) * 2) calc(var(--q) * 2) 0 1px #46525c,
+    calc(var(--p) * 3) calc(var(--q) * 3) 0 1px #46525c,
+    calc(var(--p) * 4) calc(var(--q) * 4) 0 1px #46525c,
+    calc(var(--p) * 3) 14px 30px rgba(29, 37, 44, 0.35);
+}
+.pr-kaca {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--sudut) * 0.62);
+  background: #fff;
+}
+.pr-bilah {
+  display: flex;
+  height: var(--bar);
+  padding: 0 calc(var(--bar) * 0.45);
+  align-items: center;
+  gap: calc(var(--bar) * 0.25);
+  background: #f1f2f4;
+}
+.pr-bilah i {
+  width: calc(var(--bar) * 0.36);
+  height: calc(var(--bar) * 0.36);
+  border-radius: 50%;
+  background: #c6cbd1;
+}
+.pr-bilah i:first-child {
+  background: #dc2626;
+}
+.pr-isi {
+  position: relative;
+  display: block;
+  height: calc(100% - var(--bar));
+  overflow: hidden;
+  background: #fff;
+}
+.pr-hp .pr-isi {
+  height: 100%;
+  border-radius: calc(var(--sudut-hp) * 0.8);
+}
+.pr-isi img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0;
+  pointer-events: none;
+}
+.pr-cat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pr-bayang {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--mw) * 0.92);
+  height: calc(34px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60, 6, 6, 0.5), rgba(60, 6, 6, 0.22) 55%, transparent);
+}
+.pr-bayang.hp {
+  width: calc(var(--pw) * 1.24);
+  height: calc(26px * var(--s));
+}
+.pr-ponsel .pr-bayang {
+  height: calc(20px * var(--s));
+}
+.pr-pager,
+.pj-detail {
+  user-select: none;
+}
+.pr-seret {
+  user-select: none;
+}
+.pr-seret,
+.pr-seret :is(.pr-pc, .pr-hp) {
+  cursor: grabbing;
+}
+.pr-main :is(.pr-pc, .pr-hp, .pr-pager button, .pj-aksi > *):focus-visible {
+  outline: 3px solid #1d252c;
+  outline-offset: 4px;
+}
+
+/* ---------- tulisannya ---------- */
+.pj-teks {
+  position: absolute;
+  left: var(--teks-x);
+  top: var(--teks-y);
+  display: grid;
+  width: var(--teks-w);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  gap: 36px;
+}
+.pj-kepala {
+  width: fit-content;
+}
+.pj-kategori {
+  margin: 0 0 4px;
+  color: #dc2626;
+  font-size: calc(15px * var(--f));
+  font-weight: 800;
+  line-height: 1.5;
+}
+.pj-nama {
+  width: fit-content;
+  margin: 0;
+  color: #1d252c;
+  font-size: calc(32px * var(--f));
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.pj-uraian {
+  width: fit-content;
+  margin: 2px 0 0;
+  color: #45525c;
+  font-size: calc(16px * var(--f));
+  line-height: 1.6;
+}
+.pj-bawah {
+  width: fit-content;
+  margin-top: 12px;
+}
+.pj-tag {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.pj-tag li {
+  padding: 5px 14px;
+  border: 1px solid rgba(45, 55, 65, 0.14);
+  border-radius: 99px;
+  background: #fff;
+  color: #1d252c;
+  font-size: 13.8px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.pj-aksi {
+  display: flex;
+  margin-top: 14px;
+  align-items: center;
+  gap: 24px;
+}
+.pj-aksi > * {
+  min-height: 48px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pj-detail {
+  padding: 0 26px;
+  border: 0;
+  border-radius: 99px;
+  background: #dc2626;
+  color: #fff;
+  transition: background 0.2s ease;
+}
+.pj-tautan {
+  display: inline-flex;
+  align-items: center;
+  color: #1d252c;
+  text-decoration: underline;
+  text-decoration-color: #dc2626;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* ---------- HP ---------- */
+.pr-ponsel .pr-kepala h2 {
+  font-size: clamp(23px, 7.9vw, 40px);
+}
+.pr-ponsel .pr-kepala h2 small {
+  font-size: 9.5px;
+  letter-spacing: 0.28em;
+}
+.pr-ponsel .pr-hitung {
+  font-size: 17px;
+}
+.pr-ponsel .pr-garis {
+  display: none;
+}
+.pr-ponsel .pr-pager button {
+  width: 44px;
+  height: 44px;
+}
+.pr-ponsel .pj-teks,
+.pr-samping .pj-teks {
+  display: block;
+}
+.pr-ponsel .pj-nama {
+  font-size: clamp(24px, 6.9vw, 34px);
+}
+.pr-ponsel .pj-uraian {
+  margin-top: 8px;
+}
+/* HP dimiringkan: tulisannya di samping layarnya */
+.pr-samping .pr-kepala {
+  align-items: center;
+}
+.pr-samping .pr-kepala h2 {
+  font-size: 24px;
+}
+.pr-samping .pr-kepala h2 small {
+  display: none;
+}
+.pr-samping .pr-pager button {
+  width: 40px;
+  height: 40px;
+}
+.pr-samping .pj-nama {
+  font-size: 21px;
+}
+.pr-samping .pj-uraian {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pr-samping .pj-bawah,
+.pr-samping .pj-aksi {
+  margin-top: 8px;
+}
+.pr-samping .pj-tag li {
+  padding: 2px 10px;
+  font-size: 12.5px;
+}
+.pr-samping .pj-aksi > * {
+  min-height: 40px;
+  font-size: 15px;
+}
+
+/* ---------- kursor ---------- */
+.pr-kursor .kb-kotak {
+  left: 0;
+  top: 0;
+}
+.pr-kursor .kb-kotak em {
+  position: absolute;
+  left: 50%;
+  top: -31px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: #fff;
+  font:
+    700 13px/1 Manrope,
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  translate: -50%;
+}
+.pr-kursor .kb-kotak em:empty {
+  display: none;
+}
+/* mouse pengunjung di atas layarnya: labelnya bilang apa yang terjadi kalau diklik */
+.pr-kamu {
+  display: none;
+}
+@media (max-width: 350px) {
+  .pr-pager {
+    gap: 7px;
+  }
+  .pr-pager button {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pr-kamu.ada {
+    display: block;
+  }
+  .pr-main :is(.pr-pc, .pr-hp) {
+    cursor: none;
+  }
+}
+@media (hover: hover) {
+  .pj-detail:hover,
+  .pr-pager button:hover {
+    background: #b91c1c;
+  }
+  .pj-tautan:hover {
+    color: #dc2626;
+  }
+}

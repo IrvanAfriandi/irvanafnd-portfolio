@@ -89,13 +89,13 @@ export function buatCoretan(hero) {
       [a, b] = gambar(x - gx, y - gy);
     return putar((a - c.m[1]) / c.m[0], (b - c.m[2]) / c.m[0], -(c.r || 0));
   };
-  const gambari = async (A, c, o, ms, pindah = 170, min = 130) => {
+  const gambari = async (A, c, o, ms, min = 130) => {
     const T = c.L.reduce((a, b) => a + b, 0);
     for (let i = 0; i < c.p.length; i++) {
       const e = c.p[i],
         L = c.L[i],
         a = e.getPointAtLength(0);
-      await o.ayun(...diLayar(c, a.x, a.y), i ? pindah : 620, 0.12);
+      await o.ayun(...diLayar(c, a.x, a.y), 0.12);
       e.style.visibility = '';
       await A.anim(Math.max(min, (ms * L) / T), (q) => {
         const z = q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2,
@@ -111,7 +111,7 @@ export function buatCoretan(hero) {
     }
   };
   // penghapus: menggosok bolak-balik mengikuti kursor sampai coretannya habis
-  const gosok = async (A, cs, o, ms = 0, lebar = 84) => {
+  const gosok = async (A, cs, o, lebar = 84) => {
     const k = cs.map((c) => {
         const b = c.g.querySelector('g').getBBox(),
           p = [0, 1, 2, 3].map((i) => diLayar(c, b.x + b.width * (i % 2), b.y + b.height * (i >> 1))),
@@ -135,15 +135,7 @@ export function buatCoretan(hero) {
     };
     for (let i = 0; i <= n; i++) {
       const y = y0 + ((y1 - y0) * i) / n;
-      await o.ayun(
-        i % 2 ? x0 : x1,
-        y,
-        i
-          ? ms || Math.max(150, ((x1 - x0) / z) * 0.42)
-          : Math.max(430, Math.hypot(o.ax - x1, o.ay - y) * 1.1),
-        0.03,
-        i ? catat : null,
-      );
+      await o.ayun(i % 2 ? x0 : x1, y, 0.03, i ? catat : null);
       if (!i) catat();
     }
     cs.forEach((q) => q.g.remove());
@@ -254,7 +246,7 @@ export function buatCoretan(hero) {
       kotak = q('.bk-t'),
       teks = q('text'),
       karet = q('.kr-t');
-    await o.ayun(...diLayar(c, T.x, T.y), 420, 0.12);
+    await o.ayun(...diLayar(c, T.x, T.y), 0.12);
     await o.klik();
     T.el.style.visibility = '';
     const tarik = () => {
@@ -263,7 +255,7 @@ export function buatCoretan(hero) {
       kotak.setAttribute('height', Math.max(0, y - T.y));
     };
     tarik();
-    await o.ayun(...diLayar(c, T.x + T.w, T.y + T.h), 520, 0.03, tarik);
+    await o.ayun(...diLayar(c, T.x + T.w, T.y + T.h), 0.03, tarik);
     const g = 3.2 * T.px;
     q('.pg-t').innerHTML = [0, 1, 2, 3]
       .map(
@@ -277,7 +269,7 @@ export function buatCoretan(hero) {
     };
     letakKaret();
     // kursornya minggir sedikit supaya hurufnya terlihat
-    await o.ayun(...diLayar(c, T.x + T.w + 10 * T.px, T.y + T.h + 10 * T.px), 260);
+    await o.ayun(...diLayar(c, T.x + T.w + 10 * T.px, T.y + T.h + 10 * T.px));
     for (let i = 1; i <= nama.length; i++) {
       teks.textContent = nama.slice(0, i);
       letakKaret();
@@ -310,7 +302,7 @@ export function buatCoretan(hero) {
           o = tamu(A, ...siapa[i], ...luar(q));
         if (i) await o.diam(i * 650);
         o.kata(kt1[i]);
-        await gambari(A, c, o, 1500, 150, 90);
+        await gambari(A, c, o, 1500, 90);
         o.kata('ketik namanya');
         await ketikNama(A, c, o, q.nama);
         o.kata(kt2[i]);
@@ -325,14 +317,13 @@ export function buatCoretan(hero) {
     // dari kiri ke kanan supaya kursornya tidak bolak-balik: gambarnya diklik, lalu terbang jadi logo
     for (const { c, q } of cs.map((c, i) => ({ c, q: dapat[i] })).sort((a, b) => a.q.x - b.q.x)) {
       const [x, y] = diLayar(c, ...c.ikon);
-      await ir.ayun(x + 6, y + 6, 620, 0.1);
+      await ir.ayun(x + 6, y + 6, 0.1);
       await ir.klik();
       hero.logo.lahirkan(q.nama, x, y, q.s * 1.08, (c.r * 180) / Math.PI);
       c.p.forEach((e) => e.remove());
       ir.kata('terbang!');
-      c.g.animate({ opacity: [1, 0] }, { duration: 350, fill: 'forwards' });
-      await ir.diam(420);
       c.g.remove();
+      await ir.diam(420);
     }
     dapat.forEach((q) => terpakai.delete(q));
     await ir.diam(500);
@@ -353,13 +344,13 @@ export function buatCoretan(hero) {
         o.kata(kata);
         await gambari(A, c, o, nama === 'mahkota' || nama === 'kucing' ? 1500 : 1200);
         o.kata(seru);
-        await o.ayun(...diLayar(c, [860, -250, 900][i % 3], [420, 250, 80][i % 3]), 380, 0.16);
+        await o.ayun(...diLayar(c, [860, -250, 900][i % 3], [420, 250, 80][i % 3]), 0.16);
         await o.diam(520);
       }),
     );
     const ir = tamu(A, ...IRVAN, -90, t * 0.55);
     ir.kata(marah);
-    const datang = ir.datang(...diLayar(cs[0], 150, 640), 620);
+    const datang = ir.datang(...diLayar(cs[0], 150, 640));
     datang.catch(() => {}); // dibatalkan di tengah jalan: ditangani lewat await di bawah
     await A.W(430);
     await Promise.all([
@@ -376,7 +367,7 @@ export function buatCoretan(hero) {
     ir.kata('hapus, hapus');
     await gosok(A, cs, ir);
     ir.kata('nah, rapi');
-    await ir.ayun(ir.ax + 18, ir.ay + 26, 260, 0.1);
+    await ir.ayun(ir.ax + 18, ir.ay + 26, 0.1);
     await ir.diam(620);
     await ir.pulang(-110, t * 0.6);
   };
@@ -390,7 +381,7 @@ export function buatCoretan(hero) {
     o.kata('gambar mata ah');
     await gambari(A, c, o, 1500);
     o.kata('kedip dong');
-    await o.ayun(...diLayar(c, 900, 420), 480, 0.14);
+    await o.ayun(...diLayar(c, 900, 420), 0.14);
     for (const jeda of [350, 900, 130, 900]) {
       await o.diam(jeda);
       await A.anim(230, (q) => {

@@ -164,7 +164,7 @@ picture:has(.hero-bg-img) {
 
 body {
 	color-scheme: light;
-	background-color: #f7f4ee;
+	background-color: #ffffff;
 	color: #1d252c;
 }
 
@@ -271,7 +271,7 @@ body {
 }
 
 .footer {
-	background: linear-gradient(#eee7dc00, #eee7dc 140px) !important;
+	background: transparent !important;
 	color: #1d252c !important;
 }
 

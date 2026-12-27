@@ -2,6 +2,7 @@
 // Hanya saat turun, paling lama 2,6 detik, dan langsung lepas begitu pengunjung menggulir naik atau menggulir lagi dengan sengaja.
 // Gulir jari tidak pernah dipotong dari sini, karena gambarnya jadi tersentak: di HP peramban sendiri yang menghentikan
 // luncurannya di awal About (scroll-snap, .titik-mendarat di LandingPage.css).
+import { sedangDibantu } from '../../utils/bantuGulir';
 import { sedangMelompat } from '../../utils/scrollToSection';
 
 const PALING_LAMA = 2600,
@@ -83,9 +84,36 @@ const saatGulir = () => {
     return;
   }
   // geseran batang gulir dan lompatan menu tidak ditahan
-  if (y <= dari || sedangMelompat() || !masukan.jenis || performance.now() - masukan.t > 1800) return;
+  if (
+    y <= dari ||
+    sedangMelompat() ||
+    sedangDibantu() ||
+    !masukan.jenis ||
+    performance.now() - masukan.t > 1800
+  )
+    return;
   const kena = dilewati(dari, y);
   if (kena) mulai(...kena);
+};
+// Selama ada pendengar roda yang boleh membatalkan guliran, peramban menunggu halamannya selesai menggambar dulu di tiap
+// putaran roda. Jadi yang itu hanya dipasang saat turun mendekati titiknya; di tempat lain, termasuk saat naik, gulirnya bebas.
+let turun = true,
+  menahan = false;
+const aturPenahan = () => {
+  const y = scrollY,
+    perlu =
+      !!tahan || (turun && [...titik].some((p) => ((d) => d > -4 && d < innerHeight * 1.3)(p.letak() - y)));
+  if (perlu === menahan) return;
+  menahan = perlu;
+  if (perlu) addEventListener('wheel', saatRoda, { signal: putus.signal, passive: false });
+  else removeEventListener('wheel', saatRoda);
+};
+const catatArah = (e) => {
+  if (!e.deltaY || e.ctrlKey) return;
+  if (!menahan) masukan = { jenis: 'wheel', t: performance.now() };
+  turun = e.deltaY > 0;
+  // roda naik tidak perlu menunggu apa pun lagi, mulai dari putaran berikutnya
+  aturPenahan();
 };
 const catat = (jenis) => () => (masukan = { jenis, t: performance.now() });
 
@@ -95,14 +123,23 @@ export function pasangMendarat(p) {
     putus = new AbortController();
     const opsi = { signal: putus.signal, passive: true };
     y0 = scrollY;
-    addEventListener('wheel', saatRoda, { signal: putus.signal, passive: false });
+    menahan = false;
+    turun = true;
+    addEventListener('wheel', catatArah, opsi);
     addEventListener('scroll', saatGulir, opsi);
-    let jari = 0;
+    addEventListener('scroll', aturPenahan, opsi);
+    // Berhentinya hanya untuk satu usapan turun yang jelas, dihitung dari tempat jarinya mulai menyentuh. Usapan baru, gerak
+    // naik, atau gulir yang berbalik langsung membebaskannya, jadi gulir naik tidak pernah ditarik balik ke About.
+    let jari = 0,
+      mulaiJari = 0,
+      yGulir = scrollY;
+    const bebas = () => HTML.classList.remove('berhenti-di-about');
     const awalAbout = () => document.getElementById('biodata')?.awal?.() ?? 0;
     addEventListener(
       'touchstart',
       (e) => {
-        jari = e.touches[0].clientY;
+        jari = mulaiJari = e.touches[0].clientY;
+        bebas();
         catat('')();
       },
       opsi,
@@ -111,15 +148,19 @@ export function pasangMendarat(p) {
       'touchmove',
       (e) => {
         const y = e.touches[0].clientY;
-        if (Math.abs(y - jari) < 4) return;
-        HTML.classList.toggle('berhenti-di-about', y < jari && scrollY > 0 && scrollY < awalAbout() - 4);
+        if (y > jari + 1) bebas();
+        else if (mulaiJari - y > 24 && scrollY > 0 && scrollY < awalAbout() - 4)
+          HTML.classList.add('berhenti-di-about');
         jari = y;
       },
       opsi,
     );
     addEventListener(
       'scroll',
-      () => scrollY >= awalAbout() - 1 && HTML.classList.remove('berhenti-di-about'),
+      () => {
+        if (scrollY >= awalAbout() - 1 || scrollY < yGulir - 1) bebas();
+        yGulir = scrollY;
+      },
       opsi,
     );
     addEventListener('pointerdown', (e) => e.pointerType === 'mouse' && catat('')(), opsi);

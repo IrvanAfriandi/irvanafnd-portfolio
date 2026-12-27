@@ -1,5 +1,23 @@
-// Intro: layar kanvas dengan nama, satu kursor yang mengklik seperti manusia, lalu empat kursor membangun hero bergiliran.
-import { NAMA_HTML, REACT, LARAVEL, POWER_BI, IRVAN, acak, buatAlat, modeHp, panah } from './alat';
+// Intro: layar kanvas dengan nama, satu kursor yang mengklik seperti manusia, lalu kursor-kursor pecah dari titik kliknya dan membangun hero: satu bagian, satu kursor.
+import {
+  CLAUDE,
+  CODEX,
+  IRVAN,
+  JAVASCRIPT,
+  LARAVEL,
+  MYSQL,
+  NAMA_HTML,
+  PHP,
+  POWER_BI,
+  REACT,
+  TAILWIND,
+  acak,
+  buatAlat,
+  lamaKetik,
+  luarLayar,
+  modeHp,
+  panah,
+} from './alat';
 import { bangunBilah } from './bangunBilah';
 // Letak nama di layar pembuka (satu baris, di tengah) dibanding letaknya di hero.
 // susun(0) = rapat satu baris, susun(1) = posisi hero: di kiri-kanan kepala pada laptop, dua baris di HP.
@@ -28,6 +46,19 @@ export const ukurJudul = (H, jd) => {
       s2.style.transform = e >= 1 ? 'none' : `translate(${a}px,${b}px)`;
     };
   return { lb, nw, nh, sk, tx, ty, geserB, susun };
+};
+/** Pegangan satu tombol hero (tombolnya diperkecil, jadi geserannya dihitung balik). ke(x, y) = geser sejauh itu dari tempatnya. */
+export const pegangTombol = (H, e) => {
+  e.style.transition = 'none';
+  const kiri = (v) => ((e.style.translate = v), e.getBoundingClientRect().left),
+    k = (kiri('100px 0') - kiri('0 0')) / 100 || 1,
+    r = e.getBoundingClientRect(),
+    b = H.getBoundingClientRect();
+  return {
+    x: r.left - b.left + r.width * 0.75,
+    y: r.top - b.top + r.height * 0.8,
+    ke: (x, y) => (e.style.translate = `${x / k}px ${y / k}px`),
+  };
 };
 // lanjut: diputar ulang setelah hero dibongkar, jadi nama sudah ada di tempatnya dan tidak perlu muncul lagi
 export async function putarIntro(hero, me, selesai, lanjut) {
@@ -109,8 +140,8 @@ export async function putarIntro(hero, me, selesai, lanjut) {
       ay = t * (hp ? 0.86 : 0.84),
       m = tangan(
         ks,
-        ax,
-        ay,
+        w + 30, // masuk dari tepi kanan layar
+        ay + 40,
         (o) => {
           const d = dalam(o.x, o.y);
           ks.classList.toggle('di', d);
@@ -126,14 +157,14 @@ export async function putarIntro(hero, me, selesai, lanjut) {
     await m.diam(260);
     const sx = K.x + K.w * (hp ? 0.62 : 0.6) + acak(-12, 12),
       sy = K.y + K.h * 0.42 + acak(-4, 4);
-    await m.ayun(ax - w * 0.03, ay - t * 0.035, 190, 0.1);
+    await m.ayunBebas(ax - w * 0.03, ay - t * 0.035, 420, 0.1);
     await m.diam(110); // ragu sebentar
-    await m.ayun(sx + w * 0.09, sy + t * 0.16, 430, -0.16); // ayunan utama, belum sampai
-    await m.ayun(K.x + K.w * (hp ? 0.4 : 0.42), Math.max(24, K.y - t * (hp ? 0.055 : 0.075)), 300, 0.12);
+    await m.ayunBebas(sx + w * 0.09, sy + t * 0.16, 430, -0.16); // ayunan utama, belum sampai
+    await m.ayunBebas(K.x + K.w * (hp ? 0.4 : 0.42), Math.max(24, K.y - t * (hp ? 0.055 : 0.075)), 300, 0.12);
     await m.diam(150); // kelewat ke atas teks
-    await m.ayun(sx - K.w * 0.05, sy + K.h * 0.1, 300, -0.22);
+    await m.ayunBebas(sx - K.w * 0.05, sy + K.h * 0.1, 300, -0.22);
     await m.diam(70); // balik
-    await m.ayun(sx, sy, 170, 0.1);
+    await m.ayunBebas(sx, sy, 170, 0.1);
     await m.diam(170); // pas
     ks.classList.add('tekan');
     jd.classList.add('tekan');
@@ -181,37 +212,79 @@ export async function putarIntro(hero, me, selesai, lanjut) {
   try {
     const [cx, cy] = lanjut ? await klikPengunjung() : await klikOtomatis();
     if (me !== hero.run) return;
-    // kursor yang mengklik mendapat label Irvan, tiga kursor lain pecah dari titik klik
+    // kursor yang mengklik mendapat label Irvan, kursor lain pecah dari titik klik
     lt.classList.add('lepas');
     const label = (n, bg, f) => tangan(buat('cur baru', panah(n, bg, f)), cx, cy);
-    const [re, la, pb, ir] = [REACT, LARAVEL, POWER_BI, IRVAN].map((q) => label(...q));
+    const [re, pr, cl, cx2, ir] = [REACT, POWER_BI, CLAUDE, CODEX, IRVAN].map((q) => label(...q)),
+      G = hero.G,
+      titikHitam = H.querySelector('.orn .ttk'),
+      ornamen = [
+        ...G.o.map((q) => ({ e: q.g, x: q.hx, y: q.hy })),
+        { e: titikHitam, x: G.tt[0][0], y: G.tt[0][1], sampai: G.tt[G.tt.length - 1] },
+      ].map((q, i) => ({ ...q, o: label(...[LARAVEL, PHP, JAVASCRIPT, TAILWIND, MYSQL][i % 5]) }));
     void H.offsetWidth;
     H.querySelectorAll('.cur').forEach((e) => e.classList.remove('baru'));
     const F = { ...hero.G.foto };
     F.h = Math.min(F.h, t - 10 - F.y);
     const kotak = (e) => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }),
       klip = (q, v) => H.querySelector(q).style.setProperty('clip-path', v, 'important');
-    // ambil satu elemen, seret ke tempatnya, lalu lepas
-    const seret = async (o, e, dx, dy, jeda, gx, gy) => {
-      const z = kotak(e),
-        X = z.x + z.w * gx,
-        Y = z.y + z.h * gy,
-        ikut = () => (e.style.transform = `translate(${o.x - X}px,${o.y - Y}px)`);
-      await o.diam(jeda);
-      await o.ayun(X + dx, Y + dy, 560, 0.18);
-      e.style.transition = 'opacity .15s';
+    const klik = async (o) => {
+      o.el.classList.add('klik');
+      await o.diam(80);
+      o.el.classList.remove('klik');
+    };
+    // ambil satu tombol dari luar layar (samping di HP; bawah atau kanan di laptop), bawa ke tempatnya, lalu lepas
+    const seret = async (o, e, i) => {
+      const p = pegangTombol(H, e),
+        r = e.getBoundingClientRect(),
+        ikut = () => p.ke(o.x - p.x, o.y - p.y),
+        [dx, dy] = hp
+          ? [i ? w - r.left + 30 : -r.right - 30, 40]
+          : i
+            ? [w - r.left + 30, -50]
+            : [70, innerHeight - r.top + 30];
+      await o.ayun(p.x + dx, p.y + dy, 0.12);
       ikut();
       e.style.opacity = 1;
       e.classList.add('seret');
-      await o.diam(140, ikut);
-      await o.ayun(X, Y, 1050, -0.12, ikut);
-      await o.diam(50);
-      e.style.transform = 'none';
+      await o.ayun(p.x, p.y, -0.1, ikut);
+      await klik(o);
+      e.style.translate = '';
       e.classList.remove('seret');
     };
-    // bergiliran: React dulu, lalu Irvan dan Laravel, lalu Power BI. yang belum dapat giliran menepi dan menunggu
-    const tunggu = (o, x, y, ms) => o.ayun(x, y, ms, acak(-0.2, 0.2)),
-      copot = (o) => o.el.remove();
+    // semuanya bekerja bersamaan; yang selesai langsung pergi lewat tepi layar terdekat
+    const tunggu = (o, x, y) => o.ayun(x, y, acak(-0.2, 0.2)),
+      copot = (o) => o.el.remove(),
+      pergi = async (o) => {
+        await o.diam(acak(120, 320));
+        await o.ayun(...luarLayar(H, o.ax, o.ay, 90), 0.14);
+        copot(o);
+      };
+    // profesi: tarik kotak teksnya dulu, lalu ketik dengan garis tegak di ujung hurufnya
+    const tulisProfesi = async (o) => {
+      const ro = H.querySelector('.build .ro'),
+        z = kotak(ro),
+        [x, y, l, g] = [z.x - 8, z.y - 4, z.w + 16, z.h + 8];
+      await o.ayun(x, y, 0.1);
+      const s = buat('sel', '<i class="karet"></i>'),
+        ketikan = s.firstChild,
+        tarik = () =>
+          (s.style.cssText = `left:${x}px;top:${y}px;width:${Math.max(0, o.x - x)}px;height:${Math.max(0, o.y - y)}px`);
+      tarik();
+      await o.ayun(x + l, y + g, 0.04, tarik);
+      ro.style.clipPath = 'inset(0 100% 0 0)';
+      ro.classList.add('ada');
+      const n = ro.textContent.trim().length;
+      await o.ayun(x + l + 8, y + g + 6);
+      const ketik = (q) => {
+        const i = Math.round(q * n);
+        ro.style.clipPath = `inset(0 ${100 - (i / n) * 100}% 0 0)`;
+        ketikan.style.left = `${8 + (z.w * i) / n}px`;
+      };
+      await anim(lamaKetik(n), ketik, true);
+      ro.style.removeProperty('clip-path');
+      s.remove();
+    };
     let fotoJadi;
     const foto = new Promise((ok) => (fotoJadi = ok));
     await Promise.all([
@@ -232,72 +305,48 @@ export async function putarIntro(hero, me, selesai, lanjut) {
           jd.style.transform = `translate(${re.x - nm.offsetLeft - (rx + a) * z}px,${re.y - nm.offsetTop - (ry + b) * z}px) scale(${z})`;
         };
         jd.classList.add('buka', 'seret');
-        await re.ayun(ex - (hp ? 0 : w * 0.012), ey - t * 0.018, 900, 0.08, ikut);
+        await re.ayun(ex - (hp ? 0 : w * 0.012), ey - t * 0.018, 0.08, ikut, 1.4);
         selesaiGeser = true;
         await re.diam(110, ikut);
-        await re.ayun(ex, ey, 230, 0.1, ikut);
+        await re.ayun(ex, ey, 0.1, ikut);
         jd.style.transform = 'none';
         jd.classList.remove('seret');
         H.classList.add('nama-jadi');
-        H.querySelector('.build .ro').classList.add('ada');
-        await re.diam(320);
-        /* pergi melesat keluar layar */ await re.ayun(re.ax + 20, re.ay + 14, 210, 0.1);
-        await re.ayun(hp ? -120 : w * 0.2, hp ? t * 0.22 : -70 - AT, 520, 0.16);
+        /* pergi melesat keluar layar */ await re.ayun(re.ax + 20, re.ay + 14, 0.1);
+        await re.ayun(hp ? -120 : w * 0.2, hp ? t * 0.22 : -70 - AT, 0.16);
         copot(re);
       })(),
+      // profesinya diketik kursor lain
       (async () => {
-        await tunggu(la, w * (hp ? 0.3 : 0.42), t * (hp ? 0.72 : 0.3), 620);
-        await la.diam(200);
-        const pas = async (e, x, y, ms) => {
-          const [a, b] = [hero.G.ox + x * hero.G.k, y * hero.G.k];
-          await la.ayun(a + 5, b + 5, ms, acak(-0.18, 0.18));
-          la.el.classList.add('klik');
-          await la.diam(80);
-          la.el.classList.remove('klik');
-          e.classList.add('on');
-          await la.diam(150);
-        };
-        const q0 = hero.G.tt[0],
-          q1 = hero.G.tt[hero.G.tt.length - 1],
-          urutan = hero.G.hp
-            ? [[hero.G.o[0]]]
-            : [[hero.G.o[2]], [hero.G.o[1]], 0, [hero.G.o[3]], [hero.G.o[0]]];
-        if (hero.G.hp) urutan.push(0);
-        for (const u of urutan) {
-          if (u) await pas(u[0].g, u[0].hx, u[0].hy, hero.G.hp ? 620 : 380);
-          else {
-            const e = hero.G.e.querySelector('.ttk');
-            await pas(e, q0[0], q0[1], hero.G.hp ? 620 : 380);
-            await la.ayun(hero.G.ox + q1[0] * hero.G.k + 5, q1[1] * hero.G.k + 5, 330, 0.05);
-          }
-        }
-        await la.diam(200);
-        /* pergi dengan menciut di tempat */ la.el.classList.add('ciut');
-        await la.diam(340);
-        copot(la);
+        await tunggu(pr, w * (hp ? 0.3 : 0.12), t * (hp ? 0.3 : 0.75));
+        await pr.diam(120);
+        await tulisProfesi(pr);
+        await pergi(pr);
       })(),
-      (async () => {
-        await tunggu(pb, w * (hp ? 0.62 : 0.8), t * (hp ? 0.6 : 0.86), 700);
-        await seret(
-          pb,
-          H.querySelector('.build .ct'),
-          hp ? -w * 0.02 : w * 0.08,
-          t * (hp ? -0.22 : 0.05),
-          950,
-          0.8,
-          0.8,
-        );
-        await pb.diam(300);
-        /* pergi santai ke bawah */ await pb.ayun(pb.ax + w * 0.04, t + 70, 620, 0.14);
-        copot(pb);
-      })(),
+      // tiap ornamen dipasang kursornya sendiri
+      ...ornamen.map(async ({ e, x, y, sampai, o }, i) => {
+        const [a, b] = [G.ox + x * G.k, y * G.k];
+        await tunggu(o, cx + (a - cx) * 0.55, cy + (b - cy) * 0.55 + acak(-40, 40));
+        await o.diam([240, 620, 90, 460, 760][i % 5]);
+        await o.ayun(a + 5, b + 5, acak(-0.18, 0.18));
+        await klik(o);
+        e.classList.add('on');
+        if (sampai) await o.ayun(G.ox + sampai[0] * G.k + 5, sampai[1] * G.k + 5, 0.05);
+        await pergi(o);
+      }),
+      // kartu About Me dan map My Projects dibawa dua kursor yang berbeda
+      ...[cl, cx2].map(async (o, i) => {
+        await o.diam(i * 220);
+        await seret(o, H.querySelectorAll('.build .ct > *')[i], i);
+        await pergi(o);
+      }),
       (async () => {
         const X = F.x + F.w - (hp ? 64 : 26),
           ya = F.y + 6,
           yb = F.y + F.h - 24;
-        await ir.ayun(F.x - 6, F.y - 12, 620, -0.12);
+        await ir.ayun(F.x - 6, F.y - 12, -0.12);
         await ir.diam(420);
-        await ir.ayun(F.x, F.y, 150);
+        await ir.ayun(F.x, F.y);
         const kk = buat('sel', '');
         kk.style.left = F.x + 'px';
         kk.style.top = F.y + 'px';
@@ -306,29 +355,28 @@ export async function putarIntro(hero, me, selesai, lanjut) {
           kk.style.height = Math.max(0, ir.y - F.y) + 'px';
         };
         uk();
-        await ir.ayun(F.x + F.w, F.y + F.h, 600, 0.06, uk);
+        await ir.ayun(F.x + F.w, F.y + F.h, 0.06, uk);
         kk.style.width = F.w + 'px';
         kk.style.height = F.h + 'px';
         // menggosok seperti mewarnai: sketsa naik, warna turun, foto naik
         const p = () => Math.min(1, Math.max(0, (ir.y - ya) / (yb - ya))) * 100;
         ir.ax = X;
         await ir.diam(120);
-        await ir.ayun(X, ya, 700, 0.05, () => klip('.lay.sk', `inset(${p()}% 0 0 0)`));
+        await ir.ayun(X, ya, 0.05, () => klip('.lay.sk', `inset(${p()}% 0 0 0)`));
         klip('.lay.sk', 'inset(0)');
-        await ir.ayun(X - w * 0.02, yb, 720, -0.05, () => klip('.lay.dt', `inset(0 0 ${100 - p()}% 0)`));
+        await ir.ayun(X - w * 0.02, yb, -0.05, () => klip('.lay.dt', `inset(0 0 ${100 - p()}% 0)`));
         klip('.lay.dt', 'inset(0)');
-        await ir.ayun(X, ya, 780, 0.05, () => klip('.lay.asli', `inset(${p()}% 0 0 0)`));
+        await ir.ayun(X, ya, 0.05, () => klip('.lay.asli', `inset(${p()}% 0 0 0)`));
         klip('.lay.asli', 'inset(0)');
         kk.style.opacity = 0;
         fotoJadi();
         /* mundur sebentar untuk melihat hasilnya, lalu pergi paling akhir */ await ir.ayun(
           X - w * 0.03,
           ya + t * 0.09,
-          340,
           0.2,
         );
         await ir.diam(330);
-        await ir.ayun(w + 50, t * 0.3, 480, -0.16);
+        await ir.ayun(w + 50, t * 0.3, -0.16);
         copot(ir);
       })(),
     ]);

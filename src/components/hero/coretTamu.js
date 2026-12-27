@@ -133,8 +133,8 @@ export function buatCoretTamu(hero, { bolehBereaksi, berubah, signal }) {
       o = tamu(A, siapa, dariKanan ? w + 40 : -110, bentuk[0][0][1] + 60);
     o.kata(pilih(PUJIAN));
     if (tunda) await o.diam(tunda);
-    for (const [i, g1] of bentuk.entries()) {
-      await o.ayun(...g1[0], i ? 170 : 620, 0.1);
+    for (const g1 of bentuk) {
+      await o.ayun(...g1[0], 0.1);
       let k = 0;
       const panjang = g1.reduce(
         (s, b, j) => (j ? s + Math.hypot(b[0] - g1[j - 1][0], b[1] - g1[j - 1][1]) : 0),
@@ -154,7 +154,7 @@ export function buatCoretTamu(hero, { bolehBereaksi, berubah, signal }) {
       [o.ax, o.ay] = g1.at(-1);
     }
     o.kata(pilih(SELESAI));
-    await o.ayun(o.ax + 20, o.ay + 24, 300, 0.12);
+    await o.ayun(o.ax + 20, o.ay + 24, 0.12);
     await o.diam(700);
     await o.pulang(dariKanan ? w + 60 : -120, o.ay + 80);
   };
@@ -181,7 +181,7 @@ export function buatCoretTamu(hero, { bolehBereaksi, berubah, signal }) {
         n = Math.max(2, Math.min(7, Math.ceil((y1 - y0) / 64))),
         lebar = Math.max(70, ((y1 - y0) / n) * 1.5);
       ir.kata(pilih(TEGURAN));
-      await ir.datang(x1 + 10, y0, 620);
+      await ir.datang(x1 + 10, y0);
       await ir.diam(450);
       ir.kata('hapus, hapus');
       let lalu = [ir.ax, ir.ay];
@@ -191,7 +191,7 @@ export function buatCoretTamu(hero, { bolehBereaksi, berubah, signal }) {
       };
       for (let i = 1; i <= n; i++) {
         const y = y0 + ((y1 - y0) * i) / n;
-        await ir.ayun(i % 2 ? x0 - 10 : x1 + 10, y, Math.max(200, (x1 - x0) * 0.5), 0.03, gosok);
+        await ir.ayun(i % 2 ? x0 - 10 : x1 + 10, y, 0.03, gosok);
       }
       // coretan yang dibuat pengunjung selagi Irvan menghapus dibiarkan, dan ditanggapi di putaran berikutnya
       if (!baru) bersihkan();

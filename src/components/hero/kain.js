@@ -170,7 +170,7 @@ export function buatKain(kanvas) {
       dt = kini - lalu;
     lalu = kini;
     // tepi kecil di atas About sengaja tidak digambar tiap frame, jadi jeda antar gambarnya bukan tanda kewalahan
-    if (dt < 200 && ukuran[2] >= 300) lambat = Math.max(0, lambat + (dt > 26 ? 1 : -1));
+    if (dt < 200 && ukuran[2] >= 300) lambat = Math.max(0, lambat + (dt > 21 ? 1 : -1));
     if (lambat > 14 && mutu > 0.4) {
       mutu *= 0.7;
       lambat = 0;

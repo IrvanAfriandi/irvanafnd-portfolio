@@ -1,6 +1,6 @@
 // Memutar intro lagi: di paling atas, terus gulir naik dengan mouse atau trackpad. Ada juga tombolnya, untuk HP dan keyboard.
 // Tidak terpicu hanya karena sampai di atas atau lewat menu Home, dan gestur tarik di HP tidak disentuh sama sekali.
-const TENANG = 260, // milidetik tanpa gulir sesudah sampai di atas; sisa dorongan trackpad tidak dihitung
+const TENANG = 700, // milidetik tanpa gulir sesudah sampai di atas; sisa dorongan trackpad tidak dihitung
   CUKUP = 420; // jarak naik yang harus terkumpul (sekitar empat sampai lima putaran roda mouse)
 export function buatUlang(hero, mulai, opsi) {
   const { H } = hero,

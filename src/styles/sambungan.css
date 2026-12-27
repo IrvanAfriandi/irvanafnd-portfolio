@@ -1,20 +1,16 @@
-/* Sambungan antarbagian: hiasan latar tiap bagian memudar sebelum tepinya, jadi tidak ada garis batas saat digulir. */
-.section-backdrop,
-.karya-bg-grid {
-  -webkit-mask-image: linear-gradient(transparent, #000 260px calc(100% - 260px), transparent);
-  mask-image: linear-gradient(transparent, #000 260px calc(100% - 260px), transparent);
+/* Satu kanvas putih kotak-kotak untuk semua bagian sesudah About, sama seperti hero dan About. Digambar sekali di body,
+   jadi tidak ada garis batas antarbagian. Kabut warna dan bintik yang lama tidak dipakai lagi. */
+body {
+  background:
+    linear-gradient(90deg, #ececec 1px, #0000 1px) 0 0 / 60px 60px,
+    linear-gradient(#ececec 1px, #0000 1px) 0 0 / 60px 60px,
+    #fff;
+}
+.app::before,
+.app::after,
+.section-backdrop {
+  display: none;
 }
 .footer-top-glow {
   visibility: hidden;
-}
-/* HP: bayangan kartu proyek aslinya lebih besar dari ruangnya, jadi terpotong lurus di bawah */
-@media (max-width: 767px) {
-  .karya-section .karya-slider {
-    overflow: clip visible;
-  }
-  .karya-section .karya-slide-container.active {
-    box-shadow:
-      0 16px 26px -16px rgba(46, 39, 31, 0.5),
-      inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-  }
 }

@@ -141,7 +141,9 @@ export default function Navbar() {
         const top = rect.top + window.scrollY;
         const bottom = rect.bottom + window.scrollY;
         const middle = (top + bottom) / 2;
-        const dist = Math.abs(middle - viewportMiddle);
+        // bagian yang sedang memuat tengah layar menang, seberapa pun panjangnya
+        const isInside = top <= viewportMiddle && bottom >= viewportMiddle;
+        const dist = Math.abs(middle - viewportMiddle) + (isInside ? 0 : 1e6);
         if (dist < minDist) {
           minDist = dist;
           current = el.id;

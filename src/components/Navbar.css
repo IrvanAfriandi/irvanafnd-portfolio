@@ -13,18 +13,16 @@
   padding: 0 16px;
   pointer-events: none;
   will-change: transform, opacity;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, visibility 0.4s ease;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
 }
 
 .navbar-shell.nav-visible {
   transform: translateY(0);
-  opacity: 1;
   visibility: visible;
 }
 
 .navbar-shell.nav-hidden {
   transform: translateY(-140%);
-  opacity: 0;
   visibility: hidden;
 }
 

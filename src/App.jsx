@@ -32,7 +32,6 @@ function MainPage() {
       <main>
         <LandingPage />
         <div className="about-ruang">
-          <i className="titik-awal" aria-hidden="true" />
           <i className="titik-mendarat" aria-hidden="true" />
           <AboutSection />
         </div>

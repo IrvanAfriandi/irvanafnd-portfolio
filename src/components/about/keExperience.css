@@ -1,11 +1,7 @@
 /* Perpindahan About ke Experience (lihat terbangKeExperience.js) */
 .antar-exp.jalan {
   height: 85vh;
-  background: linear-gradient(#fffaf3, #fffaf300 60%);
-}
-/* pendar merahnya jangan terpotong tepi atas bagian */
-.antar-exp.jalan + .work-experience-section::before {
-  top: 0;
+  background: linear-gradient(#fff, #fff0 60%);
 }
 .ke-exp {
   position: fixed;
@@ -21,14 +17,7 @@
 .ke-exp-pita path {
   fill: none;
 }
-.ke-exp-pita .blk {
-  stroke: #a81616;
-  transform: translate(9px, 13px);
-}
-.ke-exp-pita .dpn {
-  stroke: #dc2626;
-}
-/* tali lanyard yang jatuh (taliJatuh.js) dan ujung pita yang membulat */
+/* tali lanyard yang jatuh (taliJatuh.js) */
 .ke-exp-pita .jatuh path {
   stroke: #dc2626;
   stroke-width: 13px;
@@ -36,13 +25,6 @@
 }
 .ke-exp-pita .jatuh .gelap {
   stroke: #a81616;
-}
-.ke-exp-pita .tutup {
-  fill: #dc2626;
-}
-.ke-exp-pita .tutup.gelap {
-  fill: #a81616;
-  transform: translate(9px, 13px);
 }
 .ke-exp-pita text {
   fill: #fff;
@@ -79,38 +61,21 @@
 .ke-exp-kartu .balik {
   display: grid;
   place-items: center;
-  overflow: hidden;
+  contain: strict;
   border-radius: 1.5rem;
   background: #dc2626;
   box-shadow: 0 18px 50px rgba(83, 64, 40, 0.18);
   transform: rotateY(180deg);
 }
 .ke-exp-kartu .balik b {
+  font-size: 64px;
   color: #fff;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
 }
-/* sisa talinya menjadi garis waktu di kiri kartu pengalaman */
-.exp-cards-container {
-  position: relative;
-}
-@media (min-width: 1240px) {
-  .exp-cards-container::before {
-    content: '';
-    position: absolute;
-    left: -31px;
-    top: -8px;
-    bottom: 0;
-    width: 7px;
-    border-radius: 9px;
-    background: linear-gradient(90deg, #dc2626 65%, #a81616 65%);
-    transform: scaleY(0);
-    transform-origin: 50% 0;
-    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-  .exp-mendarat .exp-cards-container::before,
-  .antar-exp:not(.jalan) + section .exp-cards-container::before {
-    transform: none;
+@media (max-width: 767px) {
+  .ke-exp-kartu .balik {
+    box-shadow: 0 8px 18px rgba(83, 64, 40, 0.16);
   }
 }

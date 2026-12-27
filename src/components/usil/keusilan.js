@@ -59,16 +59,16 @@ const kepik = (cari, siapa) => ({
       async () => {
         await o.diam(700);
         o.kata('eh, ada bug');
-        await o.datang(r.x + r.w * 0.62, r.y + r.h * 0.5, 900);
+        await o.datang(r.x + r.w * 0.62, r.y + r.h * 0.5);
       },
     );
     if (!g.kena) {
       await u.bareng(
         () => jalan(r.x + r.w * 0.74, r.y + r.h * 0.28, 620),
-        () => o.datang(g.x, g.y, 420),
+        () => o.datang(g.x, g.y),
       );
       o.kata('jangan kabur!');
-      await o.datang(g.x - 2, g.y - 2, 480);
+      await o.datang(g.x - 2, g.y - 2);
     }
     if (g.kena) o.kata('wah, makasih!');
     else {
@@ -87,10 +87,10 @@ const judulMiring = (cari, [siapa, tukang]) => ({
   async main(u, e) {
     const r = u.k(e),
       o = u.kursor(siapa, 'kanan', r.cy + 40);
-    await o.datang(r.x + r.w * 0.96, r.y + r.h * 0.2, 760);
+    await o.datang(r.x + r.w * 0.96, r.y + r.h * 0.2);
     u.ubah(e, { display: 'inline-block', 'transform-origin': '3% 85%' });
     await u.bareng(
-      () => o.ayun(r.x + r.w + 26, r.y + r.h * 0.6, 260),
+      () => o.ayun(r.x + r.w + 26, r.y + r.h * 0.6),
       () => u.gerak(e, 1300, (q) => ({ rotate: `${13 * (1 - Math.cos(q * 15) * Math.exp(-q * 4))}deg` })),
     );
     o.kata('ups, copot');
@@ -98,11 +98,11 @@ const judulMiring = (cari, [siapa, tukang]) => ({
     const t = u.kursor(tukang, 'kiri', r.cy + 60);
     t.kata('sini, aku paku');
     await u.bareng(
-      () => t.datang(r.x + r.w * 0.86, r.y + r.h * 0.95, 760),
+      () => t.datang(r.x + r.w * 0.86, r.y + r.h * 0.95),
       () => o.pergi(),
     );
     await u.bareng(
-      () => t.ayun(r.x + r.w * 0.94, r.y + r.h * 0.45, 420),
+      () => t.ayun(r.x + r.w * 0.94, r.y + r.h * 0.45),
       () => u.gerak(e, 420, (q) => ({ rotate: `${13 * (1 - q)}deg` })),
     );
     await t.klik();
@@ -163,14 +163,14 @@ export const usilAbout = (section, lanyard) => {
           },
         );
         await u.bareng(
-          () => o.ayun(r.x - 30, r.cy, 420),
-          () => p.ayun(r.x + r.w + 20, r.cy + 20, 420),
+          () => o.ayun(r.x - 30, r.cy),
+          () => p.ayun(r.x + r.w + 20, r.cy + 20),
         );
         await o.diam(900);
         const i = u.kursor(IRVAN, 'kiri', r.y + r.h + 90);
         i.kata('heh, foto saya!');
         await u.bareng(
-          () => i.datang(r.x + r.w * 0.5, r.y + r.h * 0.75, 700),
+          () => i.datang(r.x + r.w * 0.5, r.y + r.h * 0.75),
           () => p.pergi(),
           () => o.pergi(),
         );
@@ -194,8 +194,8 @@ export const usilAbout = (section, lanyard) => {
           D = Math.min(100, r.w * 0.26);
         u.nanti(lanyard.lepas);
         await u.bareng(
-          () => a.datang(r.x + r.w * 0.2, r.y + r.h * 0.62, 700),
-          () => b.datang(r.x + r.w * 0.8, r.y + r.h * 0.62, 800),
+          () => a.datang(r.x + r.w * 0.2, r.y + r.h * 0.62),
+          () => b.datang(r.x + r.w * 0.8, r.y + r.h * 0.62),
         );
         for (const [k, arah, t] of [
           [a, -1, 'sini'],
@@ -203,11 +203,11 @@ export const usilAbout = (section, lanyard) => {
         ]) {
           k.kata(t);
           kirim(k, lanyard.pegang);
-          await k.ayun(k.ax + arah * D, k.ay + 26, 620, 0.06, () => kirim(k, lanyard.seret));
+          await k.ayun(k.ax + arah * D, k.ay + 26, 0.06, () => kirim(k, lanyard.seret));
           await k.diam(120);
           lanyard.lepas();
           await u.bareng(
-            () => k.ayun(k.ax + arah * 26, k.ay + 30, 420),
+            () => k.ayun(k.ax + arah * 26, k.ay + 30),
             () => (k === a ? b : a).diam(420),
           );
         }
@@ -220,7 +220,10 @@ export const usilAbout = (section, lanyard) => {
         await u.bareng(a.pergi, b.pergi);
       },
     },
-    judulMiring(() => section.querySelector('.section-title > span'), [BOOTSTRAP, HTML5]),
+    judulMiring(
+      () => (section.matches('.pj-adegan') ? null : section.querySelector('.section-title > span')),
+      [BOOTSTRAP, HTML5],
+    ),
   ];
 };
 
@@ -236,17 +239,17 @@ export const usilExperience = (section) => [
         a = u.kursor(POWER_BI, 'kanan', r.cy + 60),
         tarik = (dari, ke) => (q) => u.ubah(g, { scale: `1 ${dari + (ke - dari) * q}` });
       u.ubah(g, { 'transform-box': 'fill-box', 'transform-origin': '50% 100%' });
-      await a.datang(r.cx, r.y, 760);
+      await a.datang(r.cx, r.y);
       await a.klik();
       a.kata('naik terus!');
-      await a.ayun(r.cx, r.y - r.h * 1.7, 900, 0, tarik(1, 2.7));
+      await a.ayun(r.cx, r.y - r.h * 1.7, 0, tarik(1, 2.7));
       await a.diam(500);
       const b = u.kursor(EXCEL, 'kiri', r.cy + 80);
       b.kata('jangan lebay');
-      await b.datang(r.cx - 6, r.y - r.h * 1.7, 700);
+      await b.datang(r.cx - 6, r.y - r.h * 1.7);
       await u.bareng(
-        () => b.ayun(r.cx - 6, r.y, 560, 0, tarik(2.7, 1)),
-        () => a.ayun(r.cx + 30, r.y - 20, 560),
+        () => b.ayun(r.cx - 6, r.y, 0, tarik(2.7, 1)),
+        () => a.ayun(r.cx + 30, r.y - 20),
       );
       a.kata('hehe');
       await b.diam(500);
@@ -261,7 +264,7 @@ export const usilExperience = (section) => [
         r = tag.map(u.k),
         a = u.kursor(JAVASCRIPT, 'kiri', r[0].cy + 50);
       for (const [i, t] of tag.entries()) {
-        await a.datang(r[i].x + r[i].w - 6, r[i].cy, i ? 300 : 700);
+        await a.datang(r[i].x + r[i].w - 6, r[i].cy);
         await a.klik();
         a.kata(['tuk', 'tuk tuk', 'eh, copot'][i] || 'tuk');
         u.ubah(t, { 'transform-origin': '6% 50%' });
@@ -273,7 +276,7 @@ export const usilExperience = (section) => [
       const b = u.kursor(IRVAN, 'kanan', r[0].cy + 60);
       b.kata('rapikan lagi');
       for (const i of [...tag.keys()].reverse()) {
-        await b.datang(r[i].cx, r[i].cy, 320);
+        await b.datang(r[i].cx, r[i].cy);
         const n = i % 2 ? 16 : 24;
         await u.gerak(tag[i], 240, (q) => ({ rotate: `${n * (1 - q)}deg` }));
       }
@@ -285,37 +288,38 @@ export const usilExperience = (section) => [
 
 // ---------- Projects ----------
 export const usilProyek = (section) => {
-  const aktif = () => section.querySelector('.karya-slide-container.active');
+  // selama adegannya berjalan, proyeknya digeser, atau HP-nya sedang di depan, layarnya tidak diusili
+  const aktif = () => (section.matches('.pj-adegan') ? null : section.querySelector('.pj-buka .pr-pc'));
   return [
     {
       sasaran: () => (innerWidth > 1024 ? aktif() : null),
       async main(u, e) {
         const r = u.k(e),
           a = u.kursor(REACT, 'kanan', r.cy);
-        await a.datang(r.x + r.w - 14, r.y + 16, 760);
+        await a.datang(r.x + r.w - 14, r.y + 16);
         a.kata('miring dikit');
         const miring = (dari, ke) => (q) => u.ubah(e, { rotate: `${dari + (ke - dari) * q}deg` });
-        await a.ayun(r.x + r.w + 4, r.y + 46, 520, 0, miring(0, 3.2));
+        await a.ayun(r.x + r.w + 4, r.y + 46, 0, miring(0, 3.2));
         await a.diam(500);
         const b = u.kursor(LARAVEL, 'kiri', r.cy);
         b.kata('ke sini harusnya');
-        await b.datang(r.x + 12, r.y + 4, 640);
+        await b.datang(r.x + 12, r.y + 4);
         await u.bareng(
-          () => b.ayun(r.x - 4, r.y + 42, 620, 0, miring(3.2, -3)),
-          () => a.ayun(r.x + r.w + 30, r.y + 20, 500),
+          () => b.ayun(r.x - 4, r.y + 42, 0, miring(3.2, -3)),
+          () => a.ayun(r.x + r.w + 30, r.y + 20),
         );
         await b.diam(400);
         const c = u.kursor(IRVAN, 'kanan', r.y + r.h);
         c.kata('lurus, pas');
-        await c.datang(r.x + r.w - 20, r.y + r.h - 10, 640);
-        await c.ayun(r.x + r.w - 6, r.y + r.h - 4, 460, 0, miring(-3, 0));
+        await c.datang(r.x + r.w - 20, r.y + r.h - 10);
+        await c.ayun(r.x + r.w - 6, r.y + r.h - 4, 0, miring(-3, 0));
         await c.klik();
         await u.bareng(a.pergi, b.pergi, c.pergi);
       },
     },
     {
       // tombol Lihat Detail dilingkari, supaya pengunjung tahu proyeknya bisa dibuka
-      sasaran: () => (innerWidth > 1024 ? aktif()?.querySelector('.karya-card-detail-btn') : null),
+      sasaran: () => (innerWidth > 1024 && aktif() ? section.querySelector('.pj-buka .pj-detail') : null),
       async main(u, e) {
         const r = u.k(e),
           X = r.w / 2 + 16,
@@ -324,19 +328,18 @@ export const usilProyek = (section) => {
             [
               `M${r.cx + X * 0.7} ${r.cy - Y * 0.9}C${r.cx - X * 0.4} ${r.cy - Y * 1.5} ${r.cx - X * 1.2} ${r.cy - Y * 0.7} ${r.cx - X} ${r.cy + Y * 0.2}C${r.cx - X * 0.8} ${r.cy + Y * 1.4} ${r.cx + X * 0.9} ${r.cy + Y * 1.3} ${r.cx + X} ${r.cy}C${r.cx + X * 1.05} ${r.cy - Y * 0.8} ${r.cx + X * 0.3} ${r.cy - Y * 1.25} ${r.cx - X * 0.2} ${r.cy - Y * 1.1}`,
             ],
-            { warna: '#fff', tebal: 4 },
+            { tebal: 4 },
           ),
           a = u.kursor(TAILWIND, 'kiri', r.cy);
         await u.gambari(a, g, 1100);
         a.kata('ini bisa dibuka');
-        await a.ayun(r.cx + X + 14, r.cy + 6, 380);
+        await a.ayun(r.cx + X + 14, r.cy + 6);
         await a.diam(1900);
         await u.hapusi(a, g, 700);
         await a.pergi();
       },
     },
-    judulMiring(() => section.querySelector('.section-title > span'), [MYSQL, REACT]),
-    kepik(() => section.querySelector('.karya-section-header'), PYTHON),
+    kepik(() => aktif() && section.querySelector('.pr-nama em'), PYTHON),
   ];
 };
 
@@ -386,14 +389,14 @@ export const usilSertifikat = (section) => [
     async main(u, e) {
       const r = u.k(e),
         a = u.kursor(BOOTSTRAP, 'kanan', r.cy);
-      await a.datang(r.x + r.w - 12, r.y + r.h * 0.3, 760);
+      await a.datang(r.x + r.w - 12, r.y + r.h * 0.3);
       u.ubah(e, { 'transform-origin': '50% 0' });
       await a.klik();
       a.kata('goyang');
       await u.gerak(e, 1500, (q) => ({ rotate: `${4 * (1 - Math.cos(q * 18) * Math.exp(-q * 3))}deg` }));
       const b = u.kursor(GITHUB, 'kiri', r.cy);
       b.kata('luruskan');
-      await b.datang(r.x + 14, r.y + r.h * 0.35, 640);
+      await b.datang(r.x + 14, r.y + r.h * 0.35);
       await u.gerak(e, 420, (q) => ({ rotate: `${4 * (1 - q)}deg` }));
       await b.klik();
       b.kata('sip');
@@ -421,8 +424,8 @@ export const usilKontak = (section) => {
           b = u.kursor(LARAVEL, 'kanan', r.cy + 50),
           G = u.sempit ? 12 : 30;
         await u.bareng(
-          () => a.datang(r.x + 8, r.cy, 700),
-          () => b.datang(r.x + r.w - 10, r.cy, 760),
+          () => a.datang(r.x + 8, r.cy),
+          () => b.datang(r.x + r.w - 10, r.cy),
         );
         a.kata('hubungi sini');
         b.kata('sini aja');
@@ -432,13 +435,13 @@ export const usilKontak = (section) => {
           x = t * G;
           await u.bareng(
             () =>
-              a.ayun(r.x + 8 + x, r.cy, 330, 0, (q) =>
+              a.ayun(r.x + 8 + x, r.cy, 0, (q) =>
                 u.ubah(e, {
                   translate: px(x0 + (x - x0) * q),
                   rotate: `${((x0 + (x - x0) * q) / G) * 1.4}deg`,
                 }),
               ),
-            () => b.ayun(r.x + r.w - 10 + x, r.cy, 330),
+            () => b.ayun(r.x + r.w - 10 + x, r.cy),
           );
         }
         a.kata('seri deh');
@@ -463,7 +466,7 @@ export const usilKontak = (section) => {
           a = u.kursor(PHP, 'kiri');
         for (const x of ikon) {
           const r = u.k(x);
-          await a.datang(r.cx, r.cy, x === ikon[0] ? 700 : 380);
+          await a.datang(r.cx, r.cy);
           await a.klik();
           a.kata(pilih(['wusss', 'muter', 'lagi']));
           u.gerak(x, 900, (q) => ({
@@ -496,7 +499,7 @@ export const usilKontak = (section) => {
           a = u.kursor(MYSQL, 'kanan', r.cy + acak(20, 60));
         await u.gambari(a, g, 1000);
         a.kata('yuk ngobrol');
-        await a.ayun(x + s, y + s, 300);
+        await a.ayun(x + s, y + s);
         await a.diam(1500);
         await u.hapusi(a, g, 700);
         await a.pergi();
@@ -513,7 +516,7 @@ export const usilFooter = (section) => [
     async main(u, e) {
       const r = u.k(e),
         a = u.kursor(GITHUB, 'kiri', r.cy);
-      await a.datang(r.cx, r.cy + 6, 760);
+      await a.datang(r.cx, r.cy + 6);
       for (const [h, t] of [
         [10, 'hop'],
         [18, 'hop hop'],
