@@ -46,6 +46,7 @@ export function buatLanyardHero(hero) {
         bukaan: 3,
         hembusan: 2.4,
         diHero: true,
+        taliPendek: 24, // di HP talinya memang pendek
         boleh: () => !H.classList.contains('intro'),
       });
     }

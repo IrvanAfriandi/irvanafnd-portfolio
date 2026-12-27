@@ -52,11 +52,18 @@
   top: 0;
   translate: -50% -50%;
 }
-.ke-exp-kartu .about-profile-card {
+.ke-exp-kartu .muka,
+.ke-exp-kartu .muka > .lanyard-putar {
+  transform-style: preserve-3d;
+}
+.ke-exp-kartu .muka > * {
+  width: 100%;
   height: 100%;
-  border: 2px solid #dc2626 !important;
-  background: linear-gradient(#dc2626 0 40px, #fff 40px) !important;
-  padding-top: 4rem;
+}
+.ke-exp-kartu .muka > .lanyard-jepit {
+  width: 34px;
+  height: 40px;
+  transform: translateZ(9px);
 }
 .ke-exp-kartu .balik {
   display: grid;

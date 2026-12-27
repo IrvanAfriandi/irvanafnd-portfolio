@@ -86,24 +86,15 @@ const LandingPage = () => {
           <div className="build" aria-hidden="true">
             <SalinanIsi />
           </div>
-          <button type="button" className="skip">
-            Lewati
-          </button>
           <button type="button" className="ulang" aria-label="Putar intro lagi" title="Putar intro lagi">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M3 3.500v4.500h4.500M3.600 8a6.800 6.800 0 1 1-.4 3.600" />
             </svg>
           </button>
-          <button type="button" className="hid" aria-label="Hentikan animasi kursor">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path className="jd" d="M6 4v12M14 4v12" />
-              <path className="pl" d="M6 3.5v13l11-6.5z" />
-            </svg>
-          </button>
         </div>
         {/* Lapisan transisi saat digulir, digerakkan oleh ./hero/transisi.js */}
         <div className="bk" aria-hidden="true">
-          {/* layar merah, tulisan skill, dan judul About yang disusun debu: digerakkan di transisi.js */}
+          {/* layar merah, tulisan skill, dan debu fotonya: digerakkan di transisi.js */}
           <div className="bk-merah">
             <canvas className="bk-kain" />
             <div className="bk-baris" />
@@ -111,20 +102,11 @@ const LandingPage = () => {
               <SalinanIsi />
             </div>
           </div>
-          <div className="bk-judul">
-            <h2 className="section-title visible">
-              About <span>Me</span>
-            </h2>
-          </div>
           <div className="bk-orang">
             <Foto jenis="-orang" />
           </div>
           <canvas className="bk-debu" />
           <i className="bk-kaki" />
-          {/* di HP tombolnya ada di depan foto, jadi perlu lapisan sendiri */}
-          <div className="bk-isi depan">
-            <SalinanIsi />
-          </div>
           <div className="kb-kotak">
             <u />
             <u />

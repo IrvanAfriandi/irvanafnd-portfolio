@@ -55,10 +55,21 @@ export function buatOrnamen(hero) {
     }
     s.setProperty('--nm-f', f + 'px');
     // kartu About Me tepat di bawah huruf tempat talinya tersangkut; 126 = lebar kartu, 360 = lebar kartu dan map
-    const kait = cariKaitan(contoh)?.x - H.getBoundingClientRect().left || ox + L.x1 * k + 90;
+    const kaitan = cariKaitan(contoh),
+      panggung = H.getBoundingClientRect(),
+      kait = kaitan?.x - panggung.left || ox + (hp ? L.x0 + 45 : L.x1 + 90 / k) * k;
     if (hp) {
-      const kartu = H.querySelector('.asli .kartu-id').getBoundingClientRect().width;
-      s.setProperty('--ct-x', Math.max(8, kait - kartu / 2) + 'px');
+      // kartunya mengisi ruang kosong di kiri kepala, tepat di bawah nama; dikecilkan kalau ruangnya sempit
+      const [kepala, kepalaKanan] = L.kepala.map((x) => ox + x * k),
+        skalaPenuh = Math.min(1, Math.max(0.68, w / 580)),
+        skalaKartu = Math.min((kepala - 18) / 126, skalaPenuh);
+      s.setProperty('--map-skala', Math.min((w - kepalaKanan - 18) / 126, skalaPenuh));
+      s.setProperty('--kartu-skala', skalaKartu);
+      s.setProperty(
+        '--ct-x',
+        Math.max(8, Math.min(kait, kepala - 10 - 63 * skalaKartu) - 63 * skalaKartu) + 'px',
+      );
+      s.setProperty('--ct-y', (kaitan ? kaitan.dasar - panggung.top : L.atas * k) + f * 0.16 + 'px');
     } else {
       const skalaCt = Math.min(1.1, Math.max(0.62, (w - 16 - kait) / (360 - 63)));
       s.setProperty('--ct-skala', skalaCt);
@@ -101,7 +112,7 @@ export function buatOrnamen(hero) {
       kn = Math.min(iw, (w - ox) / k),
       awal = Math.max(0, -ox / k),
       B = hp
-        ? [['b', 104, 560, 34]]
+        ? [['b', 712, 905, 26]] /* di atas lengkungan merah; kiri dan kanan kepala ditempati kartu dan map */
         : [
             [
               'b',
@@ -114,7 +125,7 @@ export function buatOrnamen(hero) {
             ['t', Math.max(96, awal + 34), 640, 12.7],
           ];
     const n = hp
-        ? { x: 668, y: 512, p: 27, r: 4.6, a: 4, b: 3 }
+        ? { x: 80, y: 1130, p: 25, r: 4.4, a: 3, b: 4 }
         : { x: Math.max(330, awal + 60), y: 580, p: 21.45, r: 3.5, a: 3, b: 6 },
       tt = [];
     for (let a = 0; a < 8; a++)

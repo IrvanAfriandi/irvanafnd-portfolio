@@ -844,10 +844,13 @@ export default function Karya() {
           line-height: 1.45;
         }
 
-        .karya-modal-check-icon {
-          color: #22c55e;
+        .karya-modal-strip {
           flex-shrink: 0;
-          margin-top: 0.2rem;
+          width: 0.75rem;
+          height: 2px;
+          margin-top: calc(0.725em - 1px);
+          border-radius: 2px;
+          background: #dc2626;
         }
 
         .karya-modal-tags {
@@ -1197,7 +1200,7 @@ export default function Karya() {
                   <ul className="karya-modal-highlights-list">
                     {modalProject.detail.highlights.map((h, i) => (
                       <li key={i} className="karya-modal-highlight-item">
-                        <svg className="karya-modal-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        <i className="karya-modal-strip" aria-hidden="true" />
                         <span>{h}</span>
                       </li>
                     ))}

@@ -1,6 +1,8 @@
 // My Projects: lima kotak merah berhuruf naik satu per satu, hurufnya terbang ke atas membentuk judul bagiannya,
 // dan kotaknya jadi panel di belakang layar PC dan HP.
 // t = jarak gulir dalam tinggi layar sejak panggungnya menempel di atas; seluruh adegannya mengikuti gulir, naik maupun turun.
+// Digulir naik sesudah jadi: adegannya tidak diputar mundur. Bagiannya ikut bergulir seperti halaman biasa dalam keadaan jadi,
+// dan baru dibongkar sesudah seluruhnya keluar dari layar (lihat "ringkas").
 // Sesudah jadi, proyeknya diganti dengan menggeser ke samping tanpa ujung (geser.js); menggulir ke bawah lanjut ke Certificates.
 import {
   CHATGPT,
@@ -18,6 +20,8 @@ import {
   panah,
 } from '../hero/alat';
 import { tahanHuruf } from '../gulir/huruf';
+import { lipatan } from '../../utils/lipatan';
+import { sedangMelompat } from '../../utils/scrollToSection';
 import { setelahDisentuh } from '../../utils/sentuhanPertama';
 import { buatBantuGulir } from '../../utils/bantuGulir';
 import { buatGeser } from './geser';
@@ -31,8 +35,7 @@ const titik = (a, b, q) => [campur(a[0], b[0], q), campur(a[1], b[1], q)];
 const mod = (a, n) => ((a % n) + n) % n;
 
 // ---------- jadwal ----------
-const NAIK = (i) => [-0.66 + i * 0.2, -0.32 + i * 0.2], // kotak ke-i naik dari bawah
-  JUDUL_LENGKAP = 0.6, // tujuan menu "Projects"
+const JUDUL_LENGKAP = 0.68, // tujuan menu "Projects"
   TERBANG = (i) => [0.76 + i * 0.025, 1.14 + i * 0.025], // hurufnya ke tempat judul
   KELUAR = 1.08, // hurufnya sudah di atas kotak
   TIBA_JUDUL = 1.25,
@@ -143,6 +146,8 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     kursor = buatKursor({ IRVAN, CLAUDE, CODEX, GEMINI, COPILOT, CHATGPT, CURSOR, GROK, DEEPSEEK }),
     // yang ini mengerjakan tulisan proyeknya, menurut waktu
     penulis = buatKursor({ PERPLEXITY, MISTRAL, LLAMA, QWEN, KIMI, DEVIN }, 'cur hd pembawa'),
+    // yang ini membongkar tulisan proyek yang ditinggalkan, bersamaan dengan penulisnya
+    pembongkar = buatKursor({ CLAUDE, GEMINI, CHATGPT, CODEX }, 'cur hd pembawa'),
     kamu = tambah(lapisKursor, 'cur hd pr-kamu');
   kamu.innerHTML = panah('Kamu', '#1d252c', '#fff');
   const labelKamu = kamu.querySelector('b');
@@ -241,12 +246,23 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
       h: p.h - (U.hp ? 14 : 34),
     }));
   };
+  // titik gulir saat tombol "See more" / "See less" sampai di tengah layar: dari sini "My" mulai jatuh
+  const mulaiJatuh = () => {
+    const tombol = document.querySelector('.exp-lagi')?.getBoundingClientRect(),
+      sisa = tombol ? bagian.getBoundingClientRect().top - tombol.top - tombol.height / 2 : 0;
+    return -jepit(0.5 + sisa / T, 0.5, 1);
+  };
+  // beku: proyeknya sudah pernah jadi dan belum keluar ke bawah layar. ringkas: ruang gulir adegannya sudah dibuang.
+  let beku = false,
+    ringkas = false;
+  const aturTinggi = () =>
+    (gerbang.style.height = tenang ? '' : `${T * (ringkas ? AKHIR - SIAP + 1 : AKHIR + 1)}px`);
   const ukur = () => {
     W = panggung.clientWidth;
     T = panggung.clientHeight;
     const samping = T < 560 && W > T * 1.4,
       hp = !samping && (W < 900 || W < T * 1.1);
-    U = { samping, hp };
+    U = { samping, hp, mulai: mulaiJatuh() };
     bagian.classList.toggle('pr-ponsel', hp);
     bagian.classList.toggle('pr-samping', samping);
     const atur = (k, v) => panggung.style.setProperty(k, `${v}px`),
@@ -343,7 +359,7 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     kotakTulisan.clear();
     kerja.clear();
     susunJejak();
-    gerbang.style.height = tenang ? '' : `${T * (AKHIR + 1)}px`;
+    aturTinggi();
   };
 
   // ---------- layar PC dan HP ----------
@@ -426,7 +442,7 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     const k = kotak[terpakai++];
     if (!k) return;
     lihat(k.e, true);
-    gaya(k.e, 'transform', `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px)`);
+    gaya(k.e, 'transform', `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px)${miringnya(r)}`);
     gaya(k.e, 'width', `${r.w.toFixed(1)}px`);
     gaya(k.e, 'height', `${r.h.toFixed(1)}px`);
     if (k.terang !== terang) k.e.classList.toggle('terang', (k.terang = terang));
@@ -436,9 +452,11 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
   // ---------- tulisan: kotaknya dibuka dulu, baru diketik ----------
   const rentang = document.createRange(),
     kotakTulisan = new Map();
+  let geseran = 0; // tulisan yang sedang dikerjakan ikut bergeser bersama proyeknya
   const tempatTulisan = (e) => {
     if (!kotakTulisan.has(e)) kotakTulisan.set(e, letak(e));
-    return kotakTulisan.get(e);
+    const r = kotakTulisan.get(e);
+    return geseran ? { ...r, x: r.x + geseran } : r;
   };
   // tepi huruf ke-k di seluruh isi elemennya, relatif terhadap elemennya
   const simpul = new Map();
@@ -532,8 +550,32 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     h: U.B.h - U.merahY,
   });
   // kotaknya naik dari dasarnya. Selama panggungnya sendiri masih naik, dasarnya tepi bawah layar.
+  let nyata = 0; // letak gulir yang sebenarnya, tanpa penghalusan: "My" diam di layar selagi halamannya naik
   const bawahLayar = (t) => T * (1 + Math.min(0, t));
+  // "My" mulai jatuh selagi ujung Work Experience masih di layar (U.mulai), jadi tidak ada gulir kosong sebelum kotak pertama.
+  // Mulainya pelan lalu makin cepat, jadi guliran sedikit belum menutupi tulisannya. Berhenti di tengahnya diteruskan bantuan
+  // gulir ke judul yang lengkap (atau balik ke tombolnya), jadi kotaknya tidak pernah diam di atas tulisan.
+  // Empat kotak lainnya naik menyusul, dan yang terakhir selesai tepat sebelum judulnya lengkap.
+  const JATUH = () => [U.mulai, U.mulai + 0.38],
+    AYUN = () => U.mulai + 0.56, // sampai sini masih mengayun
+    NAIK = (i) => {
+      if (!i) return JATUH();
+      const a = campur(Math.min(0.1, U.mulai + 0.5), 0.39, (i - 1) / 3);
+      return [a, a + 0.265];
+    };
+  // "My" jatuh dari atas layar seperti kartu di pembuka Work Experience, lalu mengayun dari tepi atasnya sampai diam
+  const jatuhPada = (t) => {
+    const r = U.renggang[0],
+      turun = halus(antara(t, ...JATUH())),
+      ayun = antara(t, JATUH()[0], AYUN());
+    return {
+      ...r,
+      y: T * Math.min(0, nyata) + campur(-r.h - 24, r.y, turun),
+      putar: ayun < 1 ? (U.hp ? 7 : 9) * Math.cos(ayun * Math.PI * 5) * (1 - ayun) ** 1.6 : 0,
+    };
+  };
   const naikPada = (i, t) => {
+    if (!i) return jatuhPada(t);
     const r = U.renggang[i],
       bawah = Math.min(r.y + r.h, bawahLayar(t) - (U.hp ? 18 : 30)),
       h = Math.max(0, bawah - r.y) * halus(antara(t, ...NAIK(i)));
@@ -541,7 +583,14 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
   };
   const potonganPada = (i, t) =>
     t < JALAN(i)[0] ? naikPada(i, t) : campurKotak(U.renggang[i], slot(i - 2), halus(antara(t, ...JALAN(i))));
-  const pojok = (r) => [r.x + r.w - 4, r.y + r.h - 4];
+  // pojok kanan bawahnya; kotak yang mengayun berputar di tengah tepi atasnya
+  const pojok = (r) => {
+    const a = ((r.putar || 0) * Math.PI) / 180,
+      x = r.w / 2 - 4,
+      y = r.h - 4;
+    return [r.x + r.w / 2 + x * Math.cos(a) - y * Math.sin(a), r.y + x * Math.sin(a) + y * Math.cos(a)];
+  };
+  const miringnya = (r) => (r.putar ? ` rotate(${r.putar.toFixed(2)}deg)` : '');
   // letak dan besar potongan huruf ke-i: menempel di bagian atas kotaknya, lalu naik dan mengecil ke judul bagiannya
   const hurufPada = (i, t) => {
     const p = U.potong[i],
@@ -575,10 +624,10 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     });
     potongan.forEach(({ e, putih }, j) => {
       const r = potonganPada(j, t),
-        tampil = r.h > 1 && r.x < W + 30 && r.x + r.w > -30;
+        tampil = r.h > 1 && t > NAIK(j)[0] && r.x < W + 30 && r.x + r.w > -30;
       lihat(e, tampil);
       if (!tampil) return;
-      gaya(e, 'transform', `translate(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px)`);
+      gaya(e, 'transform', `translate(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px)${miringnya(r)}`);
       gaya(e, 'width', `${r.w.toFixed(1)}px`);
       gaya(e, 'height', `${r.h.toFixed(1)}px`);
       // huruf dari kotak lain ikut terlihat putih selama melintas di depan kotak ini
@@ -595,7 +644,7 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
         if (kena) taruh(k, h, r.x, r.y);
       });
       const [a, b] = NAIK(j);
-      if (t > a && t < b + 0.1)
+      if (t > a && t < (j ? b + 0.1 : AYUN()))
         seleksi(r, { label: r.h > 40 ? `${Math.round(r.w)} × ${Math.round(r.h)}` : '' });
     });
     // judul yang sedang terbentuk dibingkai kotak seleksi
@@ -667,7 +716,8 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
       milik = regu.map(() => []),
       dari = regu.map((k) => bawah(TEMPAT[k])()),
       antre = elemen
-        .map((e, i) => [URUTAN[i % 8] + (i > 7 ? 8 : 0), e])
+        // tombolnya dulu, supaya segera bisa dipakai
+        .map((e, i) => [e.closest('.pj-aksi') ? -1 : URUTAN[i % 8] + (i > 7 ? 8 : 0), e])
         .sort((a, b) => a[0] - b[0])
         .map(([, e]) => e);
     antre.forEach((e) => {
@@ -707,10 +757,22 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
       });
     return { lama: akhir / 1000, waktu, jejak: Object.fromEntries(jejak) };
   };
-  const TEMPAT = { PERPLEXITY: 0.12, MISTRAL: 0.86, LLAMA: 0.4, QWEN: 0.68, KIMI: 0.26, DEVIN: 0.54 }; // masuk dan pulangnya
-  let JEJAK, TUGAS, WAKTU_PAGER;
+  const TEMPAT = {
+    PERPLEXITY: 0.12,
+    MISTRAL: 0.86,
+    LLAMA: 0.4,
+    QWEN: 0.68,
+    KIMI: 0.26,
+    DEVIN: 0.54,
+    CLAUDE: 0.2,
+    GEMINI: 0.76,
+    CHATGPT: 0.48,
+    CODEX: 0.9,
+  }; // masuk dan pulangnya
+  let JEJAK, TUGAS, BONGKARAN, WAKTU_PAGER;
   const susunJejak = () => {
-    TUGAS = ISI.map((l) => bagiTugas(l.tulisan, Object.keys(penulis).slice(0, U.hp ? 4 : 6)));
+    TUGAS = ISI.map((l) => bagiTugas(l.tulisan, Object.keys(penulis).slice(0, U.hp ? 3 : 5)));
+    BONGKARAN = ISI.map((l) => bagiTugas(l.tulisan, Object.keys(pembongkar).slice(0, U.hp ? 2 : 4)));
     const [, hitungan, garis, mundur, lanjut] = TULISAN_KEPALA,
       geserJam = (a, b) => [campur(...TOMBOL, a), campur(...TOMBOL, b)];
     WAKTU_PAGER = new Map([
@@ -723,7 +785,10 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     const pager = (e) => WAKTU_PAGER.get(e).map((t) => [t, diKe(e)]);
     JEJAK = {
       IRVAN: [
-        ...bangunKotak(0, 0.84),
+        // menarik "My" turun dari atas layar
+        [JATUH()[0] - 0.02, () => [pojok(jatuhPada(JATUH()[0]))[0], -T]],
+        [JATUH()[0], potonganKe(0)],
+        [0.84, potonganKe(0)],
         // di HP dia menepi, supaya labelnya tidak melewati huruf yang sedang naik
         [0.98, () => (U.hp ? kanan() : potonganKe(0)())],
         [1.16, () => (U.hp ? kanan() : potonganKe(0)())],
@@ -775,8 +840,8 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
       ],
     };
   };
-  const taruhKursor = (e, x, y) => {
-    const ada = x > -140 && x < W + 40 && y < T + 50 && y > -60;
+  const taruhKursor = (e, x, y, atas = 0) => {
+    const ada = x > -140 && x < W + 40 && y < T + 50 && y > atas - 60;
     lihat(e, ada);
     if (!ada) return;
     gaya(e, 'transform', `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`);
@@ -787,9 +852,15 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
   // ---------- keadaan yang bisa dimainkan ----------
   const maju = baris.map(() => ({ q: 0, v: 0, ke: 0 })), // 1 = HP-nya di depan
     tikus = { x: 0, y: 0, ke: [0, 0], di: null },
-    sudah = new Set(); // proyek yang tulisannya sudah diketik
+    sudah = new Set(); // proyek yang tulisannya sedang utuh
   let aktif = -1,
-    ketik = null; // { i, q }: proyek ke-i sedang ditulis (atau dihapus), sudah sampai q
+    // { i, q, dari }: proyek ke-i sedang ditulis atau dibongkar, sudah sampai q. dari = keadaan tiap tulisannya waktu mulai,
+    // supaya pekerjaan yang diputus di tengah jalan diteruskan dari situ
+    ketik = null,
+    bongkar = null,
+    pTeks = 0; // tulisannya menyusul sedikit di belakang layarnya, jadi pembongkarannya sempat terlihat
+  const kemajuan = new Map(); // tulisan -> sudah sampai mana, 0 sampai 1
+  const catat = (i) => new Map(ISI[i].tulisan.map((e) => [e, kemajuan.get(e) ?? 0]));
 
   // ---------- menggambar satu saat ----------
   const gambar = (t, p) => {
@@ -818,11 +889,16 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
       const o = mod(i - p + N / 2, N) - N / 2,
         x = o * U.langkah,
         l = ISI[i],
-        ada = tampil && U.B.x + x < W + 60 && U.B.x + x + U.B.w > -60;
+        oTeks = mod(i - pTeks + N / 2, N) - N / 2,
+        xTeks = U.teks.x + oTeks * U.langkahTeks,
+        ada =
+          tampil &&
+          ((U.B.x + x < W + 60 && U.B.x + x + U.B.w > -60) ||
+            (bongkar?.i === i && xTeks < W && xTeks + l.teks.offsetWidth > 0));
       lihat(b, ada);
       if (!ada) return;
       gaya(l.gadget, 'transform', `translate3d(${(U.B.x + x).toFixed(2)}px,${U.B.y.toFixed(2)}px,0)`);
-      gaya(l.teks, 'transform', `translate3d(${(o * U.langkahTeks).toFixed(2)}px,0,0)`);
+      gaya(l.teks, 'transform', `translate3d(${(oTeks * U.langkahTeks).toFixed(2)}px,0,0)`);
       const ini = i === aktif,
         s = i % 2 ? -1 : 1,
         m = maju[i].q,
@@ -869,22 +945,31 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     ])[0];
     // tulisan kepala dan tulisan proyeknya
     WAKTU_PAGER.forEach((waktu, e) => e.offsetWidth && kerja.set(e, kerjakan(e, antara(t, ...waktu))));
-    const tugas = TUGAS[aktif],
-      nulis = ketik?.i === aktif,
-      jadi = sudah.has(aktif) ? 1 : nulis ? ketik.q : 0;
-    proyek.tulisan.forEach((e) => {
-      const [a, b, porsi] = tugas.waktu.get(e);
-      kerja.set(e, kerjakan(e, antara(jadi, a, b), porsi));
-    });
-    ISI.forEach(
-      (l, i) =>
-        i !== aktif &&
+    ISI.forEach((l, i) => {
+      const nulis = ketik?.i === i,
+        copot = !nulis && bongkar?.i === i;
+      if (!nulis && !copot) {
+        const jadi = sudah.has(i);
         l.tulisan.forEach((e) => {
-          lihat(e, sudah.has(i));
+          kemajuan.set(e, jadi ? 1 : 0);
+          lihat(e, jadi);
           gaya(e, 'clipPath', '');
           lepasHuruf(e);
-        }),
-    );
+        });
+        return;
+      }
+      const { q, dari } = nulis ? ketik : bongkar,
+        { waktu } = (nulis ? TUGAS : BONGKARAN)[i];
+      geseran = (mod(i - pTeks + N / 2, N) - N / 2) * U.langkahTeks;
+      l.tulisan.forEach((e) => {
+        const [a, b, porsi] = waktu.get(e),
+          k = antara(q, a, b),
+          sampai = nulis ? Math.max(k, dari?.get(e) ?? 0) : Math.min(k, dari?.get(e) ?? 1);
+        kemajuan.set(e, sampai);
+        kerja.set(e, kerjakan(e, sampai, porsi));
+      });
+      geseran = 0;
+    });
     // Irvan berdiri di bawah layar HP-nya; susunannya berselang-seling, jadi ia ikut pindah
     const berdiri = (n) =>
         U.B.x + U.B.w / 2 + (mod(n, N) % 2 ? 0.22 : U.hp ? 0.2 : 0.25) * (U.hp ? 326 : 816) * U.s,
@@ -895,23 +980,29 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     ];
     Object.entries(kursor).forEach(([k, e]) => {
       if (tenang && k !== 'IRVAN') return lihat(e, false);
-      taruhKursor(e, ...ikuti(JEJAK[k], t));
+      taruhKursor(e, ...ikuti(JEJAK[k], t), k === 'IRVAN' ? T * Math.min(0, nyata) : 0);
       // selama mengerjakan tombol dan tulisan kecil, labelnya kecil supaya tidak menutupi tetangganya
       const kecil = t > 1.3 && 'GEMINI GROK CURSOR DEEPSEEK'.includes(k);
       if (e.kecil !== kecil) e.classList.toggle('pembawa', (e.kecil = kecil));
     });
-    Object.entries(penulis).forEach(([k, e]) => {
-      const j = nulis && tugas.jejak[k];
-      if (j) taruhKursor(e, ...ikuti(j, ketik.q));
-      else lihat(e, false);
-    });
+    [
+      [penulis, ketik, TUGAS],
+      [pembongkar, bongkar, BONGKARAN],
+    ].forEach(([regu, kerjaan, rencana]) =>
+      Object.entries(regu).forEach(([k, e]) => {
+        const j = kerjaan && rencana[kerjaan.i].jejak[k];
+        if (j) taruhKursor(e, ...ikuti(j, kerjaan.q));
+        else lihat(e, false);
+      }),
+    );
     // selama mengetik di atas judul, labelnya di atas panahnya supaya judulnya tetap terbaca
     const angkat = t > TIBA_JUDUL && t < KEPALA[1] + 0.02;
     if (kursor.CHATGPT.angkat !== angkat)
       kursor.CHATGPT.classList.toggle('naik', (kursor.CHATGPT.angkat = angkat));
     for (let i = terpakai; i < kotak.length; i++) lihat(kotak[i].e, false);
+    bagian.classList.toggle('pr-terbuka', t > JATUH()[0] - 0.03 && t < 0.02);
     bagian.classList.toggle('pr-main', t > JADI); // layarnya sudah boleh diklik
-    bagian.classList.toggle('pj-adegan', t < SIAP || jalan || !!ketik || maju[aktif].q > 0.01);
+    bagian.classList.toggle('pj-adegan', t < SIAP || jalan || !!ketik || !!bongkar || maju[aktif].q > 0.01);
   };
 
   // ---------- jalan ----------
@@ -921,9 +1012,38 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     diam = 0,
     naik = false,
     yLalu = null,
-    mulai = false;
+    mulai = false,
+    ditekan = false;
   const bolehMain = () => tenang || t > JADI,
-    posisi = () => -bagian.getBoundingClientRect().top / T;
+    // sesudah diringkas, awal panggungnya sudah berarti SIAP
+    posisi = () => -bagian.getBoundingClientRect().top / T + (ringkas ? SIAP : 0);
+  // Ruang gulir adegannya dibuang selagi panggungnya menutupi layar atau tidak terlihat, jadi yang tampak tidak bergeser.
+  const ringkaskan = () => {
+    const HTML = document.documentElement,
+      bawah = bagian.getBoundingClientRect().bottom;
+    lipatan.jalan = true;
+    HTML.style.overflowAnchor = 'none';
+    ringkas = true;
+    aturTinggi();
+    const r = bagian.getBoundingClientRect();
+    // digulir naik terlalu cepat: panggungnya tetap pas di layar
+    scrollBy({ top: Math.min(r.bottom - bawah, r.top), behavior: 'instant' });
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        lipatan.jalan = false;
+        HTML.style.overflowAnchor = '';
+      }),
+    );
+  };
+  // seluruhnya sudah di bawah layar: kembali ke awal, jadi waktu didatangi lagi dibangun kursor dari kotak pertama
+  const bongkarSemua = () => {
+    beku = ringkas = false;
+    ketik = bongkar = null;
+    sudah.clear();
+    kemajuan.clear();
+    geser.lupa();
+    aturTinggi();
+  };
   // titik yang utuh menurut arah gulirnya: judul lengkap, lalu proyek yang sudah jadi
   const bantu = tenang
     ? null
@@ -932,12 +1052,18 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
         layar: () => T,
         tuju: (t, arah, sudahMundur) => {
           if (t >= SIAP && t <= AKHIR) return (bantu.utuh(), null);
+          // sudah jadi: digulir naik dibiarkan lepas, dan balik turun dirapikan ke proyeknya
+          if (beku && t < SIAP) return arah > 0 && t > SIAP - 0.6 ? PAS : null;
+          if (t <= JATUH()[0]) return (bantu.utuh(), null);
+          // baru tersenggol: "My" kembali ke atas layar, tulisan dan tombol di Work Experience tetap bisa dibaca
+          if (t < JATUH()[0] + 0.07) return arah > 0 && sudahMundur ? null : JATUH()[0] - 0.004;
           if (arah > 0) {
-            if (t > -0.5 && t < JUDUL_LENGKAP - 0.02) return JUDUL_LENGKAP;
+            if (t < JUDUL_LENGKAP - 0.02) return JUDUL_LENGKAP;
             if (t > JUDUL_LENGKAP + 0.08 && t < SIAP) return PAS;
             if (t > AKHIR && t < AKHIR + 0.26 && !sudahMundur) return AKHIR - 0.02;
           } else {
             if (t > AKHIR && t < AKHIR + 0.7) return PAS;
+            if (t < JUDUL_LENGKAP - 0.1) return JATUH()[0] - 0.004;
             // naik sedikit saja dari proyeknya belum berarti mau kembali ke judul
             if (t > JUDUL_LENGKAP + 0.02 && t < SIAP - 0.25) return JUDUL_LENGKAP;
           }
@@ -962,38 +1088,61 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     // jendela Lihat Detail di HP mengunci halamannya: letak gulirnya sementara tidak berarti
     if (document.body.classList.contains('karya-modal-open')) return;
     const dt = Math.min(0.05, (n - lalu) / 1000 || 0.016),
-      y = -bagian.getBoundingClientRect().top;
+      y = -bagian.getBoundingClientRect().top,
+      mundur = yLalu !== null && y < yLalu;
     lalu = n;
     diam = y === yLalu ? diam + dt : 0;
     yLalu = y;
-    let ke = tenang ? SIAP : jepit(y / T, -1.05, AKHIR);
+    if (beku && y < -innerHeight) bongkarSemua();
+    if (beku && !ringkas && !ditekan && !lipatan.jalan && !sedangMelompat() && (mundur || diam > 0.12)) {
+      ringkaskan();
+      yLalu = -bagian.getBoundingClientRect().top;
+    }
+    nyata = yLalu / T;
+    let ke = tenang ? SIAP : jepit(posisi(), beku ? SIAP : -1.05, AKHIR);
     // sesudah pengunjung menggeser proyeknya, adegan tulisnya tidak diputar ulang
     if (ke < JADI - 0.05) geser.lupa();
     else if (geser.dipakai()) ke = Math.max(ke, AKHIR);
     if (Math.abs(ke - t) > 1.4) t = ke - Math.sign(ke - t) * 0.9; // lompat lewat menu
     if (ke !== t) naik = ke < t;
     t = Math.abs(ke - t) < 0.0008 ? ke : t + (ke - t) * (1 - Math.exp(-dt * 18));
+    if (!tenang && t >= SIAP) beku = true;
     let bergerak = geser.langkah(dt);
     const p = geser.p(),
-      kini = mod(Math.round(p), N);
-    // tulisan proyeknya dikerjakan begitu layarnya selesai dicat, juga di proyek yang baru pertama kali didatangi.
-    // Digulir naik lagi: dihapus kursor yang sama
-    if (tenang) sudah.add(kini);
-    else if (t >= (naik ? HAPUS : TULIS)) {
-      if (ketik && ketik.i !== kini) {
-        sudah.add(ketik.i);
-        ketik = null;
+      kini = mod(geser.tuju(), N); // proyek yang sedang dituju, walau layarnya masih bergeser
+    pTeks = tenang || Math.abs(p - pTeks) < 0.0008 ? p : pTeks + (p - pTeks) * (1 - Math.exp(-dt * 6));
+    if (pTeks !== p) bergerak = true;
+    // Tulisan proyek yang ditinggalkan dibongkar kursor sambil ikut bergeser, dan yang didatangi dibangun saat itu juga.
+    // Hanya satu yang dibongkar dan satu yang dibangun: digeser lagi sebelum selesai, yang lama langsung dibereskan.
+    // Digulir naik: dihapus kursor yang sama.
+    // Temponya biasa selama panggungnya di layar, dan makin cepat begitu ia tertinggal ke atas (sama dengan gulir/bangun.js).
+    if (!tenang) {
+      const buru = 1 + 2.5 * jepit((posisi() - AKHIR - 0.1) / 0.5);
+      const lama = ketik && ketik.i !== kini ? ketik.i : [...sudah].find((i) => i !== kini);
+      if (lama !== undefined) {
+        const dari = catat(lama);
+        bongkar = { i: lama, q: 1, dari };
+        if (ketik?.i === lama) ketik = null;
+        sudah.clear();
       }
-      if (!sudah.has(kini) && !ketik && Math.abs(p - Math.round(p)) < 0.012) ketik = { i: kini, q: 0 };
-      if (ketik && (ketik.q += dt / TUGAS[kini].lama) >= 1) {
-        sudah.add(kini);
-        ketik = null;
+      if (t >= (naik ? HAPUS : TULIS)) {
+        if (!sudah.has(kini) && !ketik) {
+          ketik = { i: kini, q: 0, dari: bongkar?.i === kini ? catat(kini) : null };
+          if (bongkar?.i === kini) bongkar = null;
+        }
+        if (ketik && (ketik.q += (dt * buru) / TUGAS[kini].lama) >= 1) {
+          sudah.add(kini);
+          ketik = null;
+        }
+      } else {
+        if (sudah.delete(kini)) ketik = { i: kini, q: 1 };
+        if (ketik) ketik.dari = null;
+        if (ketik && ((ketik.q -= (dt * 1.6) / TUGAS[ketik.i].lama) <= 0 || t < PANEL)) ketik = null;
       }
-    } else {
-      if (sudah.delete(kini)) ketik = { i: kini, q: 1 };
-      if (ketik && ((ketik.q -= (dt * 1.6) / TUGAS[ketik.i].lama) <= 0 || t < PANEL)) ketik = null;
+      if (bongkar && ((bongkar.q -= dt / Math.min(1.1, BONGKARAN[bongkar.i].lama / 1.6)) <= 0 || t < PANEL))
+        bongkar = null;
+      if (ketik || bongkar) bergerak = true;
     }
-    if (ketik) bergerak = true;
     if (t < JADI) maju.forEach((m) => (m.ke = 0));
     // HP maju atau mundur, dan layarnya menoleh ke mouse
     maju.forEach((m) => {
@@ -1064,7 +1213,14 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
       labeli();
       return bangunkan();
     }
-    if (e.target.closest('button, a, .pj-teks, .pr-kepala')) return;
+    if (e.target.closest('button, a')) return;
+    // tombol yang masih digambar kursor sudah bisa diklik
+    const tombol = [...baris[aktif].querySelectorAll('.pj-aksi > *')].find((b) => {
+      const k = b.getBoundingClientRect();
+      return e.clientX > k.left && e.clientX < k.right && e.clientY > k.top && e.clientY < k.bottom;
+    });
+    if (tombol) return tombol.click();
+    if (e.target.closest('.pj-teks, .pr-kepala')) return;
     // proyek tetangganya yang mengintip di tepi: ke sana
     const r = panggung.getBoundingClientRect(),
       x = e.clientX - r.left,
@@ -1102,7 +1258,10 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     bangunkan();
   });
   // menu "Projects" mendarat saat judulnya lengkap
-  bagian.awal = () => bagian.getBoundingClientRect().top + scrollY + (tenang ? 0 : T * JUDUL_LENGKAP);
+  bagian.awal = () =>
+    bagian.getBoundingClientRect().top +
+    scrollY +
+    (tenang ? 0 : T * (beku ? PAS - (ringkas ? SIAP : 0) : JUDUL_LENGKAP));
   // sebelum halamannya disentuh (juga untuk Google): proyek pertama sudah jadi
   sudah.add(0);
   if (tenang) baris.forEach((_, i) => sudah.add(i));
@@ -1115,6 +1274,20 @@ export function buatLembar(bagian, saatTiba, bukaDetail) {
     bangunkan();
   });
   dengar(window, 'scroll', bangunkan, { passive: true });
+  // selama jarinya masih di layar, gulirannya tidak boleh digeser
+  dengar(window, 'touchstart', () => (ditekan = true), { passive: true });
+  ['touchend', 'touchcancel'].forEach((n) =>
+    dengar(
+      window,
+      n,
+      (e) => {
+        ditekan = e.touches.length > 0;
+        diam = 0;
+        bangunkan();
+      },
+      { passive: true },
+    ),
+  );
   document.fonts?.ready.then(() => {
     if (putus.signal.aborted) return;
     ukur();

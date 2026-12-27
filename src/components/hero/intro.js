@@ -1,4 +1,4 @@
-// Intro: layar kanvas dengan nama, satu kursor yang mengklik seperti manusia, lalu kursor-kursor pecah dari titik kliknya dan membangun hero: satu bagian, satu kursor.
+// Intro: layar kanvas dengan nama yang menunggu diklik pengunjung. Kalau didiamkan, satu kursor datang mengkliknya seperti manusia. Lalu kursor-kursor pecah dari titik kliknya dan membangun hero: satu bagian, satu kursor.
 import {
   CLAUDE,
   CODEX,
@@ -60,11 +60,14 @@ export const pegangTombol = (H, e) => {
     ke: (x, y) => (e.style.translate = `${x / k}px ${y / k}px`),
   };
 };
+const SABAR = 5000; // ms menunggu pengunjung mengklik namanya, sebelum kursornya datang sendiri
 // lanjut: diputar ulang setelah hero dibongkar, jadi nama sudah ada di tempatnya dan tidak perlu muncul lagi
 export async function putarIntro(hero, me, selesai, lanjut) {
   const { H } = hero,
     AT = H.offsetTop; /* tinggi ruang untuk bilah di atas panggung */
   const { W, anim, buat, tangan } = buatAlat(H, () => me === hero.run);
+  let diklik = false;
+  const tamu = buatAlat(H, () => !diklik && me === hero.run); // kursor yang datang sendiri batal begitu pengunjung mengklik
   const w = H.clientWidth,
     t = H.clientHeight,
     hp = modeHp();
@@ -129,16 +132,16 @@ export async function putarIntro(hero, me, selesai, lanjut) {
   }
   void lt.offsetWidth;
   lt.classList.add('ada');
-  // intro pertama: kursor bergerak seperti tangan manusia lalu mengklik nama
+  // kursor bergerak seperti tangan manusia lalu mengklik nama
   const klikOtomatis = async () => {
     // kursor: panah biasa, berubah jadi tangan saat di atas teks
-    const ks = buat(
+    const ks = tamu.buat(
       'tikus',
       '<svg class="pn" viewBox="0 0 24 32"><path d="M2 1v24l6-5.600 4 9.600 4.400-1.900-4-9.300 8.600-.6z" fill="#111" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/></svg><svg class="tg" viewBox="0 0 28 32"><path d="M9.500 30c-1-3.500-6.500-8-7.600-11.300-.8-2.500 2-3.600 3.800-1.700l2.300 2.600V4.200c0-3 4.400-3 4.400 0v8.300c.3-2.400 4.300-2.200 4.300.4v.8c.5-2 4.100-1.700 4.100.6v1c.7-1.500 3.700-1.100 3.700 1.200 0 6-.6 9-2.200 13.500z" fill="#fff" stroke="#111" stroke-width="1.700" stroke-linejoin="round"/></svg>',
     );
     const ax = w * (hp ? 0.86 : 0.84),
       ay = t * (hp ? 0.86 : 0.84),
-      m = tangan(
+      m = tamu.tangan(
         ks,
         w + 30, // masuk dari tepi kanan layar
         ay + 40,
@@ -150,9 +153,7 @@ export async function putarIntro(hero, me, selesai, lanjut) {
         },
         true,
       );
-    await W(60);
-    jd.classList.add('ada');
-    await m.diam(330);
+    await m.diam(60);
     ks.classList.add('ada');
     await m.diam(260);
     const sx = K.x + K.w * (hp ? 0.62 : 0.6) + acak(-12, 12),
@@ -167,18 +168,12 @@ export async function putarIntro(hero, me, selesai, lanjut) {
     await m.ayunBebas(sx, sy, 170, 0.1);
     await m.diam(170); // pas
     ks.classList.add('tekan');
-    jd.classList.add('tekan');
-    await m.diam(95);
-    ks.classList.remove('tekan');
-    jd.classList.remove('tekan');
-    ks.remove();
-    return [m.x, m.y];
+    return { x: m.x, y: m.y };
   };
-  // diputar ulang: pengunjung sendiri yang mengklik nama, dan kursor-kursor tim keluar dari titik kliknya
-  const klikPengunjung = () =>
+  // namanya menunggu diklik; kursor-kursor tim keluar dari titik kliknya
+  const tungguKlik = () =>
     new Promise((ok) => {
       const tb = document.createElement('button'),
-        sentuh = matchMedia('(hover: none)').matches,
         letak = (e) => {
           const r = H.getBoundingClientRect();
           return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -186,31 +181,52 @@ export async function putarIntro(hero, me, selesai, lanjut) {
         ikut = (e) => jejak(letak(e));
       tb.type = 'button';
       tb.className = 'ketuk';
-      tb.setAttribute('aria-label', 'Irvan Afriandi, klik untuk membangun halaman');
+      tb.setAttribute('aria-label', 'Irvan Afriandi. Hit my Name');
       tb.style.cssText = `left:${K.x - 10}px;top:${K.y - 10}px;width:${K.w + 20}px;height:${K.h + 20}px`;
-      tb.innerHTML = `<span>${sentuh ? 'Ketuk' : 'Klik'} namaku</span>`;
+      tb.innerHTML = '<span>Hit my Name</span>';
       H.append(tb);
       H.classList.add('tunggu-klik');
       H.addEventListener('pointermove', ikut, { passive: true });
       tb.addEventListener('pointerenter', () => jd.classList.add('di'));
       tb.addEventListener('pointerleave', () => jd.classList.remove('di'));
-      tb.addEventListener('click', async (e) => {
-        if (me !== hero.run) return;
-        // lewat keyboard tidak ada titik klik, jadi dipakai tengah nama
-        const p = e.detail ? letak(e) : { x: K.x + K.w / 2, y: K.y + K.h * 0.42 };
+      const klik = (p) => {
+        if (diklik) return;
+        diklik = true;
+        removeEventListener('keydown', enter);
         H.removeEventListener('pointermove', ikut);
         H.classList.remove('tunggu-klik');
         tb.remove();
         jd.classList.add('di', 'tekan');
         setTimeout(() => {
           jd.classList.remove('tekan');
+          H.querySelector('.tikus')?.remove();
           ok([p.x, p.y]);
         }, 95);
-      });
-      tb.focus({ preventScroll: true });
+      };
+      // lewat keyboard tidak ada titik klik, jadi dipakai tengah nama
+      const tengah = { x: K.x + K.w / 2, y: K.y + K.h * 0.42 },
+        enter = (e) => {
+          if (e.key === 'Enter' && document.activeElement === document.body) klik(tengah);
+        };
+      tb.addEventListener('click', (e) => klik(e.detail ? letak(e) : tengah));
+      addEventListener('keydown', enter);
+      if (lanjut) tb.focus({ preventScroll: true });
+      tamu
+        .W(SABAR)
+        .then(klikOtomatis)
+        .then(klik)
+        .catch((e) => {
+          if (me !== hero.run) removeEventListener('keydown', enter);
+          if (e !== 'stop') console.error(e);
+        });
     });
   try {
-    const [cx, cy] = lanjut ? await klikPengunjung() : await klikOtomatis();
+    if (!lanjut) {
+      await W(60);
+      jd.classList.add('ada');
+      await W(450);
+    }
+    const [cx, cy] = await tungguKlik();
     if (me !== hero.run) return;
     // kursor yang mengklik mendapat label Irvan, kursor lain pecah dari titik klik
     lt.classList.add('lepas');

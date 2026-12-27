@@ -99,6 +99,8 @@ export function buatGeser({ bagian, panggung, tenang, lebar, boleh, saatPindah, 
 
   return {
     p: () => p,
+    // proyek yang akan utuh kalau dilepas sekarang
+    tuju: () => (tarik?.jalan ? Math.round(p + Math.sign(p - tarik.p) * 0.2) : tujuan),
     pergi: (arah) => pergi(tujuan + arah),
     dipakai: () => pernah,
     lupa: () => {

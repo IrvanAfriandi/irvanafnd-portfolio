@@ -52,14 +52,11 @@ export function mulaiHero(H) {
     },
     { NM, BT } = hero;
   const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches,
-    JEDA = H.querySelector('.hid'),
-    LEWATI = H.querySelector('.skip'),
     ULANG = H.querySelector('.ulang'),
     PUTIH = H.querySelector('.lengkung .nm'),
     PROFESI = H.querySelector('.asli .ro');
   const putus = new AbortController();
   let tok = 0,
-    mati = tenang,
     tampil = true,
     sudah = 0,
     diTombol = false,
@@ -132,7 +129,7 @@ export function mulaiHero(H) {
     ANTRE.push(k);
     return k;
   };
-  const boleh = () => !mati && tampil && !document.hidden && !H.classList.contains('intro');
+  const boleh = () => !tenang && tampil && !document.hidden && !H.classList.contains('intro');
   // kembalikan satu bagian ke bentuk aslinya
   const PULIH = {
     nama: () => {
@@ -194,8 +191,24 @@ export function mulaiHero(H) {
   const putar = () => {
     const me = ++tok,
       A = buatAlat(H, () => me === tok);
-    hero.tetap = [...NM.querySelectorAll('span'), PROFESI, BT[0].parentNode].map(kt);
+    hero.tetap = [...NM.querySelectorAll('span'), PROFESI, ...(hero.G.hp ? BT : [BT[0].parentNode])].map(kt);
     (hero.G.hp ? [900, 3200] : [900, 2500, 4600]).forEach((ms) => regu(A, ms));
+  };
+  // HP tidak punya hover: mapnya membuka sendiri sebentar, sesekali
+  let jamMap;
+  const intipMap = () => {
+    const map = BT[0];
+    clearTimeout(jamMap);
+    if (!map.matches('.diketuk')) map.classList.remove('buka');
+    if (!boleh() || !hero.G.hp) return;
+    const buka = () => {
+      map.classList.add('buka');
+      jamMap = setTimeout(() => {
+        if (!map.matches('.diketuk')) map.classList.remove('buka');
+        jamMap = setTimeout(buka, 6500);
+      }, 1700);
+    };
+    jamMap = setTimeout(buka, 2200);
   };
   // foto bergeser halus mengikuti mouse; diam selama lengkungannya sedang ditarik kursor
   if (!tenang && matchMedia('(hover: hover) and (pointer: fine)').matches)
@@ -218,14 +231,12 @@ export function mulaiHero(H) {
       hero.ornamenJalan = b;
       b ? hidupkan() : diamkan();
     }
-    JEDA.hidden = H.classList.contains('intro');
-    ULANG.hidden = tenang || JEDA.hidden;
-    JEDA.setAttribute('aria-label', mati ? 'Nyalakan animasi kursor' : 'Hentikan animasi kursor');
-    JEDA.classList.toggle('mati', mati);
-    usil.mati = mati;
-    BILAH.status(!mati && !tenang);
+    ULANG.hidden = tenang || H.classList.contains('intro');
+    usil.mati = tenang;
+    BILAH.status(!tenang);
+    intipMap();
     if (!b) K.luruskan();
-    // logo terbang tetap ada saat dijeda, hanya berhenti bergerak
+    // logo terbang tetap ada saat kursornya istirahat, hanya berhenti bergerak
     if (b) LOGO.jalankan();
     else {
       LOGO.hentikan();
@@ -355,15 +366,6 @@ export function mulaiHero(H) {
     },
     opsi,
   );
-  JEDA.addEventListener(
-    'click',
-    () => {
-      mati = !mati;
-      atur();
-    },
-    opsi,
-  );
-  LEWATI.addEventListener('click', selesai, opsi);
   addEventListener(
     'keydown',
     (e) => {
@@ -371,7 +373,7 @@ export function mulaiHero(H) {
     },
     opsi,
   );
-  // pengunjung yang langsung menggulir tidak perlu menunggu intro
+  // Esc di atas dan gulir di sini menutup intro: yang langsung menggulir tidak perlu menunggu
   addEventListener(
     'scroll',
     () => {
@@ -441,6 +443,7 @@ export function mulaiHero(H) {
     pengamat.disconnect();
     pengikut.disconnect();
     clearTimeout(uk);
+    clearTimeout(jamMap);
     hero.run++;
     tok++;
     TAMU.lepas();

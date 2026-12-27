@@ -94,7 +94,7 @@ export function buatKanvas(hero, opsi) {
         // saat nama menunggu diklik, kursor pengunjung tetap berlabel
         sembunyi();
         kamu.style.transform = `translate(${x}px,${y}px)`;
-        kamu.classList.toggle('ada', H.classList.contains('tunggu-klik') && !e.target.closest?.('.skip'));
+        kamu.classList.toggle('ada', H.classList.contains('tunggu-klik'));
         return;
       }
       if (H.classList.contains('mencoret')) {

@@ -5,7 +5,7 @@ const halus = (a, b, v) => {
   return q * q * (3 - 2 * q);
 };
 
-/** isi: enam angka tiap butir (letak di foto, dua acak, letak di judul). foto: ImageData potongan fotonya, mulai di x0,y0 */
+/** isi: sembilan angka tiap butir (letak di foto, dua acak, letak dan warna di kursornya). foto: ImageData potongan fotonya, mulai di x0,y0 */
 export function buatDebuRingan(kanvas, { isi, foto, x0, y0, sel, akhir }) {
   const g = kanvas.getContext('2d'),
     lebar = kanvas.width,
@@ -13,11 +13,11 @@ export function buatDebuRingan(kanvas, { isi, foto, x0, y0, sel, akhir }) {
     hasil = g.createImageData(lebar, tinggi),
     ke = new Uint32Array(hasil.data.buffer),
     dari = new Uint32Array(foto.data.buffer),
-    jumlah = isi.length / 6,
+    jumlah = isi.length / 9,
     tengah = sel >> 1;
   return (t) => {
     ke.fill(0);
-    for (let n = 0, i = 0; n < jumlah; n++, i += 6) {
+    for (let n = 0, i = 0; n < jumlah; n++, i += 9) {
       const x = isi[i],
         y = isi[i + 1],
         z = isi[i + 2],
@@ -45,9 +45,10 @@ export function buatDebuRingan(kanvas, { isi, foto, x0, y0, sel, akhir }) {
         ukuran = Math.max(1, Math.round(sel * 0.75 + (akhir - sel * 0.75) * halus(0.3, 0.9, k))),
         c = dari[(y + tengah) * foto.width + x + tengah],
         p = halus(0.35, 0.85, k),
-        putih = (v) => v + (255 - v) * p,
+        ke3 = (v, n) => v + (isi[i + 6 + n] * 255 - v) * p,
         warna =
-          (0xff000000 | (putih((c >> 16) & 255) << 16) | (putih((c >> 8) & 255) << 8) | putih(c & 255)) >>> 0;
+          (0xff000000 | (ke3((c >> 16) & 255, 2) << 16) | (ke3((c >> 8) & 255, 1) << 8) | ke3(c & 255, 0)) >>>
+          0;
       for (let b = 0; b < ukuran; b++) {
         const yy = Math.round(py) + b;
         if (yy < 0 || yy >= tinggi) continue;

@@ -8,7 +8,7 @@ export const modeHp = () => matchMedia(LAYAR_HP).matches;
 export const tirai = { tutup: false, singkap: false, kartuHero: true };
 // perpindahan About ke Experience (about/terbangKeExperience.js): p 0 sampai 1, jalan = sedang di tengah-tengah
 export const antar = { p: 1, jalan: false };
-// tombol jeda di hero juga menghentikan keusilan di bagian lain
+// setelan "kurangi gerakan" di perangkat pengunjung mematikan keusilan di semua bagian
 export const usil = { mati: false };
 export const acak = (a, b) => a + Math.random() * (b - a);
 export const REACT = ['React', '#1d252c', '#fff'],
@@ -102,22 +102,28 @@ export const KURSOR_USIL = [
 // tidak jadi ngebut dan yang dekat tidak jadi lambat. 150 ms untuk mulai dan mengerem; di layar HP yang sempit sedikit lebih pelan.
 export const lamaGerak = (jarak) => 150 + jarak * (innerWidth < 768 ? 1.4 : 0.93);
 export const lamaKetik = (huruf) => 60 + huruf * 10;
-// tempo mengalikan jeda dan animasi selain gerak kursor: di bawah 1 berarti lebih cepat
-export const buatAlat = (H, aktif, tempo = 1) => {
-  const W = (ms) => new Promise((ok, no) => setTimeout(() => (aktif() ? ok() : no('stop')), ms)),
-    // pas = dihitung dari lamaGerak atau lamaKetik, jadi tidak dikalikan tempo
-    anim = (lama, f, pas = false) =>
+// tempo mengalikan jeda dan animasi selain gerak kursor: di bawah 1 berarti lebih cepat.
+// buru() dibaca tiap bingkai: 1 = tempo biasa, 3 = semuanya tiga kali lebih cepat, juga yang sedang berjalan (gulir/bangun.js)
+export const buatAlat = (H, aktif, tempo = 1, buru = null) => {
+  const anim = (lama, f, pas = false) =>
+      // pas = dihitung dari lamaGerak atau lamaKetik, jadi tidak dikalikan tempo
       new Promise((ok, no) => {
-        const ms = pas ? lama : lama * tempo,
-          t0 = performance.now(),
-          k = (n) => {
-            if (!aktif()) return no('stop');
-            const q = Math.min(1, Math.max(0, (n - t0) / ms));
-            f(q);
-            q < 1 ? requestAnimationFrame(k) : ok();
-          };
+        const ms = pas ? lama : lama * tempo;
+        let q = 0,
+          lalu = performance.now();
+        const k = (n) => {
+          if (!aktif()) return no('stop');
+          q = ms > 0 ? Math.min(1, q + (Math.max(0, n - lalu) * (buru ? buru() : 1)) / ms) : 1;
+          lalu = Math.max(lalu, n);
+          f(q);
+          q < 1 ? requestAnimationFrame(k) : ok();
+        };
         requestAnimationFrame(k);
-      });
+      }),
+    W = (ms) =>
+      buru
+        ? anim(ms, () => {}, true)
+        : new Promise((ok, no) => setTimeout(() => (aktif() ? ok() : no('stop')), ms));
   const buat = (c, i) => {
     const e = document.createElement('div');
     e.className = c;

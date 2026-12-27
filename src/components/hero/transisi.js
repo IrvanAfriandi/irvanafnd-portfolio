@@ -1,9 +1,8 @@
 // Transisi dari hero ke About. Semuanya mengikuti posisi gulir, jadi bisa maju mundur:
 // 1. dua kursor menarik lengkungan merah sampai memenuhi layar
-// 2. kartu lanyard About Me tertutup merah yang melebar; map My Projects dibawa kedua kursor naik keluar layar.
-//    Di HP tidak ada tempat di balik merahnya, jadi kartunya ikut dibawa naik
-// 3. foto terurai jadi debu yang menyusun judul About Me (debu.js)
-// 4. layar merahnya ternyata kain yang terbentang rata (kain.js): dua kursor mencubit dan menariknya sampai berkerut jadi tirai, lalu mengangkatnya. Kartu lanyardnya sudah menggantung di baliknya dan tersingkap dari bawah. About sudah menunggu diam di baliknya, tepat di posisi awalnya
+// 2. kartu lanyard About Me dan map My Projects diam di tempatnya, lalu tertutup merah yang melebar
+// 3. kedua kursornya pergi ke atas, lalu foto terurai jadi debu yang menyusun mereka lagi, kali ini besar (debu.js)
+// 4. layar merahnya ternyata kain yang terbentang rata (kain.js): dua kursor besar itu mencubit dan menariknya sampai berkerut jadi tirai, lalu mengangkatnya. Kartu lanyardnya sudah menggantung di baliknya dan tersingkap dari bawah. About sudah menunggu diam di baliknya, tepat di posisi awalnya
 //    Sementara itu nama besarnya mengecil dan pindah ke kiri atas
 // 5. setelah About terbuka, navbarnya tumbuh dari nama itu (navbarTurun.js)
 // Tidak ada kamera yang melaju dan tidak ada bentuk yang membesar ke arah pengunjung.
@@ -28,12 +27,10 @@ const PANJANG = 1.5, // jarak gulir, dalam tinggi layar; sama dengan --jarak di 
   TERCEPAT = 1.8; // detik; sekencang apa pun gulirnya, adegan penuh tidak diputar lebih cepat dari ini
 // waktu tiap adegan, dalam bagian dari seluruh jarak gulir
 const MERAH_PENUH = 0.3,
-  JEMPUT = [0.29, 0.36],
-  BAWA = [0.37, 0.5],
   TULISAN = [0.31, 0.58],
-  DEBU = [0.43, 0.76],
-  GANDENG = [0.49, 0.565], // kursor datang mencubit kainnya, setelah tulisan skill hilang
-  TARIK = [0.57, 0.8], // kain rata berkerut mengikuti tarikannya
+  PERGI = [0.29, 0.36], // kursor kecilnya keluar lewat atas layar
+  DEBU = [0.37, 0.605],
+  TARIK = [0.61, 0.8], // kain rata berkerut mengikuti tarikannya
   TIRAI = [0.76, 0.985],
   LOGO = [0.47, 0.65]; // nama besar mengecil jadi logo di kiri atas, tempat navbarnya nanti tumbuh
 const HTML = document.documentElement;
@@ -52,14 +49,12 @@ export function buatTransisi(bagian, studio) {
     ORANG = cari('.bk-orang'),
     FOTO = ORANG.querySelector('img'),
     debu = buatDebu(cari('.bk-debu')),
-    JUDUL = cari('.bk-judul'),
-    TULISAN_JUDUL = JUDUL.querySelector('h2'),
     NAMA = MERAH.querySelector('.nm'),
     KATA_NAMA = [...NAMA.children],
     about = document.getElementById('biodata'),
     BARIS = cari('.bk-baris'),
     kain = buatKain(cari('.bk-kain')),
-    GANTUNG = cari('.asli .kartu-id'), // kartu lanyard hero yang bisa ditarik
+    TOMBOL = [...studio.querySelectorAll('.asli .ct > a')], // kartu About Me dan map My Projects
     LANYARD = about.querySelector('.lanyard-kartu'),
     KOTAK = cari('.kb-kotak'),
     UKURAN = KOTAK.querySelector('em'),
@@ -71,8 +66,8 @@ export function buatTransisi(bagian, studio) {
   const KAKI = cari('.bk-kaki'),
     LABEL = KURSOR.map((k) => k.querySelector('b')),
     KATA = [
-      ['Irvan', 'naik ya', 'tarik kainnya', 'buka tirainya'],
-      ['React', 'ikut ke atas', 'tarik!', 'angkat!'],
+      ['Irvan', 'tarik kainnya', 'buka tirainya'],
+      ['React', 'tarik!', 'angkat!'],
     ];
   // tulisan skill dari daftar yang sama dengan About, dibagi rata ke tiap baris
   const isiBaris = (jumlah) => {
@@ -99,29 +94,11 @@ export function buatTransisi(bagian, studio) {
       R = studio.getBoundingClientRect(),
       nm = NAMA,
       fs = parseFloat(getComputedStyle(nm).fontSize);
-    // kartu dan map: di HP salinannya ada di depan foto
-    g.barang = [...BK.querySelectorAll(hp ? '.depan .ct > div' : '.bk-merah .ct > div')].map((el) => {
-      el.style.transform = '';
-      const r = el.getBoundingClientRect();
-      return {
-        el,
-        x: r.left - R.left,
-        y: r.top - R.top,
-        w: r.width,
-        h: r.height,
-        f: r.width / el.offsetWidth,
-      };
-    });
     kain.ukur(w, h);
     // HP: ruang di bawah hero yang terbuka saat bilah alamat peramban hilang
     KAKI.style.height = '100lvh';
     g.kaki = Math.max(0, KAKI.offsetHeight - h);
     KAKI.style.height = '';
-    // judul About yang asli sudah diam di tempatnya di balik hero; debunya menyusun tulisan yang sama persis di atasnya
-    const judulAsli = about.querySelector('.section-title'),
-      asli = judulAsli.getBoundingClientRect();
-    g.judul = { x: asli.left - R.left, y: asli.top - R.top, w: asli.width };
-    TULISAN_JUDUL.style.cssText = `left:${g.judul.x}px;top:${g.judul.y}px;width:${g.judul.w}px;text-align:${getComputedStyle(judulAsli).textAlign}`;
     // foto yang akan terurai, dilihat di letaknya saat layar sudah merah penuh
     ORANG.style.transform = '';
     const f = FOTO.getBoundingClientRect();
@@ -131,7 +108,13 @@ export function buatTransisi(bagian, studio) {
       w,
       h,
       hp,
-      TULISAN_JUDUL,
+      // ujung panahnya, di gambar (2, 1), tepat di titik cubitan
+      letakTirai(DEBU[1]).pegang.map((x, i) => ({
+        svg: KURSOR[i].querySelector('svg'),
+        x: x - g.besar * 0.1,
+        y: letakTirai(DEBU[1]).genggam - g.besar * 0.05,
+        w: g.besar,
+      })),
     );
     // nama besar -> logo navbar, per kata, dari pojok kiri atas huruf dan garis tengah barisnya
     KATA_NAMA.forEach((e) => (e.style.transform = ''));
@@ -184,6 +167,15 @@ export function buatTransisi(bagian, studio) {
       kanan: w - (ox + L.x1 * k),
       bawah: penuh - atas - L.y1 * k,
     };
+    const R = studio.getBoundingClientRect();
+    g.besar = hp ? 58 : Math.min(92, Math.max(70, w * 0.058)); // lebar kursor yang disusun debu
+    BK.style.setProperty('--besar', `${g.besar}px`);
+    g.tombol = TOMBOL.map((e) => {
+      const r = e.getBoundingClientRect();
+      return { x: r.left - R.left + r.width / 2, y: r.top - R.top + r.height / 2, dasar: r.bottom - R.top };
+    });
+    // di HP pundak lengkungannya menyentuh kartu dan map, jadi merahnya naik dari bawah keduanya dulu
+    g.susut = hp ? Math.max(0, Math.max(...g.tombol.map((b) => b.dasar)) + 6 - g.y) : 0;
     ukurAdegan();
   };
 
@@ -198,7 +190,7 @@ export function buatTransisi(bagian, studio) {
         r.left,
         r.top - s.top,
         r.width,
-        ...['--ft-x', '--ft-w', '--nm-f', '--ct-x'].map((v) => studio.style.getPropertyValue(v)),
+        ...['--ft-x', '--ft-w', '--nm-f', '--ct-x', '--ct-y'].map((v) => studio.style.getPropertyValue(v)),
       ].join();
     if (baru === kunci) return;
     kunci = baru;
@@ -227,51 +219,29 @@ export function buatTransisi(bagian, studio) {
       cubit: halus(antara(p, TARIK[0], TARIK[0] + 0.07)) * (1 - halus(antara(q, 0, 0.5))),
     };
   };
-  // Laptop: kartu hero diam di tempatnya sampai tertutup merah yang melebar. HP: salinannya meniru ayunan kartu asli, lalu dibawa naik.
-  const gambarLanyard = (p) => {
-    if (!g.hp || p > BAWA[1]) return;
-    const salin = g.barang[0].el;
-    salin.querySelector('.gantung').style.transform = GANTUNG.querySelector('.gantung').style.transform;
-    const asli = GANTUNG.querySelectorAll('.tali-id path');
-    salin.querySelectorAll('.tali-id path').forEach((e, i) => e.setAttribute('d', asli[i].getAttribute('d')));
-  };
-  // Kursor ke-i: pojok merah, menjemput barangnya, membawanya naik keluar layar, lalu mengangkat tirai.
-  // Di laptop keduanya membawa map; di HP kursor 0 membawa kartu lanyard.
+  // kartu dan map yang sudah tertutup merah tidak bisa diklik atau difokus
+  const kunciTombol = (l, t, kanan) =>
+    TOMBOL.forEach((e, i) => {
+      const { x, y } = g.tombol[i];
+      e.inert = tertutup && x > l && x < kanan && y > t;
+    });
+  // Kursor ke-i: menarik pojok merahnya sampai layar penuh lalu keluar lewat atas. Yang besar, hasil susunan debu, sudah
+  // berdiri di titik cubitannya begitu debunya rapat, lalu menarik kainnya dan mengangkat tirai.
   const gambarKursor = (p, l, t, lebar) => {
     const datang = halus(antara(p, 0, 0.045)),
-      jemput = halus(antara(p, ...JEMPUT)),
-      gandeng = halus(antara(p, ...GANDENG)),
-      bawa = halus(antara(p, ...BAWA)),
-      kain = letakTirai(p);
+      besar = p >= DEBU[1],
+      kain = letakTirai(p),
+      naik =
+        p < DEBU[1] ? 90 * antara(p, ...PERGI) ** 2 : (g.besar * 1.2 + 120) * halus(antara(p, 0.9, TERBUKA));
+    saklar('besar', besar, BK);
     [l, l + lebar].forEach((x, i) => {
-      const arah = i ? 1 : -1,
-        n = g.hp ? i : 1,
-        b = g.barang[n],
-        // titik pegangan: atas kartu, dan kedua sisi map
-        px = b.x + b.w * (n ? (i ? 0.72 : 0.08) : 0.5),
-        py = b.y + b.h * (n ? (i ? 0.4 : 0.62) : 0.52),
-        // menepi sedikit sambil naik, supaya tidak lewat di depan wajah
-        tepi = g.hp ? (n ? g.w * 0.72 - b.x : g.w * -0.13) : g.w * 0.03,
-        dx = tepi * Math.sin(Math.PI * bawa * 0.8),
-        dy = -(b.y + b.h + 90) * bawa,
-        miring = (n ? 10 : -10) * Math.sin(Math.PI * bawa);
-      if (i === n || !g.hp)
-        b.el.style.transform = bawa ? `translate(${dx / b.f}px,${dy / b.f}px) rotate(${miring}deg)` : '';
-      let kx = campur(campur(i ? g.w + 40 : -170, x, datang), px, jemput),
-        ky = campur(campur(t + 130, t, datang), py, jemput) - Math.sin(Math.PI * jemput) * 40;
-      if (bawa) [kx, ky] = [px + dx, py + dy];
-      // sesudah barangnya keluar: datang lagi dari bawah untuk memegang tepi tirai, lalu naik bersamanya
-      if (p > BAWA[1])
-        [kx, ky] = [
-          kain.pegang[i],
-          campur(g.h + 40, kain.genggam, gandeng) - 110 * halus(antara(p, 0.92, TERBUKA)),
-        ];
+      const kx = besar ? kain.pegang[i] : campur(i ? g.w + 40 : -170, x, datang),
+        ky = (besar ? kain.genggam : campur(t + 130, t, datang)) - naik;
       KURSOR[i].style.transform = `translate(${kx}px,${ky}px)`;
-      KURSOR[i].classList.toggle(
-        'klik',
-        (p > JEMPUT[1] && p < BAWA[0] + 0.008) || (p > GANDENG[1] && p < TERBUKA - 0.06),
-      );
-      const kata = KATA[i][p > TIRAI[0] + 0.02 ? 3 : p > BAWA[1] ? 2 : p > JEMPUT[1] ? 1 : 0];
+      KURSOR[i].style.visibility = p > PERGI[1] && !besar ? 'hidden' : '';
+      KURSOR[i].classList.toggle('klik', p > TARIK[0] && p < TERBUKA - 0.06);
+      KURSOR[i].classList.toggle('baru', besar && p < TARIK[0] + 0.01); // labelnya menyusul sesudah kursornya utuh
+      const kata = KATA[i][p > TIRAI[0] + 0.02 ? 2 : besar ? 1 : 0];
       if (LABEL[i].textContent !== kata) LABEL[i].textContent = kata;
     });
   };
@@ -307,9 +277,10 @@ export function buatTransisi(bagian, studio) {
       { ayun, dasar, pegang } = letak,
       jadi = letak.wujud > 0 && kain.gambar({ naik: q, ...letak });
     saklar('kain', jadi && pintu);
-    // potongan untuk judul putih, dan untuk layar merah polos kalau WebGL tidak ada
+    if (!pintu) return;
+    // potongan untuk layar merah polos kalau WebGL tidak ada
     let tepi = 'none';
-    if (q) {
+    if (q && !jadi) {
       const bukit = (x) => Math.exp(-((x / (g.w * 0.13)) ** 2));
       tepi = 'path("M0 -80';
       for (let i = 0; i <= 24; i++) {
@@ -319,8 +290,7 @@ export function buatTransisi(bagian, studio) {
       }
       tepi += `L${g.w} -80Z")`;
     }
-    JUDUL.style.clipPath = tepi;
-    if (pintu) MERAH.style.clipPath = jadi ? 'none' : tepi;
+    MERAH.style.clipPath = tepi;
   };
 
   // Bilah alamat HP yang hilang membuka sedikit ruang di bawah hero. Merahnya diteruskan ke sana (bayangan tanpa blur,
@@ -344,6 +314,7 @@ export function buatTransisi(bagian, studio) {
       saklar('tertutup', tutup);
       if (!tutup) {
         studio.style.boxShadow = '';
+        TOMBOL.forEach((e) => (e.inert = false));
         KOTAK.style.visibility = 'hidden'; // punya visibility sendiri, jadi tidak ikut tersembunyi bersama BK
       }
       H.dispatchEvent(new CustomEvent('tertutup', { detail: tutup }));
@@ -355,7 +326,7 @@ export function buatTransisi(bagian, studio) {
       LANYARD.dispatchEvent(new CustomEvent('dorong', { detail: 2.2 }));
     tirai.singkap = singkap;
     // kartu di hero dan isi About yang sedang tidak terlihat berhenti dulu
-    tirai.kartuHero = p < (g.hp ? BAWA[1] : MERAH_PENUH);
+    tirai.kartuHero = p < MERAH_PENUH;
     saklar('di-balik', p < TIRAI[0], about);
     if (pintu !== p >= MERAH_PENUH) saklar('pintu', (pintu = !pintu));
     if (lewat !== p >= TERBUKA) {
@@ -375,8 +346,9 @@ export function buatTransisi(bagian, studio) {
       r = campur(g.kanan, 0, q),
       b = campur(g.bawah, Math.min(0, g.bawah), q),
       lebar = g.w - l - r,
+      atas = t + g.susut * (1 - halus(antara(p, 0.002, 0.07))),
       jari = (lebar / 2) * (1 - halus(jepit((q - 0.45) / 0.55)));
-    if (!pintu) MERAH.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round ${jari}px ${jari}px 0 0)`;
+    if (!pintu) MERAH.style.clipPath = `inset(${atas}px ${r}px ${b}px ${l}px round ${jari}px ${jari}px 0 0)`;
     if (pintu) KOTAK.style.visibility = 'hidden';
     else {
       const tinggi = Math.min(g.h, g.h - b) - t;
@@ -387,25 +359,20 @@ export function buatTransisi(bagian, studio) {
     // bawah foto ikut turun supaya potongan jasnya tidak menggantung
     ORANG.style.transform = `translateY(${Math.max(0, g.bawah) * q}px)`;
     MERAH.querySelector('.ro').style.opacity = 1 - antara(p, MERAH_PENUH, MERAH_PENUH + 0.05);
+    kunciTombol(l, atas, g.w - r);
     gambarNama(p);
-    gambarLanyard(p);
     gambarKursor(p, l, t, lebar);
     gambarTirai(p);
     gambarKaki(l, lebar, p);
     if (!pintu) {
       ORANG.style.opacity = 1;
       gambarBaris(0);
-      JUDUL.style.opacity = 0;
       debu.gambar(0);
       return;
     }
     const urai = antara(p, ...DEBU),
       bisa = debu.gambar(urai);
     ORANG.style.opacity = bisa ? (urai ? 0 : 1) : 1 - halus(antara(p, DEBU[0], DEBU[0] + 0.12));
-    // tulisan aslinya mengambil alih begitu butir-butirnya sudah duduk
-    JUDUL.style.opacity = bisa
-      ? antara(p, DEBU[1] - 0.05, DEBU[1] - 0.005)
-      : antara(p, DEBU[0] + 0.08, DEBU[0] + 0.2);
     gambarBaris(p);
   };
 
@@ -453,10 +420,9 @@ export function buatTransisi(bagian, studio) {
       lalu = waktu;
       const beda = tujuan - p;
       if (!beda) {
-        // berhenti di tengah adegan: kain dan kartunya tetap bergoyang pelan
+        // berhenti di tengah adegan: kainnya tetap bergoyang pelan
         if (tertutup && !lewat) {
           if (pintu && !g.hp) gambarTirai(p); // di HP kainnya diam selama tidak digulir
-          gambarLanyard(p);
         }
         return;
       }

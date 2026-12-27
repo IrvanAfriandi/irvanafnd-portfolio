@@ -348,10 +348,11 @@
     margin-left: 0;
   }
 }
-/* skill sejajar dengan tulisan di blok merah, sekaligus memberi ruang ayun untuk kartu lanyard */
+/* kartunya sedikit lebih kecil dan rapat kiri, jadi ayunannya tidak menyenggol skill di sebelahnya */
 @media (min-width: 1024px) {
-  .about-section .about-skills-wrap {
-    padding-left: 4.5rem;
+  .about-section .about-lanyard {
+    max-width: 318px;
+    margin-left: 0;
   }
 }
 /* kartu lanyard ikut turun selama kolom kanannya digulir (talinya diulur di AboutSection.jsx) */

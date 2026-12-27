@@ -1,9 +1,9 @@
-/* Work Experience: satu tali lanyard menyambung tiga pengalaman. Lencana dan foto menggantung di talinya, tulisannya
-   terbuka di sampingnya tanpa kotak. Bentuk talinya dihitung di experience/tali.js. */
+/* Work Experience: kartu Toyota datang dari lanyard About dan membawa talinya yang terkulai; foto lainnya ditempel paku kertas.
+   Tulisannya terbuka di sampingnya tanpa kotak. */
 .work-experience-section {
   position: relative;
   padding: 5rem 1.5rem 6rem;
-  overflow: clip visible; /* tali pertamanya datang dari atas bagian ini */
+  overflow: clip visible;
 }
 .work-experience-inner {
   position: relative;
@@ -21,7 +21,10 @@
 .exp-jejak {
   position: relative;
   display: grid;
-  gap: 8.5rem;
+  gap: 7rem;
+}
+.exp-wadah {
+  position: relative;
 }
 .exp-item {
   position: relative;
@@ -37,36 +40,130 @@
   order: 2;
 }
 
-/* tali */
-.exp-tali {
+/* pengalaman yang masih dilipat, dan ruangnya yang sedang terbuka (experience/lipat.js) */
+.exp-item.lipat {
+  display: none;
+}
+.melipat .exp-item:last-child {
+  align-items: start;
+  clip-path: inset(-100vh -100vw 0);
+}
+.exp-lagi {
+  position: relative;
+  margin-top: 4rem;
+}
+.exp-lagi button {
+  display: flex;
+  width: max-content;
+  min-height: 46px;
+  margin: 0 auto;
+  padding: 0 1.15rem 0 1.4rem;
+  align-items: center;
+  gap: 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.exp-lagi button:focus-visible {
+  outline: 3px solid #1d252c;
+  outline-offset: 3px;
+}
+.exp-lagi button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 0.4s;
+}
+.exp-lagi button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+/* kartu bertali dan foto yang ditempel */
+.exp-gantung {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  transform-origin: 50% -8px;
+}
+/* talinya di balik kartu: lipatan di pengaitnya, dan sisanya yang terkulai di bawah kartu */
+.exp-tali,
+.exp-juntai {
   position: absolute;
   overflow: visible;
-  pointer-events: none;
-}
-.exp-tali path {
   fill: none;
   stroke: #dc2626;
   stroke-width: 13px;
+  pointer-events: none;
 }
-.exp-tali .gelap {
+.exp-tali {
+  left: 50%;
+  top: -47px;
+  width: 90px;
+  height: 56px;
+  margin-left: -75px;
+}
+.exp-juntai {
+  left: 50%;
+  bottom: -86px;
+  width: 150px;
+  height: 160px;
+  transform-origin: 50% 0;
+  transition: translate 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.kb-tunggu .exp-juntai {
+  translate: 0 -92px; /* masih di balik kartunya */
+}
+:is(.exp-tali, .exp-juntai) .gelap {
   stroke: #a81616;
   transform: translate(3px, 2px);
 }
-.exp-tali text {
+.exp-juntai text {
   fill: #fff;
+  stroke: none;
   font:
     800 7.5px Manrope,
     system-ui,
     sans-serif;
   letter-spacing: 0.16em;
-  white-space: pre;
 }
-
-/* lencana dan foto yang menggantung */
-.exp-gantung {
-  position: relative;
-  align-self: start; /* tikungan talinya jadi selalu di sela antarbaris, tidak melewati tulisan */
-  transform-origin: 50% -8px;
+/* foto cetak agak miring, berputar di pakunya */
+.exp-item:not(:first-child) .exp-gantung {
+  rotate: 1.8deg;
+  transform-origin: 50% 10px;
+}
+.exp-item:nth-child(3) .exp-gantung {
+  rotate: -1.8deg;
+}
+.exp-item:not(:first-child) .exp-gantung.belum-paku {
+  rotate: 0deg;
+}
+.exp-paku {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  z-index: 2;
+  width: 44px;
+  height: 52px;
+  margin-left: -14px;
+  overflow: visible;
+  fill: none;
+}
+.belum-paku .exp-paku {
+  visibility: hidden;
+}
+.exp-paku .bayang {
+  stroke: rgba(29, 37, 44, 0.22);
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 .exp-jepit {
   position: absolute;
@@ -116,12 +213,6 @@
   aspect-ratio: 6 / 5; /* tepi putih di kiri dan kanan berkas fotonya terpotong */
   border-radius: 0.4rem;
   object-fit: cover;
-}
-
-/* talinya selalu lewat di belakang gantungan dan tulisan */
-.exp-gantung,
-.exp-isi {
-  z-index: 1;
 }
 
 /* tulisan */
@@ -186,14 +277,13 @@
   text-wrap: pretty;
 }
 .exp-achievement-item svg {
-  width: 100%;
-  margin-top: 0.36rem;
+  width: 0.85rem;
+  height: 1.6em; /* setinggi satu baris, jadi stripnya sejajar baris pertama */
   overflow: visible;
   fill: none;
   stroke: #dc2626;
-  stroke-width: 3.2;
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .exp-achievement-item strong {
   color: #1d252c;
@@ -240,14 +330,20 @@
 }
 
 @media (hover: hover) {
+  .exp-lagi button:hover {
+    background: #b91c1c;
+  }
   .exp-gantung {
     transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
   .exp-gantung:hover {
     rotate: 2deg;
   }
-  .exp-item:nth-child(even) .exp-gantung:hover {
-    rotate: -2deg;
+  .exp-item:nth-child(2) .exp-gantung:hover {
+    rotate: -0.6deg;
+  }
+  .exp-item:nth-child(3) .exp-gantung:hover {
+    rotate: 0.6deg;
   }
 }
 @media (max-width: 1023px) {
@@ -260,7 +356,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
   }
 }
-/* HP dan tablet berdiri: talinya turun lewat tepi kiri, gantungan di atas tulisannya */
+/* HP dan tablet berdiri: fotonya di atas tulisannya */
 @media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   .work-experience-section {
     padding: 3.5rem 0.75rem 4rem;
@@ -272,7 +368,7 @@
     margin-bottom: 4.6rem;
   }
   .exp-jejak {
-    gap: 6rem;
+    gap: 5rem;
   }
   .exp-item,
   .exp-item:nth-child(even) {
@@ -286,11 +382,28 @@
     width: 100%;
     max-width: 26rem;
   }
-  .exp-coret {
+  .exp-lagi {
+    margin-top: 3rem;
+  }
+  /* sisa talinya lebih pendek dan di sisi kanan, supaya tidak menyentuh tulisan di bawahnya */
+  .exp-item:first-child {
+    gap: 4.2rem;
+  }
+  .exp-juntai {
+    left: auto;
+    right: 14%;
+    bottom: -50px;
+    width: 94px;
+    height: 100px;
+  }
+  .kb-tunggu .exp-juntai {
+    translate: 0 -54px;
+  }
+  .exp-juntai text {
     display: none;
   }
-  .exp-isi {
-    padding-left: 2.1rem;
+  .exp-coret {
+    display: none;
   }
   .exp-keterangan span:last-child {
     flex-basis: 100%;
@@ -298,11 +411,11 @@
   .exp-keterangan span:last-child::before {
     display: none;
   }
-  .exp-tali path {
-    stroke-width: 10px;
-  }
-  .exp-tali text {
-    font-size: 6.4px;
+  .exp-tali {
+    top: -39px;
+    width: 72px;
+    height: 45px;
+    margin-left: -60px;
   }
   .exp-lencana,
   .exp-cetak {
@@ -313,7 +426,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .exp-gantung {
+  .exp-gantung,
+  .exp-juntai {
     transition: none;
   }
 }

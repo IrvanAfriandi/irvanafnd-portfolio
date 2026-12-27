@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Wadah from './Wadah';
 
 const KONTAK = [
   ['fas fa-envelope', 'irvan.afriandi21@gmail.com', 'mailto:irvan.afriandi21@gmail.com'],
@@ -28,35 +29,46 @@ export default function BalikKartu({ children }) {
       data-balik={balik}
       onClick={(e) => !e.target.closest('a') && setBalik((b) => !b)}
     >
-      <div className="lanyard-putar">
-        <div className="lanyard-sisi" inert={balik ? '' : undefined}>
-          {children}
+      {/* kemiringannya mengikuti ayunan, diatur about/lanyard.js */}
+      <div className="kartu-miring">
+        <div className="lanyard-putar">
+          <Wadah atap={52} tepi={11} />
+          <div className="lanyard-sisi" inert={balik ? '' : undefined}>
+            {children}
+            <i className="kilau" />
+          </div>
+          <div className="lanyard-sisi lanyard-belakang" inert={balik ? undefined : ''}>
+            <p className="lanyard-kampus">
+              <span>Informatics Engineering</span>
+              Universitas Muhammadiyah Cirebon
+            </p>
+            <ul>
+              {KONTAK.map(([fa, teks, href]) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                    rel="noopener noreferrer me"
+                  >
+                    <i className={fa} aria-hidden="true" />
+                    {teks}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="lanyard-status">Open to opportunities</p>
+            <i className="kilau" />
+          </div>
         </div>
-        <div className="lanyard-sisi lanyard-belakang" inert={balik ? undefined : ''}>
-          <p className="lanyard-kampus">
-            <span>Informatics Engineering</span>
-            Universitas Muhammadiyah Cirebon
-          </p>
-          <ul>
-            {KONTAK.map(([fa, teks, href]) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  target={href.startsWith('http') ? '_blank' : undefined}
-                  rel="noopener noreferrer me"
-                >
-                  <i className={fa} aria-hidden="true" />
-                  {teks}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="lanyard-status">Open to opportunities</p>
-        </div>
+        <button
+          type="button"
+          className="lanyard-tombol"
+          aria-pressed={balik}
+          aria-label={balik ? 'Flip back' : 'Flip card'}
+        >
+          <i className="fas fa-rotate" aria-hidden="true" />
+        </button>
       </div>
-      <button type="button" className="lanyard-tombol" aria-pressed={balik}>
-        <i className="fas fa-rotate" aria-hidden="true" /> {balik ? 'Back' : 'Flip'}
-      </button>
     </div>
   );
 }

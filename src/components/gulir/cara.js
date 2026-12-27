@@ -557,8 +557,8 @@ export const cat = (el, { warna = '#fff', ...opsi } = {}) => ({
   },
 });
 
-// Satu butir daftar: kursornya menggambar centang, lalu mengetik kalimatnya di dalam kotak teks.
-export const centang = (li, opsi = {}) => ({
+// Satu butir daftar: kursornya menggambar strip pendeknya, lalu mengetik kalimatnya di dalam kotak teks.
+export const strip = (li, opsi = {}) => ({
   target: daftarEl(li),
   hapus: hapusBingkai,
   ...opsi,
@@ -576,12 +576,9 @@ export const centang = (li, opsi = {}) => ({
     garis.style.strokeDashoffset = 1.2;
     teks.style.clipPath = 'inset(0 100% 0 0)';
     muncul(e);
-    await k.ayun(i.x + i.w * 0.12, i.y + i.h * 0.55, 0.12);
-    await k.ayun(i.x + i.w * 0.4, i.y + i.h * 0.85, 0, (q) => {
-      garis.style.strokeDashoffset = 1 - q * 0.35;
-    });
-    await k.ayun(i.x + i.w, i.y + i.h * 0.1, 0, (q) => {
-      garis.style.strokeDashoffset = 0.65 - q * 0.65;
+    await k.ayun(i.x, i.y + i.h * 0.5, 0.12);
+    await k.ayun(i.x + i.w, i.y + i.h * 0.5, 0, (q) => {
+      garis.style.strokeDashoffset = 1 - q;
     });
     await tulisDiKotak([k], teks, alat);
   },

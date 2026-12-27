@@ -199,11 +199,7 @@
 }
 /* intro: lapisan dibuka satu per satu oleh hero/intro.js */
 .hero-studio .build,
-.hero-studio .skip {
-  display: none;
-}
-.hero-studio .intro .build,
-.hero-studio .intro .skip {
+.hero-studio .intro .build {
   display: block;
 }
 .hero-studio .intro .lay {
@@ -245,21 +241,6 @@
 .hero-studio .nm.seret span {
   outline: 1.5px solid var(--red);
   outline-offset: 6px;
-}
-.hero-studio .skip {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  z-index: 9;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1.5px solid var(--ink);
-  border-radius: 99px;
-  background: #fff;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
 }
 /* layar pembuka: kanvas dengan penggaris dan kotak seleksi */
 .hero-studio .latar {
@@ -711,8 +692,7 @@
     translate: 0 -46px;
   }
 }
-/* tombol jeda */
-.hero-studio .hid,
+/* tombol putar ulang intro */
 .hero-studio .ulang {
   position: absolute;
   right: 16px;
@@ -728,9 +708,6 @@
   background: #fff;
   cursor: pointer;
 }
-.hero-studio .ulang {
-  right: 70px;
-}
 .hero-studio .ulang path {
   fill: none;
   stroke: var(--ink);
@@ -738,27 +715,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.hero-studio :is(.hid, .ulang)[hidden] {
+.hero-studio .ulang[hidden] {
   display: none;
 }
-.hero-studio :is(.hid, .ulang) svg {
+.hero-studio .ulang svg {
   width: 18px;
   height: 18px;
-}
-.hero-studio .hid .jd {
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.hero-studio .hid .pl {
-  display: none;
-  fill: var(--ink);
-}
-.hero-studio .hid.mati .pl {
-  display: block;
-}
-.hero-studio .hid.mati .jd {
-  display: none;
 }
 /* ornamen dan coretan */
 .hero-studio .orn {
@@ -1000,24 +962,14 @@
   .hero-studio .pandu {
     display: none;
   }
-  .hero-studio .skip,
-  .hero-studio .hid,
   .hero-studio .ulang {
     top: 7px;
     right: 10px;
     bottom: auto;
   }
-  .hero-studio .skip {
-    min-height: 34px;
-    padding: 0 14px;
-    font-size: 13px;
-  }
-  .hero-studio :is(.hid, .ulang) {
+  .hero-studio .ulang {
     width: 36px;
     height: 36px;
-  }
-  .hero-studio .ulang {
-    right: 54px;
   }
 }
 /* transisi saat digulir: lengkungan merah ditarik kursor sampai memenuhi layar (hero/transisi.js) */
@@ -1050,17 +1002,9 @@
   height: 100%;
   visibility: hidden;
 }
-/* salinan tombol di depan foto: hanya HP */
-.hero-studio .bk-isi.depan {
+/* kartu dan map yang asli tertutup merah, jadi salinannya tidak dipakai di sini */
+.hero-studio .bk-merah .ct {
   display: none;
-}
-.hero-studio .bk-isi.depan .mid > :not(.ct) {
-  visibility: hidden;
-}
-@media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
-  .hero-studio .bk-isi.depan {
-    display: block;
-  }
 }
 .hero-studio .bk-isi .ro,
 .hero-studio .bk-isi .nm {
@@ -1091,7 +1035,7 @@
   z-index: 6;
   box-shadow: 0 calc(100lvh - 100svh) 0 #fff; /* ruang bekas bilah alamat HP, lihat gambarKaki di transisi.js */
 }
-.hero-studio :is(.bk-baris, .bk-judul) {
+.hero-studio .bk-baris {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1105,14 +1049,8 @@
   opacity: 0;
 }
 .hero-studio.tertutup .bk-baris,
-.hero-studio.pintu :is(.bk-baris, .bk-judul) {
+.hero-studio.pintu .bk-baris {
   visibility: visible;
-}
-/* di HP kartu dan map yang diseret adalah salinan di depan foto */
-@media (max-width: 767px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
-  .hero-studio.pintu .bk-merah .ct {
-    visibility: hidden;
-  }
 }
 .hero-studio.lewat,
 .hero-studio.lewat * {
@@ -1148,24 +1086,27 @@
 .hero-studio:not(.tertutup) :is(.bk, .bk *) {
   will-change: auto;
 }
-/* judul About versi putih di atas merah, persis menindih judul aslinya */
-.hero-studio .bk-judul {
-  opacity: 0;
+/* dua kursor yang disusun debu foto lalu menarik tirai; --besar diisi transisi.js */
+.hero-studio .bk.besar .cur svg {
+  width: var(--besar);
+  height: calc(var(--besar) * 1.1);
+  overflow: visible;
+  margin: calc(var(--besar) * -0.05) 0 0 calc(var(--besar) * -0.1);
+  filter: drop-shadow(0 5px 7px #5b0c0c66);
+  transform-origin: 10% 5%;
+  transition: scale 0.25s;
 }
-.hero-studio .bk-judul h2 {
-  position: absolute;
-  margin: 0;
-  white-space: nowrap;
-  transition: none;
+.hero-studio .bk.besar .cur.klik svg {
+  scale: 0.92;
 }
-.hero-studio .bk-judul h2,
-.hero-studio .bk-judul h2 span {
-  background: none;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff;
+.hero-studio .bk.besar .cur b {
+  left: calc(var(--besar) * 0.62);
+  top: calc(var(--besar) * 0.98);
+  font-size: 16px;
+  transition: scale 0.3s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
-.hero-studio .bk-judul h2::after {
-  display: none;
+.hero-studio .bk.besar .cur.kiri b {
+  left: calc(var(--besar) * 0.35);
 }
 .hero-studio .bk-baris div {
   position: absolute;
@@ -1196,12 +1137,7 @@
 .hero-studio .bk-merah .kartu-id {
   visibility: hidden;
 }
-/* HP: salinan kartunya di atas merah, jadi bingkainya putih supaya tetap terlihat */
-.hero-studio .depan .kartu-id .muka {
-  border-color: #fff;
-  background: linear-gradient(#a81616 0 24px, #fff 24px);
-}
-.hero-studio.tertutup :is(.hid, .ulang) {
+.hero-studio.tertutup .ulang {
   visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {

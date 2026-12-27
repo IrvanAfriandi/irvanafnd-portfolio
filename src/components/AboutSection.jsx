@@ -8,6 +8,7 @@ import { angka, bawaSatuSatu, ketik, komponen } from './gulir/cara';
 import { buatLanyard } from './about/lanyard';
 import DaftarSkill from './about/DaftarSkill';
 import BalikKartu from './about/BalikKartu';
+import { LipatanTali } from './about/Wadah';
 import { pasangTaliTegang } from './about/taliTegang';
 import { pasangTepiTirai } from './about/tepiTirai';
 import { pasangUsil } from './usil/usil';
@@ -129,7 +130,8 @@ async function cobaTarik(k, alat, kartu, lanyard) {
   try {
     kirim(lanyard.pegang);
     await k.ayun(x + Math.min(90, r.w * 0.22), y + 46, 0.08, () =>
-      bergeser() ? lanyard.lepas() : kirim(lanyard.seret));
+      bergeser() ? lanyard.lepas() : kirim(lanyard.seret),
+    );
     await k.diam(160);
   } finally {
     lanyard.lepas();
@@ -145,7 +147,7 @@ export default function AboutSection() {
   const statsRef = useRef([]);
 
   useEffect(() => {
-    // isi bagian ini dibuat oleh tiga kursor saat masuk layar; judulnya disusun debu foto (hero/transisi.js)
+    // isi bagian ini dibuat oleh tiga kursor saat masuk layar; judulnya sudah ada di balik tirai hero (hero/transisi.js)
     const section = sectionRef.current,
       satu = (q) => section.querySelector(q),
       lepasTepi = pasangTepiTirai(satu('.about-tirai')),
@@ -238,20 +240,7 @@ export default function AboutSection() {
                 </text>
               </svg>
               <div className="lanyard-kartu">
-                <svg className="lanyard-jepit" viewBox="0 0 24 34" aria-hidden="true">
-                  <rect x="4" y="0" width="16" height="11" rx="3" fill="#59636b" />
-                  <path d="M12 11v5" stroke="#59636b" strokeWidth="4" />
-                  <rect
-                    x="6.5"
-                    y="15"
-                    width="11"
-                    height="16"
-                    rx="5.5"
-                    fill="none"
-                    stroke="#87919a"
-                    strokeWidth="3"
-                  />
-                </svg>
+                <LipatanTali className="lanyard-jepit" />
                 <BalikKartu>
                   <div className="about-profile-card">
                     <div className="about-profile-glow" />

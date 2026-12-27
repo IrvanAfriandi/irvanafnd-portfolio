@@ -2,6 +2,7 @@
 // Dipakai di perpindahan hero ke About (hero/transisi.js) dan di My Projects (karya/lembar.js).
 // Tidak pernah menahan: rodanya diputar atau layarnya disentuh, bantuannya langsung lepas. Arahnya selalu searah guliran
 // terakhir; satu-satunya yang mundur hanya koreksi kecil di ujungnya, dan itu paling banyak sekali.
+import { lipatan } from './lipatan';
 import { sedangMelompat } from './scrollToSection';
 
 const DIAM = 170, // ms tanpa guliran sebelum dibantu
@@ -53,6 +54,7 @@ export function buatBantuGulir({ letak, layar, tuju, saatMulai }) {
     raf = requestAnimationFrame(maju);
   };
   const terkunci = () =>
+    lipatan.jalan ||
     sedangMelompat() ||
     document.body.classList.contains('karya-modal-open') ||
     document.documentElement.style.overflow === 'hidden';
@@ -75,7 +77,7 @@ export function buatBantuGulir({ letak, layar, tuju, saatMulai }) {
       const y = scrollY,
         dy = y - yLalu;
       yLalu = y;
-      if (raf) return;
+      if (raf || lipatan.jalan) return; // halamannya digerakkan dari tempat lain, bukan oleh pengunjung
       if (Math.abs(dy) > 0.5) {
         if (baru || (puncak - y) * arah > BALIK) arah = Math.sign(dy);
         if (baru || (y - puncak) * arah > 0) puncak = y;

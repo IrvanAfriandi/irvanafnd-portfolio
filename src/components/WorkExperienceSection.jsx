@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../styles/section-header.css';
 import { antar } from './hero/alat';
 import { bangun } from './gulir/bangun';
 import { pasangUsil } from './usil/usil';
 import { usilExperience } from './usil/keusilan';
-import { cat, centang, gambar, hapusBingkai, judul, ketik, komponen, seret } from './gulir/cara';
-import { pasangTali, tarikTali } from './experience/tali';
+import { cat, gambar, hapusBingkai, judul, ketik, komponen, strip } from './gulir/cara';
+import { buatLipatan } from './experience/lipat';
 import './WorkExperienceSection.css';
 
 // kata di antara *bintang* ditebalkan
@@ -61,23 +61,38 @@ const WORK_EXPERIENCE = [
   },
 ];
 
+const JUNTAI = 'M36 0C24 60 14 138 66 142S126 66 112 0';
+const TAMPIL = 2; // sisanya di balik tombol "See more"
+
 const tebalkan = (kalimat) =>
   kalimat.split('*').map((kata, i) => (i % 2 ? <strong key={i}>{kata}</strong> : kata));
 
-// foto dipasang kursor di ujung tali, lalu berayun sebentar
-const gantungkan = (el, kanan, opsi) => {
-  const langkah = seret(el, {
-    geser: (r) => [(kanan ? 1 : -1) * r.w * 1.4, 90],
-    putar: kanan ? 9 : -9,
-    ...opsi,
-  });
+// foto dibangun kursor dengan kotak seleksi di tempatnya, lalu kursor yang sama menancapkan pakunya dan fotonya berayun sebentar
+const tempelkan = (el) => {
+  const langkah = komponen(el, { dahulu: true }),
+    paku = el.querySelector('.exp-paku'),
+    lepas = (ya) => el.classList.toggle('belum-paku', ya);
   return {
     ...langkah,
+    siapkan() {
+      langkah.siapkan();
+      lepas(true);
+    },
+    akhir() {
+      langkah.akhir();
+      lepas(false);
+    },
     async main(ks, alat) {
       await langkah.main.call(this, ks, alat);
+      const r = alat.ukur(paku);
+      await ks[0].datang(r.x + r.w * 0.8, r.y + r.h * 0.45);
+      lepas(false);
+      paku.animate({ translate: ['14px -46px', '0 0'] }, { duration: 170, easing: 'ease-in' });
+      await ks[0].klik();
+      const miring = getComputedStyle(el).rotate;
       el.animate(
-        { rotate: ['0deg', '3.2deg', '-2deg', '1deg', '0deg'] },
-        { duration: 1500, easing: 'ease-in-out' },
+        { rotate: ['0deg', '-3.4deg', '2.6deg', '-2.2deg', miring] },
+        { duration: 1100, easing: 'ease-in-out' },
       );
     },
   };
@@ -86,13 +101,10 @@ const gantungkan = (el, kanan, opsi) => {
 const langkahPengalaman = (li, i) => {
   const satu = (q) => li.querySelector(q),
     semua = (q) => [...li.querySelectorAll(q)],
-    wadah = satu('.exp-gantung'),
-    tali = satu('.exp-tali');
-  let utama, gantungan;
+    wadah = satu('.exp-gantung');
+  let utama, foto;
   if (i) {
-    const t = tarikTali(tali, { batas: wadah });
-    utama = gantungkan(wadah, i % 2 === 1, { batas: wadah, setelah: t });
-    gantungan = [t, utama];
+    foto = tempelkan(wadah);
   } else {
     // lencana pertama datang dari kartu profil yang terbang (about/terbangKeExperience.js), jadi cukup menunggu ia mendarat
     utama = {
@@ -103,36 +115,68 @@ const langkahPengalaman = (li, i) => {
         while (antar.p < 1) await alat.A.W(50);
       },
     };
-    gantungan = [
-      utama,
-      tarikTali(tali, { batas: wadah, setelah: utama }),
-      cat(satu('.exp-foto'), { setelah: utama, warna: '#dc2626' }),
-    ];
+    foto = [utama, cat(satu('.exp-foto'), { setelah: utama, warna: '#dc2626', dahulu: true })];
   }
   // tulisan pertama menunggu lencananya mendarat, supaya tidak ditulis di baliknya
   const isi = i ? {} : { setelah: utama };
-  return [
-    gantungan,
+  const langkah = [
+    foto,
     ketik(satu('.exp-company-title'), isi),
     ketik(satu('.exp-position'), isi),
     // tanggal, status, dan tempat: tiga tulisan, tiga kursor
     [...satu('.exp-keterangan').children].map((e) => ketik(e, { ...isi, kecil: true })),
-    semua('.exp-achievement-item').map((e) => centang(e, isi)),
+    semua('.exp-achievement-item').map((e) => strip(e, isi)),
     semua('.exp-tag').map((e) => komponen(e, isi)),
     gambar(satu('.exp-coret'), isi),
   ];
+  // yang masih dilipat tidak dikerjakan
+  const mati = () => li.classList.contains('lipat') || li.classList.contains('dibuka');
+  langkah.flat(9).forEach((l) => (l.mati = mati));
+  return langkah;
 };
 
-// lencana: kartu merah yang mendarat dari About; yang lain foto cetak
-const Pengalaman = ({ data, lencana }) => (
-  <li className="exp-item">
-    <svg className="exp-tali" aria-hidden="true" />
+// lencana: kartu merah yang mendarat dari About, satu-satunya yang bertali; yang lain foto cetak yang ditempel paku kertas
+// terlipat: baru terlihat sesudah "See more" ditekan (experience/lipat.js)
+const Tali = () => (
+  <>
+    <svg className="exp-tali" viewBox="0 0 90 56" aria-hidden="true">
+      <path className="gelap" d="M75 52C75 4 12 0 10 52" />
+      <path d="M75 52C75 4 12 0 10 52" />
+    </svg>
+    {/* sisa talinya terkulai dari balik kartu, tidak menyambung ke mana-mana */}
+    <svg className="exp-juntai" viewBox="0 0 150 160" aria-hidden="true">
+      <path className="gelap" d={JUNTAI} />
+      <path id="exp-juntai" d={JUNTAI} />
+      <text dy=".35em">
+        <textPath href="#exp-juntai" startOffset="51%" textAnchor="middle">
+          IRVAN AFRIANDI
+        </textPath>
+      </text>
+    </svg>
+    <svg className="exp-jepit" viewBox="0 0 24 34" aria-hidden="true">
+      <rect x="4" y="0" width="16" height="11" rx="3" fill="#59636b" />
+      <path d="M12 11v5" stroke="#59636b" strokeWidth="4" />
+      <rect x="6.5" y="15" width="11" height="16" rx="5.5" fill="none" stroke="#87919a" strokeWidth="3" />
+    </svg>
+  </>
+);
+const Paku = () => (
+  <svg className="exp-paku" viewBox="0 0 44 52" aria-hidden="true">
+    <path className="bayang" d="M14 47L33 38" />
+    <g transform="rotate(24 14 46)">
+      <path d="M14 46V28" stroke="#87919a" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M7.5 8h13l1.6 15H5.9z" fill="#b91c1c" />
+      <rect x="1.5" y="21" width="25" height="8" rx="4" fill="#dc2626" />
+      <rect x="4" y="2" width="20" height="8" rx="4" fill="#dc2626" />
+      <path d="M8 5h6M10.6 12.5l-.8 6.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+    </g>
+  </svg>
+);
+
+const Pengalaman = ({ data, lencana, terlipat }) => (
+  <li className={terlipat ? 'exp-item lipat' : 'exp-item'}>
     <div className="exp-gantung">
-      <svg className="exp-jepit" viewBox="0 0 24 34" aria-hidden="true">
-        <rect x="4" y="0" width="16" height="11" rx="3" fill="#59636b" />
-        <path d="M12 11v5" stroke="#59636b" strokeWidth="4" />
-        <rect x="6.5" y="15" width="11" height="16" rx="5.5" fill="none" stroke="#87919a" strokeWidth="3" />
-      </svg>
+      {lencana ? <Tali /> : <Paku />}
       <div className={lencana ? 'exp-lencana' : 'exp-cetak'}>
         <div className="exp-foto">
           <img
@@ -156,8 +200,8 @@ const Pengalaman = ({ data, lencana }) => (
       <ul className="exp-achievements">
         {data.achievements.map((kalimat) => (
           <li key={kalimat} className="exp-achievement-item">
-            <svg viewBox="0 0 20 18" aria-hidden="true">
-              <path pathLength="1" d="M2 10l6 6L18 2" />
+            <svg viewBox="0 0 14 20" aria-hidden="true">
+              <path pathLength="1" d="M1 10h12" />
             </svg>
             <span>{tebalkan(kalimat)}</span>
           </li>
@@ -190,21 +234,30 @@ const Pengalaman = ({ data, lencana }) => (
 export default function WorkExperienceSection() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
-  const daftarRef = useRef(null);
+  const wadahRef = useRef(null);
+  const [terbuka, setTerbuka] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    const lepasTali = pasangTali(daftarRef.current),
+    const wadah = wadahRef.current,
+      butir = [...wadah.querySelectorAll('.exp-item')],
+      akhir = butir.at(-1),
+      lagi = wadah.querySelector('.exp-lagi'),
       lepas = bangun(section, [
         judul(headerRef.current),
-        [...daftarRef.current.children].map(langkahPengalaman),
+        butir.map(langkahPengalaman),
+        komponen(lagi.querySelector('button')),
       ]),
+      lepasLipatan = buatLipatan(wadah, (ya, selesai) => {
+        setTerbuka(ya);
+        akhir.classList.toggle('dibuka', ya && !selesai);
+      }),
       lepasUsil = pasangUsil(section, usilExperience(section));
     return () => {
       lepasUsil();
+      lepasLipatan();
       lepas();
-      lepasTali();
     };
   }, []);
 
@@ -221,11 +274,21 @@ export default function WorkExperienceSection() {
             Work <span>Experience</span>
           </h2>
         </header>
-        <ol ref={daftarRef} className="exp-jejak">
-          {WORK_EXPERIENCE.map((e, i) => (
-            <Pengalaman key={e.id} data={e} lencana={!i} />
-          ))}
-        </ol>
+        <div ref={wadahRef} className="exp-wadah">
+          <ol className="exp-jejak" id="exp-jejak">
+            {WORK_EXPERIENCE.map((e, i) => (
+              <Pengalaman key={e.id} data={e} lencana={!i} terlipat={i >= TAMPIL} />
+            ))}
+          </ol>
+          <div className="exp-lagi">
+            <button type="button" aria-expanded={terbuka} aria-controls="exp-jejak">
+              {terbuka ? 'See less' : 'See more'}
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 6l5 5 5-5" />
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

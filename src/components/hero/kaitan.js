@@ -1,4 +1,4 @@
-// Tempat tali kartu About Me tersangkut di nama: di laptop lubang huruf "a", di HP lengan huruf "f" (di samping wajah).
+// Tempat tali kartu About Me tersangkut di nama: di laptop lubang huruf "a", di HP palang huruf "A" (di kiri kepala).
 // Bentuk hurufnya dibaca dari gambar huruf itu sendiri, jadi tetap pas saat kursor usil mengganti font.
 import { modeHp } from './alat';
 
@@ -22,50 +22,37 @@ const bacaHuruf = (huruf, font) => {
     isi = (x, y) => d[(y * n + x) * 4 + 3] > 110,
     m = c.measureText(huruf),
     naik = m.fontBoundingBoxAscent / UKUR;
-  let x, atas, bawah;
-  if (huruf === 'f') {
-    // sedikit di kanan batang, goresan pertama di atas kaki hurufnya adalah lengannya
-    const y = Math.round(dasar - UKUR * 0.15);
-    x = n - 1;
-    while (x > 0 && !isi(x, y)) x--;
-    x += Math.round(UKUR * 0.05);
-    bawah = Math.round(dasar - UKUR * 0.25);
-    while (bawah > 0 && !isi(x, bawah)) bawah--;
-    atas = bawah;
-    while (atas > 0 && isi(x, atas)) atas--;
-  } else {
-    // ruang kosong yang tidak tersambung ke luar huruf adalah lubangnya
-    const luar = new Uint8Array(n * n),
-      antre = [0];
-    luar[0] = 1;
-    while (antre.length) {
-      const i = antre.pop(),
-        px = i % n,
-        py = (i / n) | 0;
-      for (const [a, b] of [
-        [px + 1, py],
-        [px - 1, py],
-        [px, py + 1],
-        [px, py - 1],
-      ]) {
-        if (a < 0 || b < 0 || a >= n || b >= n || luar[b * n + a] || isi(a, b)) continue;
-        luar[b * n + a] = 1;
-        antre.push(b * n + a);
-      }
+  // ruang kosong yang tidak tersambung ke luar huruf adalah lubangnya
+  const luar = new Uint8Array(n * n),
+    antre = [0];
+  luar[0] = 1;
+  while (antre.length) {
+    const i = antre.pop(),
+      px = i % n,
+      py = (i / n) | 0;
+    for (const [a, b] of [
+      [px + 1, py],
+      [px - 1, py],
+      [px, py + 1],
+      [px, py - 1],
+    ]) {
+      if (a < 0 || b < 0 || a >= n || b >= n || luar[b * n + a] || isi(a, b)) continue;
+      luar[b * n + a] = 1;
+      antre.push(b * n + a);
     }
-    let kiri = n,
-      kanan = 0;
-    for (let i = 0; i < n * n; i++) {
-      if (luar[i] || isi(i % n, (i / n) | 0)) continue;
-      kiri = Math.min(kiri, i % n);
-      kanan = Math.max(kanan, i % n);
-    }
-    x = Math.round((kiri + kanan) / 2);
-    atas = n - 1;
-    while (atas > 0 && (luar[atas * n + x] || isi(x, atas))) atas--;
-    bawah = atas + 1;
-    while (bawah < n - 1 && isi(x, bawah)) bawah++;
   }
+  let kiri = n,
+    kanan = 0;
+  for (let i = 0; i < n * n; i++) {
+    if (luar[i] || isi(i % n, (i / n) | 0)) continue;
+    kiri = Math.min(kiri, i % n);
+    kanan = Math.max(kanan, i % n);
+  }
+  const x = Math.round((kiri + kanan) / 2);
+  let atas = n - 1;
+  while (atas > 0 && (luar[atas * n + x] || isi(x, atas))) atas--;
+  let bawah = atas + 1;
+  while (bawah < n - 1 && isi(x, bawah)) bawah++;
   const ada = atas > 0 && x > 0 && x < n - 1,
     hasil = ada && {
       x: (x - RUANG) / UKUR,
@@ -77,9 +64,9 @@ const bacaHuruf = (huruf, font) => {
   return hasil;
 };
 
-/** Letak kaitan di layar untuk elemen nama tertentu: { x, atas, bawah }, atau null kalau hurufnya tidak bisa dibaca. */
+/** Letak kaitan di layar untuk elemen nama tertentu: { x, atas, bawah, dasar }, atau null kalau hurufnya tidak bisa dibaca. */
 export function cariKaitan(nama) {
-  const huruf = modeHp() ? 'f' : 'a',
+  const huruf = modeHp() ? 'A' : 'a',
     kata = nama.lastElementChild,
     jalan = document.createTreeWalker(kata, NodeFilter.SHOW_TEXT);
   let teks, i;
@@ -94,7 +81,7 @@ export function cariKaitan(nama) {
   q.setEnd(teks, i + 1);
   const r = q.getBoundingClientRect(),
     dasar = r.top + h.naik * fs;
-  return { x: r.left + h.x * fs, atas: dasar + h.atas * fs, bawah: dasar + h.bawah * fs };
+  return { x: r.left + h.x * fs, atas: dasar + h.atas * fs, bawah: dasar + h.bawah * fs, dasar };
 }
 
 /** Font yang baru selesai dimuat bisa mengubah bentuk hurufnya. */

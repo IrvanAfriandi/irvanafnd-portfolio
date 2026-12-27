@@ -151,7 +151,7 @@ export function buatCoretan(hero) {
     const F = hero.G.foto,
       // nama, profesi, dan tombol memakai letak aslinya, karena bisa sedang diusili kursor lain
       k = [...hero.tetap, kt(H.querySelector('.orn .ttk'))],
-      sudut = H.querySelectorAll('.ulang:not([hidden]), .hid:not([hidden])');
+      sudut = H.querySelectorAll('.ulang:not([hidden])');
     sudut.forEach((e) => k.push(kt(e)));
     hero.G.o.forEach((q) => {
       const [x, y] = hero.pos(q);

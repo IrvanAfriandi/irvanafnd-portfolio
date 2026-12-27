@@ -18,7 +18,7 @@ const helai = (titik, geser) => {
   return `${d}L${angka(p[RUAS].x)} ${angka(p[RUAS].y)}`;
 };
 
-/** opsi: { kartu, tali: selektor, pangkal: letak y ujung atas tali, atau fungsi yang memberi y atau {x, y}, pita: lebar tali, bukaan: jarak kedua helai di pangkal, balik: path helai belakang di lapisan lain, hembusan, boleh, diHero } */
+/** opsi: { kartu, tali: selektor, pangkal: letak y ujung atas tali, atau fungsi yang memberi y atau {x, y}, pita: lebar tali, bukaan: jarak kedua helai di pangkal, balik: path helai belakang di lapisan lain, hembusan, boleh, diHero, taliPendek: jarak terkecil pangkal ke kartu } */
 export function buatLanyard(akar, opsi = {}) {
   const {
     pangkal = 0,
@@ -27,6 +27,7 @@ export function buatLanyard(akar, opsi = {}) {
     hembusan = 1,
     boleh = () => !akar.matches('.kb-tunggu') && !akar.querySelector('.kb-tunggu'),
     diHero = false,
+    taliPendek = 60,
   } = opsi;
   const kosong = {
     pernah: () => true,
@@ -39,6 +40,8 @@ export function buatLanyard(akar, opsi = {}) {
     copot() {},
   };
   const KARTU = akar?.querySelector(opsi.kartu ?? '.lanyard-kartu'),
+    MIRING = KARTU?.querySelector('.kartu-miring'),
+    KILAU = [...(KARTU?.querySelectorAll('.kilau') ?? [])],
     SVG = akar?.querySelector(opsi.tali ?? '.lanyard-tali');
   if (!KARTU || !SVG) return kosong;
   const [BELAKANG, DEPAN, JALUR] = SVG.querySelectorAll('path');
@@ -127,6 +130,26 @@ export function buatLanyard(akar, opsi = {}) {
     Q.y += (dy * t) / b;
   };
 
+  // Kartunya sedikit miring supaya tebalnya terlihat, dan makin miring saat berayun atau ditarik
+  const MIRING_DIAM = [4, -15]; // derajat, sama dengan .kartu-miring di lanyard.css
+  let miring = [...MIRING_DIAM],
+    miringLalu = 0;
+  const miringkan = (sudut) => {
+    if (!MIRING || tenang) return;
+    const kini = performance.now(),
+      ikut = 1 - Math.exp(-Math.min(100, kini - miringLalu) / 110),
+      tuju = [
+        MIRING_DIAM[0] - jepit((Q.y - Q.ly) * 3, -9, 9),
+        jepit(MIRING_DIAM[1] + sudut * 40 - (Q.x - Q.lx) * 5, -46, 34),
+      ];
+    miringLalu = kini;
+    miring = miring.map((v, i) => v + (tuju[i] - v) * ikut);
+    MIRING.sudut = miring; // dibaca terbangKeExperience.js
+    MIRING.style.transform = `rotateX(${miring[0].toFixed(2)}deg) rotateY(${miring[1].toFixed(2)}deg)`;
+    // pantulan cahayanya menyapu ke arah sebaliknya
+    const sapu = `translateX(${(-34 - (miring[1] - MIRING_DIAM[1]) * 4.2).toFixed(1)}%)`;
+    KILAU.forEach((e) => (e.style.transform = sapu));
+  };
   // letak di antara dua hitungan terakhir, supaya geraknya rata di layar 90, 120, atau 144 Hz
   const gambar = () => {
     const a = jepit(sisa / LANGKAH, 0, 1),
@@ -137,6 +160,7 @@ export function buatLanyard(akar, opsi = {}) {
       q = letak(Q);
     const sudut = Math.atan2(P.x - q.x, q.y - P.y);
     KARTU.style.transform = `translate(${(P.x - pusat.x).toFixed(2)}px,${(P.y - pusat.y).toFixed(2)}px) rotate(${sudut.toFixed(4)}rad)`;
+    miringkan(sudut);
     BELAKANG.setAttribute('d', lengkung(bukaan));
     opsi.balik?.setAttribute('d', lengkung(bukaan));
     DEPAN.setAttribute('d', lengkung(-bukaan));
@@ -195,7 +219,7 @@ export function buatLanyard(akar, opsi = {}) {
   const letakPangkal = () => {
     const p = typeof pangkal === 'function' ? pangkal() : pangkal,
       { x, y } = typeof p === 'object' ? p : { x: akar.clientWidth / 2, y: p };
-    return { x, y: Math.min(y, KARTU.offsetTop - 60) };
+    return { x, y: Math.min(y, KARTU.offsetTop - taliPendek) };
   };
   // tempat gantungannya bergeser: tali disesuaikan supaya kartunya tetap setinggi semula, lalu berayun mengikutinya
   const pindahPangkal = () => {

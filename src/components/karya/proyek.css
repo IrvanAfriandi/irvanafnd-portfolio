@@ -15,6 +15,14 @@
   touch-action: pan-y;
   font-family: Manrope, system-ui, sans-serif;
 }
+.karya-section.pr-terbuka {
+  z-index: 1;
+}
+/* selama "My" turun dari atas layar, kotaknya boleh lewat di atas tepi bagiannya */
+.karya-section.pr-terbuka,
+.pr-terbuka .pr-panggung {
+  overflow: clip visible;
+}
 
 /* ---------- lembar judul ---------- */
 .pr-judul {
@@ -32,6 +40,7 @@
   border-radius: 20px;
   background: #dc2626;
   box-shadow: 0 18px 44px rgba(83, 64, 40, 0.18);
+  transform-origin: 50% 0;
   will-change: transform;
 }
 .pr-huruf {
@@ -466,6 +475,7 @@
 .pr-kursor .kb-kotak {
   left: 0;
   top: 0;
+  transform-origin: 50% 0;
 }
 .pr-kursor .kb-kotak em {
   position: absolute;
