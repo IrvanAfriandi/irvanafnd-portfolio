@@ -7,6 +7,71 @@ import './karya/proyek.css';
 
 export const SLIDE_DATA = [
   {
+    "name": "Monitoring 1D1OP Digital",
+    "img": "/img/monitoring-1d1op-bridgestone.webp",
+    "imgHp": "/img/projects-hp/monitoring-1d1op-bridgestone.webp",
+    "category": "Manufaktur / Proyek Magang",
+    "description": "Sistem monitoring kerja operator dari checksheet kertas jadi formulir digital, laporan otomatis, dan 5 dashboard Power BI.",
+    "tags": [
+      "Microsoft Forms",
+      "Power Automate",
+      "Power BI"
+    ],
+    "detail": {
+      "fullDescription": "Proyek magang di PT Bridgestone Tire Indonesia. Monitoring 1D1OP memastikan operator bekerja sesuai prosedur standar. Sebelumnya Foreman mencetak checksheet, menulis temuan di kertas, lalu hasilnya di-scan dan diinput ulang. Sekarang Foreman scan QR di area kerja dan mengisi dari HP, lalu laporan terkirim lewat email, data tersimpan, dan hasilnya tampil di dashboard Power BI. Semua gambar adalah ilustrasi dengan data contoh, bukan tampilan atau data asli perusahaan.",
+      "highlights": [
+        "Formulir Microsoft Forms dibuka lewat QR, dan pilihan NG memunculkan isian detail temuan.",
+        "Alur Power Automate mengirim laporan email dan menyimpan data monitoring ke database.",
+        "5 dashboard Power BI untuk aktivitas monitoring, kontrol harian Foreman, temuan, tindakan, dan operator.",
+        "Pemakaian kertas turun dari 3 lembar per seksi setiap hari menjadi 0.",
+        "Pelaporan berubah dari mingguan menjadi real-time.",
+        "Isi checksheet divalidasi bersama pengawas seksi setiap minggu, dan Foreman dilatih memakai sistemnya."
+      ],
+      "technologies": [
+        "Microsoft Forms",
+        "Power Automate",
+        "Power BI"
+      ],
+      "images": [
+        "/img/monitoring-1d1op-bridgestone.webp"
+      ],
+      "gallery": [
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/01-dashboard-kontrol-harian.webp",
+          "caption": "Dashboard Daily Control Foreman: monitoring harian tiap Foreman."
+        },
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/02-dashboard-aktivitas.webp",
+          "caption": "Dashboard 1D1OP Activity: target, aktual, dan temuan per bulan dan seksi."
+        },
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/03-dashboard-tindakan.webp",
+          "caption": "Dashboard Finding Action: temuan NG dan tindak lanjutnya."
+        },
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/04-dashboard-operator.webp",
+          "caption": "Dashboard Weak Operator: operator yang perlu pendampingan."
+        },
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/05-dashboard-temuan-foreman.webp",
+          "caption": "Dashboard Finding Activity: temuan yang dicatat tiap Foreman."
+        },
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/06-formulir.webp",
+          "caption": "Formulir digital: pilihan NG membuka isian detail dan tindakan."
+        },
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/07-alur-otomatis.webp",
+          "caption": "Alur otomatis dari formulir, laporan email, database, sampai Power BI."
+        },
+        {
+          "src": "/img/projects/monitoring-1d1op-bridgestone/08-sebelum-sesudah.webp",
+          "caption": "Alur monitoring sebelum dan sesudah digital."
+        }
+      ]
+    }
+  },
+  {
     "name": "Edukasi Gizi Anak SD",
     "img": "/img/game-edukasi-gizi-makanan.webp",
     "imgHp": "/img/projects-hp/game-edukasi-gizi-makanan.webp",
@@ -1055,9 +1120,11 @@ export default function Karya() {
                         <button type="button" className="pj-detail" onClick={() => openModal(p)}>
                           Lihat Detail
                         </button>
-                        <a className="pj-tautan" href={p.link} target="_blank" rel="noopener noreferrer">
-                          {isGithub(p.link) ? 'GitHub' : 'Visit'}
-                        </a>
+                        {p.link && (
+                          <a className="pj-tautan" href={p.link} target="_blank" rel="noopener noreferrer">
+                            {isGithub(p.link) ? 'GitHub' : 'Visit'}
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>
